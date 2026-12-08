@@ -1370,10 +1370,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val local = LocalLyricsFinder.find(appCtx, controller, artist, title)
             if (local != null) {
                 val lines = parseLrc(local.syncedLrc)
+                val fallbackPlain = cleanPlainLyrics(local.plainText.ifBlank { local.syncedLrc })
                 handler.post {
                     if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
                         parsedLyrics = lines
-                        plainLyricsText = local.plainText.ifBlank { "No local lyrics found" }
+                        plainLyricsText = fallbackPlain.ifBlank { "No local lyrics found" }
                         updateLyricsDisplay(0L)
                     }
                 }
@@ -1391,21 +1392,59 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun cleanPlainLyrics(raw: String): String {
+        if (raw.isBlank()) return ""
+        return LocalLyricsFinder.normalizeLyricText(raw)
+            .replace(Regex("\\[(?:\\d+:)?\\d{1,3}:\\d{2}(?:[.:]\\d+)?]"), "")
+            .replace(Regex("\\[(?:ti|ar|al|au|by|offset|re|ve|length):[^\\]]*]", RegexOption.IGNORE_CASE), "")
+            .lines()
+            .joinToString("\n") { it.trim() }
+            .replace(Regex("\n{3,}"), "\n\n")
+            .trim()
+    }
+
     private fun parseLrc(lrc: String): List<LyricLine> {
         if (lrc.isBlank()) return emptyList()
-        val regex = Regex("\\[(\\d+):(\\d+)(?:[.:](\\d+))?](.*)")
-        val inlineWordTag = Regex("<\\d+:\\d+(?:[.:]\\d+)?>")
+        val normalized = LocalLyricsFinder.normalizeLyricText(lrc)
+            .replace(Regex("\\[(?:ti|ar|al|au|by|offset|re|ve|length):[^\\]]*]", RegexOption.IGNORE_CASE), "")
+        val tsRegex = Regex("\\[(?:(\\d+):)?(\\d{1,3}):(\\d{2})(?:[.:](\\d+))?]")
+        val matches = tsRegex.findAll(normalized).toList()
+        if (matches.isEmpty()) return emptyList()
+
         val out = mutableListOf<LyricLine>()
-        for (raw in lrc.lines()) {
-            val m = regex.find(raw.trim()) ?: continue
-            val min = m.groupValues[1].toLongOrNull() ?: 0L
-            val sec = m.groupValues[2].toLongOrNull() ?: 0L
-            val cs = m.groupValues[3].padEnd(2, '0').take(2).toLongOrNull() ?: 0L
-            val txt = m.groupValues[4].replace(inlineWordTag, "").trim()
-            if (txt.isNotEmpty()) {
-                out.add(LyricLine(min * 60_000L + sec * 1000L + cs * 10L, txt))
+        val pendingStamps = mutableListOf<Long>()
+        for (i in matches.indices) {
+            val m = matches[i]
+            val hr = m.groupValues[1].toLongOrNull() ?: 0L
+            val min = m.groupValues[2].toLongOrNull() ?: 0L
+            val sec = m.groupValues[3].toLongOrNull() ?: 0L
+            val sub = m.groupValues[4]
+            val msPart = when {
+                sub.isEmpty() -> 0L
+                sub.length == 1 -> (sub.toLongOrNull() ?: 0L) * 100L
+                sub.length == 2 -> (sub.toLongOrNull() ?: 0L) * 10L
+                else -> sub.take(3).toLongOrNull() ?: 0L
+            }
+            val timeMs = ((hr * 60L + min) * 60L + sec) * 1000L + msPart
+            pendingStamps.add(timeMs)
+
+            val segStart = m.range.last + 1
+            val segEnd = if (i + 1 < matches.size) matches[i + 1].range.first else normalized.length
+            val chunk = normalized.substring(segStart, segEnd)
+                .trim()
+                .replace(Regex("\\s+"), " ")
+                .trim()
+
+            if (chunk.isNotEmpty()) {
+                for (stamp in pendingStamps) {
+                    out.add(LyricLine(stamp, chunk))
+                }
+                pendingStamps.clear()
+            } else if (segStart < segEnd && normalized.substring(segStart, segEnd).contains('\n')) {
+                pendingStamps.clear()
             }
         }
+        out.sortBy { it.timeMs }
         return out
     }
 

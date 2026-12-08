@@ -383,10 +383,16 @@ object LocalLyricsFinder {
             val plain = obj.optString("plain", "")
             val source = obj.optString("source", "cache")
             if (synced.isNotBlank() || plain.isNotBlank()) {
-                if (synced.trimStart().startsWith("{")) {
-                    return parseCustomLyricPayload(synced, "cache:$source")
+                val res = if (synced.trimStart().startsWith("{")) {
+                    parseCustomLyricPayload(synced, source)
+                } else {
+                    classify(synced.ifBlank { plain }, source)
                 }
-                return Result(syncedLrc = synced, plainText = plain, source = "cache:$source")
+                // Auto-heal older raw-JSON / escaped-\n cache entries cleanly on read
+                if (synced.trimStart().startsWith("{") || synced.contains("\\n") || plain.contains("\\n")) {
+                    saveToCache(context, artist, title, res.syncedLrc, res.plainText, source)
+                }
+                return res.copy(source = "cache:$source")
             }
         }
         return null
@@ -1034,13 +1040,70 @@ object LocalLyricsFinder {
     }
 
     private fun classify(raw: String, source: String = "local"): Result {
-        val hasTimestamps = Regex("\\[\\d+:\\d+").containsMatchIn(raw)
+        val cleaned = normalizeLyricText(raw)
+        val hasTimestamps = Regex("\\[\\d+:\\d+").containsMatchIn(cleaned)
         return if (hasTimestamps) {
-            Result(syncedLrc = raw, plainText = "", source = source)
+            Result(syncedLrc = cleaned, plainText = "", source = source)
         } else {
-            Result(syncedLrc = "", plainText = raw.trim(), source = source)
+            Result(syncedLrc = "", plainText = cleaned.trim(), source = source)
         }
     }
+
+    fun normalizeLyricText(raw: String): String {
+        var text = raw
+            .replace("\\r\\n", "\n")
+            .replace("\\n", "\n")
+            .replace("\\r", "\n")
+            .replace("\r\n", "\n")
+            .replace('\r', '\n')
+            .replace("\\t", " ")
+            .replace("\\/", "/")
+            .replace("<br>", "\n", ignoreCase = true)
+            .replace("<br/>", "\n", ignoreCase = true)
+            .replace("<br />", "\n", ignoreCase = true)
+            .replace("&amp;", "&")
+            .replace("&apos;", "'")
+            .replace("&#39;", "'")
+            .replace("&quot;", "\"")
+            .replace(Regex("<\\d+:\\d+(?:[.:]\\d+)?>"), "")
+            .replace(Regex("</?(?:p|div|span|i|b|u|em|strong|ruby|rt|rp)[^>]*>", RegexOption.IGNORE_CASE), "")
+
+        // Heal common Echo/TTML syllable-join splits while preserving initial capitalization
+        for ((pattern, merged) in SYLLABLE_REPAIRS) {
+            text = pattern.replace(text) { m ->
+                val firstChar = m.value.firstOrNull()
+                if (firstChar != null && firstChar.isUpperCase()) {
+                    merged.replaceFirstChar { it.uppercaseChar() }
+                } else {
+                    merged
+                }
+            }
+        }
+        return text
+    }
+
+    private val SYLLABLE_REPAIRS: List<Pair<Regex, String>> = listOf(
+        Regex("\\bdev\\s+il\\b", RegexOption.IGNORE_CASE) to "devil",
+        Regex("\\bsur\\s+prise\\b", RegexOption.IGNORE_CASE) to "surprise",
+        Regex("\\bsur\\s+prised\\b", RegexOption.IGNORE_CASE) to "surprised",
+        Regex("\\bpossibi\\s+lities\\b", RegexOption.IGNORE_CASE) to "possibilities",
+        Regex("\\bpossibi\\s+lity\\b", RegexOption.IGNORE_CASE) to "possibility",
+        Regex("\\bwan\\s+na\\b", RegexOption.IGNORE_CASE) to "wanna",
+        Regex("\\bgon\\s+na\\b", RegexOption.IGNORE_CASE) to "gonna",
+        Regex("\\bgot\\s+ta\\b", RegexOption.IGNORE_CASE) to "gotta",
+        Regex("\\bbe\\s+cause\\b", RegexOption.IGNORE_CASE) to "because",
+        Regex("\\bev\\s+er\\b", RegexOption.IGNORE_CASE) to "ever",
+        Regex("\\bev\\s+ery\\b", RegexOption.IGNORE_CASE) to "every",
+        Regex("\\bnev\\s+er\\b", RegexOption.IGNORE_CASE) to "never",
+        Regex("\\bforev\\s+er\\b", RegexOption.IGNORE_CASE) to "forever",
+        Regex("\\btogeth\\s+er\\b", RegexOption.IGNORE_CASE) to "together",
+        Regex("\\bremem\\s+ber\\b", RegexOption.IGNORE_CASE) to "remember",
+        Regex("\\bsome\\s+thing\\b", RegexOption.IGNORE_CASE) to "something",
+        Regex("\\bany\\s+thing\\b", RegexOption.IGNORE_CASE) to "anything",
+        Regex("\\bevery\\s+thing\\b", RegexOption.IGNORE_CASE) to "everything",
+        Regex("\\bno\\s+thing\\b", RegexOption.IGNORE_CASE) to "nothing",
+        Regex("\\bbeautif\\s+ul\\b", RegexOption.IGNORE_CASE) to "beautiful"
+    )
 
     private fun looksLikeLyricsPayload(raw: String): Boolean {
         if (Regex("\\[\\d+:\\d+").containsMatchIn(raw)) return true
