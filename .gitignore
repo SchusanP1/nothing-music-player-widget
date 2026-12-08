@@ -1,0 +1,15 @@
+# Gradle / Android build caches
+.gradle/
+.kotlin/
+.idea/
+local.properties
+app/build/
+build/
+*.iml
+
+# NEVER commit private signing keys or passwords!
+keystore/
+*.jks
+*.keystore
+keystore.properties
+*CREDENTIALS*

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_dot"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_dot"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Material3.Dark.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".OutputPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Material3.Dark.Dialog.Alert" />
+
+        <activity
+            android:name=".OpenPlayerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <activity
+            android:name=".LockScreenPlayerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Material3.Dark.NoActionBar" />
+
+        <receiver
+            android:name=".MusicWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_PREV" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_PLAY_PAUSE" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_NEXT" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_VOL_UP" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_VOL_DOWN" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_VOL_SET" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_TOGGLE" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_MINUS" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_PLUS" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_REVERT" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_EXPIRED" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_OUTPUT_SWITCH" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_OPEN_PLAYER" />
+                <action android:name="com.schusan.nothingmusicplayer.ACTION_TOGGLE_ECO" />
+                <action android:name="android.media.VOLUME_CHANGED_ACTION" />
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/music_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".MediaListenerService"
+            android:exported="true"
+            android:label="@string/notification_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- ANC: person silhouette with solid outer arc (matching reference) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,13.2a2.5,2.5 0 1,0 0,-5 2.5,2.5 0 0,0 0,5zM7.2,18.8c0,-2.1 2.15,-3.6 4.8,-3.6s4.8,1.5 4.8,3.6v0.7H7.2v-0.7z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M6.8,11.6a5.2,5.2 0 0,1 10.4,0" />
+</vector>

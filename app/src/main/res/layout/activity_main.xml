@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0E0E0E"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="NOTHING MUSIC PLAYER"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Nothing Theme Music Player overlay for every Android app. 100% Free • 100% Offline • Every data stays on your phone."
+            android:textColor="#A0A0A0"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/txt_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#1A1A1A"
+            android:padding="14dp"
+            android:text="Checking permissions..."
+            android:textColor="#E0E0E0"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btn_grant_notification"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="1. Grant Notification Access (eQuilibrium Music)" />
+
+        <Button
+            android:id="@+id/btn_grant_audio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="2. Grant Audio Visualizer Permission" />
+
+        <Button
+            android:id="@+id/btn_grant_bluetooth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="3. Grant Bluetooth Device Name Permission" />
+
+        <Button
+            android:id="@+id/btn_toggle_lockscreen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Lock Screen Player Mode: OFF" />
+
+        <Button
+            android:id="@+id/btn_toggle_eco"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Ultra Battery Saver (ECO): OFF" />
+
+        <Button
+            android:id="@+id/btn_refresh_widget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Refresh Widget Now" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="How to add to Nothing Phone (1) Lock Screen:\n1. Long-press your lock screen -> Customize.\n2. Tap the 8 empty grid cells (4x2 area).\n3. Select 'Nothing Music Widget' -> 'eQuilibrium Dot Player (4x2)'."
+            android:textColor="#9A9A9A"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+</ScrollView>

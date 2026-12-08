@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <!-- Left: Dot-Matrix Volume Bar with + and - -->
+    <LinearLayout
+        android:layout_width="24dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="8dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/btn_vol_up"
+            android:layout_width="24dp"
+            android:layout_height="20dp"
+            android:contentDescription="Volume Up"
+            android:padding="3dp"
+            android:src="@drawable/ic_plus" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="2dp">
+
+            <ImageView
+                android:id="@+id/img_volume_bar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Volume Level"
+                android:scaleType="fitXY" />
+
+            <!-- 5 clickable volume level zones -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/vol_zone_5"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Volume 100%" />
+
+                <ImageView
+                    android:id="@+id/vol_zone_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Volume 80%" />
+
+                <ImageView
+                    android:id="@+id/vol_zone_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Volume 60%" />
+
+                <ImageView
+                    android:id="@+id/vol_zone_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Volume 40%" />
+
+                <ImageView
+                    android:id="@+id/vol_zone_1"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Volume 20%" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <ImageView
+            android:id="@+id/btn_vol_down"
+            android:layout_width="24dp"
+            android:layout_height="20dp"
+            android:contentDescription="Volume Down"
+            android:padding="3dp"
+            android:src="@drawable/ic_minus" />
+    </LinearLayout>
+
+    <!-- Center: Dot-Matrix Blurred Album Art, Dot-Matrix Title/Artist, Dot-Matrix Visualizer, Dot-Matrix Band Name -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.35"
+        android:layout_marginEnd="8dp"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/btn_open_player"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/img_album_card"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Album Art"
+                android:scaleType="fitXY" />
+
+            <!-- Top-left song title in compact dot-matrix form -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:orientation="vertical"
+                android:paddingStart="5dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="5dp">
+
+                <ImageView
+                    android:id="@+id/img_dot_song_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="7dp"
+                    android:contentDescription="Song Title"
+                    android:scaleType="fitStart" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Detailed Dot-Matrix Visualizer (no text) -->
+        <ImageView
+            android:id="@+id/img_visualizer"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:layout_marginTop="4dp"
+            android:contentDescription="Equalizer Visualizer"
+            android:scaleType="fitXY" />
+
+        <!-- Band / Artist Name in Dot Matrix Form -->
+        <ImageView
+            android:id="@+id/img_dot_band_name"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginTop="3dp"
+            android:contentDescription="Band Name Dot Matrix"
+            android:scaleType="fitStart" />
+    </LinearLayout>
+
+    <!-- Right: Output Pill (Top), Prev / Pause / Next (Middle), 3 Buds Mode Boxes (Bottom) -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Top-Right: Readable Battery Icon + % (tap for Ultra ECO) + Output Pill -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical|end"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btn_widget_eco"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
+
+                <ImageView
+                    android:id="@+id/img_battery_device_icon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="Battery Device"
+                    android:src="@drawable/ic_buds" />
+
+                <TextView
+                    android:id="@+id/txt_battery_pct"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="6dp"
+                    android:maxLines="1"
+                    android:text="90%"
+                    android:textColor="#E0E0E0"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_output_device"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/pill_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp">
+
+                <ImageView
+                    android:id="@+id/img_output_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:contentDescription="Output Device"
+                    android:src="@drawable/ic_buds" />
+
+                <TextView
+                    android:id="@+id/txt_output_device"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="OnePlus"
+                    android:textColor="#FFFFFF"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Middle: Previous, Play/Pause, Next (dot-matrix icons) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/btn_prev"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="Previous Track"
+                android:padding="5dp"
+                android:src="@drawable/ic_prev_dot" />
+
+            <ImageView
+                android:id="@+id/btn_play_pause"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
+                android:contentDescription="Play or Pause"
+                android:padding="5dp"
+                android:src="@drawable/ic_pause_dot" />
+
+            <ImageView
+                android:id="@+id/btn_next"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="Next Track"
+                android:padding="5dp"
+                android:src="@drawable/ic_next_dot" />
+        </LinearLayout>
+
+        <!-- Bottom: Sleep Timer (- | Timer Icon / Duration | +) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/btn_timer_minus"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/buds_box_bg">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Decrease Sleep Timer"
+                    android:src="@drawable/ic_minus" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btn_timer_toggle"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1.3"
+                android:background="@drawable/buds_box_bg">
+
+                <ImageView
+                    android:id="@+id/img_timer_center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:contentDescription="Sleep Timer"
+                    android:padding="5dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_sleep_timer" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btn_timer_plus"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/buds_box_bg">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Increase Sleep Timer"
+                    android:src="@drawable/ic_plus" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

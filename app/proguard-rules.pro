@@ -1,0 +1,12 @@
+# Keep Manifest entrypoints and AppWidget / NotificationListener components
+-keep class com.personal.nothingmusicwidget.MainActivity { *; }
+-keep class com.personal.nothingmusicwidget.LockScreenPlayerActivity { *; }
+-keep class com.personal.nothingmusicwidget.OpenPlayerActivity { *; }
+-keep class com.personal.nothingmusicwidget.OutputPickerActivity { *; }
+-keep class com.personal.nothingmusicwidget.MusicWidgetProvider { *; }
+-keep class com.personal.nothingmusicwidget.MediaListenerService { *; }
+-keep class com.personal.nothingmusicwidget.DotMatrixRenderer { *; }
+-keep class com.personal.nothingmusicwidget.HapticHelper { *; }
+-keep class com.personal.nothingmusicwidget.UltraEcoController { *; }
+-keep class com.personal.nothingmusicwidget.LocalLyricsFinder { *; }
+-keep class com.personal.nothingmusicwidget.WidgetState { *; }
