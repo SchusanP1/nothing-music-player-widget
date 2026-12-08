@@ -15,6 +15,8 @@ Enable GitHub Pages in your `SchusanP1/nothing-music-player-widget` repository s
 ## 3. Sensitive Permissions Declarations (App Content)
 - **`RECORD_AUDIO` (Microphone / Audio):**
   - *Purpose:* Used strictly in real time via `android.media.audiofx.Visualizer` to animate the 20×7 dot-matrix audio equalizer synced to music playback. No voice or audio is ever recorded, stored to disk, or transmitted off-device.
+- **`READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` (Music & Audio Files):**
+  - *Purpose:* Used strictly on-device to read embedded audio lyrics (`ID3v2 USLT/SYLT`, `MP4 ©lyr`, `FLAC/Ogg LYRICS`) and local `.lrc` sidecar files for offline display. No file metadata or audio ever leaves the device.
 - **`SYSTEM_ALERT_WINDOW` (Display over other apps):**
   - *Purpose:* Optional user-enabled feature allowing the minimalist lock-screen music player overlay to appear over the keyguard when the screen turns on while a music app is playing.
 - **`BIND_NOTIFICATION_LISTENER_SERVICE` (Notification Access):**

@@ -120,6 +120,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var trackDurationMs = 0L
     private var lastArtRef: Bitmap? = null
     private var lastLyricsKey: String = ""
+    private var lastSessionLyricToken: String = ""
     private var parsedLyrics: List<LyricLine> = emptyList()
     private var plainLyricsText: String = ""
     private var lastHighlightedIndex: Int = -1
@@ -1348,23 +1349,29 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     private fun maybeFetchLyrics() {
-        val key = "${WidgetState.artistName}|${WidgetState.songTitle}"
-        if (key == lastLyricsKey) return
+        val artist = WidgetState.artistName
+        val title = WidgetState.songTitle
+        if (title.isBlank() || title == "Unknown Track") return
+        val controller = MediaListenerService.getActiveController(this)
+        val sessionToken = LocalLyricsFinder.getSessionLyricToken(controller)
+        val key = "$artist|$title"
+        if (key == lastLyricsKey && (sessionToken.isEmpty() || sessionToken == lastSessionLyricToken)) {
+            return
+        }
         lastLyricsKey = key
+        lastSessionLyricToken = sessionToken
         lastHighlightedIndex = -1
         parsedLyrics = emptyList()
         plainLyricsText = ""
-        txtLyrics.text = "Searching local lyrics..."
+        txtLyrics.text = "Searching offline lyrics..."
 
-        val artist = WidgetState.artistName
-        val title = WidgetState.songTitle
-        val controller = MediaListenerService.getActiveController(this)
+        val appCtx = applicationContext
         thread {
-            val local = LocalLyricsFinder.find(controller, artist, title)
+            val local = LocalLyricsFinder.find(appCtx, controller, artist, title)
             if (local != null) {
                 val lines = parseLrc(local.syncedLrc)
                 handler.post {
-                    if (key == lastLyricsKey) {
+                    if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
                         parsedLyrics = lines
                         plainLyricsText = local.plainText.ifBlank { "No local lyrics found" }
                         updateLyricsDisplay(0L)
@@ -1372,8 +1379,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 }
             } else {
                 handler.post {
-                    if (key == lastLyricsKey) {
-                        txtLyrics.text = "No local lyrics found on device\n(100% offline — add a .lrc file in Music or Lyrics)"
+                    if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
+                        txtLyrics.text = if (!LocalLyricsFinder.hasAudioReadPermission(appCtx)) {
+                            "No offline lyrics found.\nGrant Audio Files permission in app to extract local lyrics."
+                        } else {
+                            "No local lyrics found on device\n(100% offline — add a .lrc file or play track with embedded lyrics)"
+                        }
                     }
                 }
             }
@@ -1382,14 +1393,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private fun parseLrc(lrc: String): List<LyricLine> {
         if (lrc.isBlank()) return emptyList()
-        val regex = Regex("\\[(\\d+):(\\d+)(?:\\.(\\d+))?](.*)")
+        val regex = Regex("\\[(\\d+):(\\d+)(?:[.:](\\d+))?](.*)")
+        val inlineWordTag = Regex("<\\d+:\\d+(?:[.:]\\d+)?>")
         val out = mutableListOf<LyricLine>()
         for (raw in lrc.lines()) {
             val m = regex.find(raw.trim()) ?: continue
             val min = m.groupValues[1].toLongOrNull() ?: 0L
             val sec = m.groupValues[2].toLongOrNull() ?: 0L
             val cs = m.groupValues[3].padEnd(2, '0').take(2).toLongOrNull() ?: 0L
-            val txt = m.groupValues[4].trim()
+            val txt = m.groupValues[4].replace(inlineWordTag, "").trim()
             if (txt.isNotEmpty()) {
                 out.add(LyricLine(min * 60_000L + sec * 1000L + cs * 10L, txt))
             }

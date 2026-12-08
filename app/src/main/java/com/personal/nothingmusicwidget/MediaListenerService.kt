@@ -21,6 +21,7 @@ import android.media.audiofx.Visualizer
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -283,6 +284,13 @@ class MediaListenerService : NotificationListenerService() {
                 ?: metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
             )?.takeIf { it.isNotBlank() } ?: "EQUILIBRIUM MUSIC"
 
+        LocalLyricsFinder.prefetchOfflineAsync(
+            this,
+            controller,
+            WidgetState.artistName,
+            WidgetState.songTitle
+        )
+
         val art = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
         if (art != null) {
@@ -386,6 +394,19 @@ class MediaListenerService : NotificationListenerService() {
     companion object {
         @Volatile
         private var instanceRef: java.lang.ref.WeakReference<MediaListenerService>? = null
+
+        fun getActiveNotificationExtras(packageName: String?): Bundle? {
+            if (packageName.isNullOrBlank()) return null
+            val svc = instanceRef?.get() ?: return null
+            return try {
+                svc.activeNotifications
+                    ?.firstOrNull { it.packageName == packageName }
+                    ?.notification
+                    ?.extras
+            } catch (_: Exception) {
+                null
+            }
+        }
 
         fun syncEcoState(context: Context) {
             val svc = instanceRef?.get() ?: return

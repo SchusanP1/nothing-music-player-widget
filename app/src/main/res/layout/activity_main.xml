@@ -60,6 +60,20 @@
             android:text="3. Grant Bluetooth Device Name Permission" />
 
         <Button
+            android:id="@+id/btn_extract_lyrics"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="4. Extract Offline Lyrics Now" />
+
+        <Button
+            android:id="@+id/btn_pick_lyrics_folder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="5. Pick .lrc Lyrics Folder (Optional)" />
+
+        <Button
             android:id="@+id/btn_toggle_lockscreen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
