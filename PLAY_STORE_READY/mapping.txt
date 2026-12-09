@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: a1de7a1
-# pg_map_hash: SHA-256 a1de7a19b3c7ac353ff1a09dfcac01e289d4392d583b860589831d3ffda67c12
+# pg_map_id: c74b14b
+# pg_map_hash: SHA-256 c74b14b261a5fe5f57f2ff6c39f5cbe12fba7807c7fa486db22361f85c8ac5e7
 android.support.v4.app.RemoteActionCompatParcelizer -> android.support.v4.app.RemoteActionCompatParcelizer:
 # {"id":"sourceFile","fileName":"RemoteActionCompatParcelizer.java"}
     0:3:void <init>():8:8 -> <init>
@@ -95096,7 +95096,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/H;"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity$unlockReceiver$1 unlockReceiver -> unlockReceiver
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/K;"}
-    2:4:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.<init>():1606:1606 -> <clinit>
+    2:4:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.<init>():1607:1607 -> <clinit>
     2:4:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.<init>(kotlin.jvm.internal.DefaultConstructorMarker):0 -> <clinit>
     2:4:void <clinit>():0 -> <clinit>
     5:7:void <clinit>():0:0 -> <clinit>
@@ -95282,72 +95282,72 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     383:386:void applyAlwaysOnUi(boolean):681:681 -> applyAlwaysOnUi
     387:389:void applyAlwaysOnUi(boolean):683:683 -> applyAlwaysOnUi
     390:394:void applyAlwaysOnUi(boolean):684:684 -> applyAlwaysOnUi
-    4:7:void applyClockThemeUi(java.util.Date):2076:2076 -> applyClockThemeUi
-    8:27:void applyClockThemeUi(java.util.Date):2077:2077 -> applyClockThemeUi
-    28:33:void applyClockThemeUi(java.util.Date):2078:2078 -> applyClockThemeUi
-    34:35:void applyClockThemeUi(java.util.Date):2080:2080 -> applyClockThemeUi
+    4:7:void applyClockThemeUi(java.util.Date):2077:2077 -> applyClockThemeUi
+    8:27:void applyClockThemeUi(java.util.Date):2078:2078 -> applyClockThemeUi
+    28:33:void applyClockThemeUi(java.util.Date):2079:2079 -> applyClockThemeUi
+    34:35:void applyClockThemeUi(java.util.Date):2081:2081 -> applyClockThemeUi
     36:37:java.lang.String com.personal.nothingmusicwidget.LockScreenPlayerActivity$ClockTheme.getDatePattern():83:83 -> applyClockThemeUi
-    36:37:void applyClockThemeUi(java.util.Date):2080 -> applyClockThemeUi
+    36:37:void applyClockThemeUi(java.util.Date):2081 -> applyClockThemeUi
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    38:48:void applyClockThemeUi(java.util.Date):2080:2080 -> applyClockThemeUi
-    49:73:void applyClockThemeUi(java.util.Date):2081:2081 -> applyClockThemeUi
-    74:95:void applyClockThemeUi(java.util.Date):2082:2082 -> applyClockThemeUi
-    96:110:void applyClockThemeUi(java.util.Date):2084:2084 -> applyClockThemeUi
-    111:125:void applyClockThemeUi(java.util.Date):2085:2085 -> applyClockThemeUi
-    126:148:void applyClockThemeUi(java.util.Date):2086:2086 -> applyClockThemeUi
-    149:152:void applyClockThemeUi(java.util.Date):2088:2088 -> applyClockThemeUi
-    153:159:void applyClockThemeUi(java.util.Date):2089:2089 -> applyClockThemeUi
-    160:167:void applyClockThemeUi(java.util.Date):2090:2090 -> applyClockThemeUi
-    168:174:void applyClockThemeUi(java.util.Date):2092:2092 -> applyClockThemeUi
-    175:181:void applyClockThemeUi(java.util.Date):2093:2093 -> applyClockThemeUi
-    182:188:void applyClockThemeUi(java.util.Date):2094:2094 -> applyClockThemeUi
-    189:194:void applyClockThemeUi(java.util.Date):2097:2097 -> applyClockThemeUi
-    195:201:void applyClockThemeUi(java.util.Date):2098:2098 -> applyClockThemeUi
-    202:209:void applyClockThemeUi(java.util.Date):2099:2099 -> applyClockThemeUi
-    210:216:void applyClockThemeUi(java.util.Date):2101:2101 -> applyClockThemeUi
-    217:223:void applyClockThemeUi(java.util.Date):2102:2102 -> applyClockThemeUi
-    224:254:void applyClockThemeUi(java.util.Date):2103:2103 -> applyClockThemeUi
-    255:270:void applyClockThemeUi(java.util.Date):2104:2104 -> applyClockThemeUi
-    271:296:void applyClockThemeUi(java.util.Date):2107:2107 -> applyClockThemeUi
-    297:304:void applyClockThemeUi(java.util.Date):2108:2108 -> applyClockThemeUi
-    305:310:void applyClockThemeUi(java.util.Date):2109:2109 -> applyClockThemeUi
-    311:332:void applyClockThemeUi(java.util.Date):2111:2111 -> applyClockThemeUi
-    333:348:void applyClockThemeUi(java.util.Date):2112:2112 -> applyClockThemeUi
-    349:357:void applyClockThemeUi(java.util.Date):2113:2113 -> applyClockThemeUi
-    358:367:void applyClockThemeUi(java.util.Date):2114:2114 -> applyClockThemeUi
-    368:372:void applyClockThemeUi(java.util.Date):2116:2116 -> applyClockThemeUi
-    373:376:void applyClockThemeUi(java.util.Date):2114:2114 -> applyClockThemeUi
-    377:382:void applyClockThemeUi(java.util.Date):2117:2117 -> applyClockThemeUi
-    383:385:void applyClockThemeUi(java.util.Date):2114:2114 -> applyClockThemeUi
-    386:389:void applyClockThemeUi(java.util.Date):2118:2118 -> applyClockThemeUi
-    390:407:void applyClockThemeUi(java.util.Date):2119:2119 -> applyClockThemeUi
-    408:412:void applyClockThemeUi(java.util.Date):2118:2118 -> applyClockThemeUi
-    413:416:void applyClockThemeUi(java.util.Date):2130:2130 -> applyClockThemeUi
-    417:418:void applyClockThemeUi(java.util.Date):2131:2131 -> applyClockThemeUi
-    419:424:void applyClockThemeUi(java.util.Date):2132:2132 -> applyClockThemeUi
-    425:432:void applyClockThemeUi(java.util.Date):2133:2133 -> applyClockThemeUi
-    433:448:void applyClockThemeUi(java.util.Date):2131:2131 -> applyClockThemeUi
-    449:451:void applyClockThemeUi(java.util.Date):2130:2130 -> applyClockThemeUi
-    452:455:void applyClockThemeUi(java.util.Date):2142:2142 -> applyClockThemeUi
-    456:457:void applyClockThemeUi(java.util.Date):2143:2143 -> applyClockThemeUi
-    458:461:void applyClockThemeUi(java.util.Date):2144:2144 -> applyClockThemeUi
-    462:466:void applyClockThemeUi(java.util.Date):2145:2145 -> applyClockThemeUi
-    467:471:void applyClockThemeUi(java.util.Date):2146:2146 -> applyClockThemeUi
-    472:476:void applyClockThemeUi(java.util.Date):2147:2147 -> applyClockThemeUi
-    477:481:void applyClockThemeUi(java.util.Date):2148:2148 -> applyClockThemeUi
-    482:486:void applyClockThemeUi(java.util.Date):2150:2150 -> applyClockThemeUi
-    487:491:void applyClockThemeUi(java.util.Date):2151:2151 -> applyClockThemeUi
-    492:496:void applyClockThemeUi(java.util.Date):2152:2152 -> applyClockThemeUi
-    497:501:void applyClockThemeUi(java.util.Date):2153:2153 -> applyClockThemeUi
-    502:506:void applyClockThemeUi(java.util.Date):2154:2154 -> applyClockThemeUi
-    507:510:void applyClockThemeUi(java.util.Date):2155:2155 -> applyClockThemeUi
-    511:513:void applyClockThemeUi(java.util.Date):2156:2156 -> applyClockThemeUi
-    514:520:void applyClockThemeUi(java.util.Date):2158:2158 -> applyClockThemeUi
-    521:524:void applyClockThemeUi(java.util.Date):2161:2161 -> applyClockThemeUi
-    525:588:void applyClockThemeUi(java.util.Date):2162:2162 -> applyClockThemeUi
-    589:597:void applyClockThemeUi(java.util.Date):2163:2163 -> applyClockThemeUi
-    598:607:void applyClockThemeUi(java.util.Date):2165:2165 -> applyClockThemeUi
-    4:12:void applyClockThemeUi$default(com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.util.Date,int,java.lang.Object):2075:2075 -> applyClockThemeUi$default
+    38:48:void applyClockThemeUi(java.util.Date):2081:2081 -> applyClockThemeUi
+    49:73:void applyClockThemeUi(java.util.Date):2082:2082 -> applyClockThemeUi
+    74:95:void applyClockThemeUi(java.util.Date):2083:2083 -> applyClockThemeUi
+    96:110:void applyClockThemeUi(java.util.Date):2085:2085 -> applyClockThemeUi
+    111:125:void applyClockThemeUi(java.util.Date):2086:2086 -> applyClockThemeUi
+    126:148:void applyClockThemeUi(java.util.Date):2087:2087 -> applyClockThemeUi
+    149:152:void applyClockThemeUi(java.util.Date):2089:2089 -> applyClockThemeUi
+    153:159:void applyClockThemeUi(java.util.Date):2090:2090 -> applyClockThemeUi
+    160:167:void applyClockThemeUi(java.util.Date):2091:2091 -> applyClockThemeUi
+    168:174:void applyClockThemeUi(java.util.Date):2093:2093 -> applyClockThemeUi
+    175:181:void applyClockThemeUi(java.util.Date):2094:2094 -> applyClockThemeUi
+    182:188:void applyClockThemeUi(java.util.Date):2095:2095 -> applyClockThemeUi
+    189:194:void applyClockThemeUi(java.util.Date):2098:2098 -> applyClockThemeUi
+    195:201:void applyClockThemeUi(java.util.Date):2099:2099 -> applyClockThemeUi
+    202:209:void applyClockThemeUi(java.util.Date):2100:2100 -> applyClockThemeUi
+    210:216:void applyClockThemeUi(java.util.Date):2102:2102 -> applyClockThemeUi
+    217:223:void applyClockThemeUi(java.util.Date):2103:2103 -> applyClockThemeUi
+    224:254:void applyClockThemeUi(java.util.Date):2104:2104 -> applyClockThemeUi
+    255:270:void applyClockThemeUi(java.util.Date):2105:2105 -> applyClockThemeUi
+    271:296:void applyClockThemeUi(java.util.Date):2108:2108 -> applyClockThemeUi
+    297:304:void applyClockThemeUi(java.util.Date):2109:2109 -> applyClockThemeUi
+    305:310:void applyClockThemeUi(java.util.Date):2110:2110 -> applyClockThemeUi
+    311:332:void applyClockThemeUi(java.util.Date):2112:2112 -> applyClockThemeUi
+    333:348:void applyClockThemeUi(java.util.Date):2113:2113 -> applyClockThemeUi
+    349:357:void applyClockThemeUi(java.util.Date):2114:2114 -> applyClockThemeUi
+    358:367:void applyClockThemeUi(java.util.Date):2115:2115 -> applyClockThemeUi
+    368:372:void applyClockThemeUi(java.util.Date):2117:2117 -> applyClockThemeUi
+    373:376:void applyClockThemeUi(java.util.Date):2115:2115 -> applyClockThemeUi
+    377:382:void applyClockThemeUi(java.util.Date):2118:2118 -> applyClockThemeUi
+    383:385:void applyClockThemeUi(java.util.Date):2115:2115 -> applyClockThemeUi
+    386:389:void applyClockThemeUi(java.util.Date):2119:2119 -> applyClockThemeUi
+    390:407:void applyClockThemeUi(java.util.Date):2120:2120 -> applyClockThemeUi
+    408:412:void applyClockThemeUi(java.util.Date):2119:2119 -> applyClockThemeUi
+    413:416:void applyClockThemeUi(java.util.Date):2131:2131 -> applyClockThemeUi
+    417:418:void applyClockThemeUi(java.util.Date):2132:2132 -> applyClockThemeUi
+    419:424:void applyClockThemeUi(java.util.Date):2133:2133 -> applyClockThemeUi
+    425:432:void applyClockThemeUi(java.util.Date):2134:2134 -> applyClockThemeUi
+    433:448:void applyClockThemeUi(java.util.Date):2132:2132 -> applyClockThemeUi
+    449:451:void applyClockThemeUi(java.util.Date):2131:2131 -> applyClockThemeUi
+    452:455:void applyClockThemeUi(java.util.Date):2143:2143 -> applyClockThemeUi
+    456:457:void applyClockThemeUi(java.util.Date):2144:2144 -> applyClockThemeUi
+    458:461:void applyClockThemeUi(java.util.Date):2145:2145 -> applyClockThemeUi
+    462:466:void applyClockThemeUi(java.util.Date):2146:2146 -> applyClockThemeUi
+    467:471:void applyClockThemeUi(java.util.Date):2147:2147 -> applyClockThemeUi
+    472:476:void applyClockThemeUi(java.util.Date):2148:2148 -> applyClockThemeUi
+    477:481:void applyClockThemeUi(java.util.Date):2149:2149 -> applyClockThemeUi
+    482:486:void applyClockThemeUi(java.util.Date):2151:2151 -> applyClockThemeUi
+    487:491:void applyClockThemeUi(java.util.Date):2152:2152 -> applyClockThemeUi
+    492:496:void applyClockThemeUi(java.util.Date):2153:2153 -> applyClockThemeUi
+    497:501:void applyClockThemeUi(java.util.Date):2154:2154 -> applyClockThemeUi
+    502:506:void applyClockThemeUi(java.util.Date):2155:2155 -> applyClockThemeUi
+    507:510:void applyClockThemeUi(java.util.Date):2156:2156 -> applyClockThemeUi
+    511:513:void applyClockThemeUi(java.util.Date):2157:2157 -> applyClockThemeUi
+    514:520:void applyClockThemeUi(java.util.Date):2159:2159 -> applyClockThemeUi
+    521:524:void applyClockThemeUi(java.util.Date):2162:2162 -> applyClockThemeUi
+    525:588:void applyClockThemeUi(java.util.Date):2163:2163 -> applyClockThemeUi
+    589:597:void applyClockThemeUi(java.util.Date):2164:2164 -> applyClockThemeUi
+    598:607:void applyClockThemeUi(java.util.Date):2166:2166 -> applyClockThemeUi
+    4:12:void applyClockThemeUi$default(com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.util.Date,int,java.lang.Object):2076:2076 -> applyClockThemeUi$default
     0:4:void applyImmersiveSystemBars():355:355 -> applyImmersiveSystemBars
     5:7:void androidx.core.view.WindowCompat.setDecorFitsSystemWindows(android.view.Window,boolean):120:120 -> applyImmersiveSystemBars
     5:7:void applyImmersiveSystemBars():355 -> applyImmersiveSystemBars
@@ -95378,75 +95378,75 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     80:83:void androidx.core.view.WindowInsetsControllerCompat.hide(int):189 -> applyImmersiveSystemBars
     80:83:void applyImmersiveSystemBars():367 -> applyImmersiveSystemBars
     0:1:java.lang.String com.personal.nothingmusicwidget.LocalLyricsFinder$Result.getSyncedLrc():52:52 -> applyResolvedLyrics
-    0:1:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2379 -> applyResolvedLyrics
+    0:1:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2380 -> applyResolvedLyrics
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ljava/lang/String;Ljava/lang/String;LF0/h;)V"}
-    2:5:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2379:2379 -> applyResolvedLyrics
-    6:19:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2380:2380 -> applyResolvedLyrics
-    20:34:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2381:2381 -> applyResolvedLyrics
-    0:15:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2382:2382 -> applyResolvedLyrics$lambda$146
-    16:17:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2383:2383 -> applyResolvedLyrics$lambda$146
-    18:27:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2384:2384 -> applyResolvedLyrics$lambda$146
-    28:33:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2385:2385 -> applyResolvedLyrics$lambda$146
-    34:36:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2386:2386 -> applyResolvedLyrics$lambda$146
-    37:44:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2387:2387 -> applyResolvedLyrics$lambda$146
-    45:50:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2389:2389 -> applyResolvedLyrics$lambda$146
-    0:6:void applyScreenTimeoutForMode():1627:1627 -> applyScreenTimeoutForMode
-    7:14:void applyScreenTimeoutForMode():1629:1629 -> applyScreenTimeoutForMode
-    15:27:void applyScreenTimeoutForMode():1630:1630 -> applyScreenTimeoutForMode
-    28:35:void applyScreenTimeoutForMode():1631:1631 -> applyScreenTimeoutForMode
-    36:45:void applyScreenTimeoutForMode():1632:1632 -> applyScreenTimeoutForMode
-    46:48:void applyScreenTimeoutForMode():1633:1633 -> applyScreenTimeoutForMode
-    49:56:void applyScreenTimeoutForMode():1635:1635 -> applyScreenTimeoutForMode
-    57:60:void applyScreenTimeoutForMode():1637:1637 -> applyScreenTimeoutForMode
-    0:1:void attachClockTouchGestures(android.widget.LinearLayout):1991:1991 -> attachClockTouchGestures
+    2:5:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2380:2380 -> applyResolvedLyrics
+    6:19:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2381:2381 -> applyResolvedLyrics
+    20:34:void applyResolvedLyrics(java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LocalLyricsFinder$Result):2382:2382 -> applyResolvedLyrics
+    0:15:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2383:2383 -> applyResolvedLyrics$lambda$146
+    16:17:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2384:2384 -> applyResolvedLyrics$lambda$146
+    18:27:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2385:2385 -> applyResolvedLyrics$lambda$146
+    28:33:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2386:2386 -> applyResolvedLyrics$lambda$146
+    34:36:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2387:2387 -> applyResolvedLyrics$lambda$146
+    37:44:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2388:2388 -> applyResolvedLyrics$lambda$146
+    45:50:void applyResolvedLyrics$lambda$146(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):2390:2390 -> applyResolvedLyrics$lambda$146
+    0:6:void applyScreenTimeoutForMode():1628:1628 -> applyScreenTimeoutForMode
+    7:14:void applyScreenTimeoutForMode():1630:1630 -> applyScreenTimeoutForMode
+    15:27:void applyScreenTimeoutForMode():1631:1631 -> applyScreenTimeoutForMode
+    28:35:void applyScreenTimeoutForMode():1632:1632 -> applyScreenTimeoutForMode
+    36:45:void applyScreenTimeoutForMode():1633:1633 -> applyScreenTimeoutForMode
+    46:48:void applyScreenTimeoutForMode():1634:1634 -> applyScreenTimeoutForMode
+    49:56:void applyScreenTimeoutForMode():1636:1636 -> applyScreenTimeoutForMode
+    57:60:void applyScreenTimeoutForMode():1638:1638 -> applyScreenTimeoutForMode
+    0:1:void attachClockTouchGestures(android.widget.LinearLayout):1992:1992 -> attachClockTouchGestures
     2:4:void kotlin.jvm.internal.Ref$FloatRef.<init>():58:58 -> attachClockTouchGestures
-    2:4:void attachClockTouchGestures(android.widget.LinearLayout):1991 -> attachClockTouchGestures
-    5:6:void attachClockTouchGestures(android.widget.LinearLayout):1992:1992 -> attachClockTouchGestures
+    2:4:void attachClockTouchGestures(android.widget.LinearLayout):1992 -> attachClockTouchGestures
+    5:6:void attachClockTouchGestures(android.widget.LinearLayout):1993:1993 -> attachClockTouchGestures
     7:9:void kotlin.jvm.internal.Ref$FloatRef.<init>():58:58 -> attachClockTouchGestures
-    7:9:void attachClockTouchGestures(android.widget.LinearLayout):1992 -> attachClockTouchGestures
-    10:11:void attachClockTouchGestures(android.widget.LinearLayout):1993:1993 -> attachClockTouchGestures
+    7:9:void attachClockTouchGestures(android.widget.LinearLayout):1993 -> attachClockTouchGestures
+    10:11:void attachClockTouchGestures(android.widget.LinearLayout):1994:1994 -> attachClockTouchGestures
     12:14:void kotlin.jvm.internal.Ref$FloatRef.<init>():58:58 -> attachClockTouchGestures
-    12:14:void attachClockTouchGestures(android.widget.LinearLayout):1993 -> attachClockTouchGestures
-    15:16:void attachClockTouchGestures(android.widget.LinearLayout):1994:1994 -> attachClockTouchGestures
+    12:14:void attachClockTouchGestures(android.widget.LinearLayout):1994 -> attachClockTouchGestures
+    15:16:void attachClockTouchGestures(android.widget.LinearLayout):1995:1995 -> attachClockTouchGestures
     17:19:void kotlin.jvm.internal.Ref$BooleanRef.<init>():85:85 -> attachClockTouchGestures
-    17:19:void attachClockTouchGestures(android.widget.LinearLayout):1994 -> attachClockTouchGestures
-    20:21:void attachClockTouchGestures(android.widget.LinearLayout):1995:1995 -> attachClockTouchGestures
+    17:19:void attachClockTouchGestures(android.widget.LinearLayout):1995 -> attachClockTouchGestures
+    20:21:void attachClockTouchGestures(android.widget.LinearLayout):1996:1996 -> attachClockTouchGestures
     22:24:void kotlin.jvm.internal.Ref$BooleanRef.<init>():85:85 -> attachClockTouchGestures
-    22:24:void attachClockTouchGestures(android.widget.LinearLayout):1995 -> attachClockTouchGestures
-    25:30:void attachClockTouchGestures(android.widget.LinearLayout):1996:1996 -> attachClockTouchGestures
-    31:41:void attachClockTouchGestures(android.widget.LinearLayout):2002:2002 -> attachClockTouchGestures
-    1:2:void attachClockTouchGestures$lambda$130(kotlin.jvm.internal.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):1997:1997 -> attachClockTouchGestures$lambda$130
+    22:24:void attachClockTouchGestures(android.widget.LinearLayout):1996 -> attachClockTouchGestures
+    25:30:void attachClockTouchGestures(android.widget.LinearLayout):1997:1997 -> attachClockTouchGestures
+    31:41:void attachClockTouchGestures(android.widget.LinearLayout):2003:2003 -> attachClockTouchGestures
+    1:2:void attachClockTouchGestures$lambda$130(kotlin.jvm.internal.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):1998:1998 -> attachClockTouchGestures$lambda$130
       # {"id":"com.android.tools.r8.residualsignature","signature":"(LP0/h;Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;Landroid/widget/LinearLayout;)V"}
-    3:7:void attachClockTouchGestures$lambda$130(kotlin.jvm.internal.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):1998:1998 -> attachClockTouchGestures$lambda$130
-    8:11:void attachClockTouchGestures$lambda$130(kotlin.jvm.internal.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):1999:1999 -> attachClockTouchGestures$lambda$130
-    0:19:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2003:2003 -> attachClockTouchGestures$lambda$131
+    3:7:void attachClockTouchGestures$lambda$130(kotlin.jvm.internal.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):1999:1999 -> attachClockTouchGestures$lambda$130
+    8:11:void attachClockTouchGestures$lambda$130(kotlin.jvm.internal.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):2000:2000 -> attachClockTouchGestures$lambda$130
+    0:19:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2004:2004 -> attachClockTouchGestures$lambda$131
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;LP0/i;LP0/i;LP0/i;LP0/h;LP0/h;Ljava/lang/Runnable;Landroid/view/View;Landroid/view/MotionEvent;)Z"}
-    20:42:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2017:2017 -> attachClockTouchGestures$lambda$131
-    43:57:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2018:2018 -> attachClockTouchGestures$lambda$131
-    58:62:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2019:2019 -> attachClockTouchGestures$lambda$131
-    63:70:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2021:2021 -> attachClockTouchGestures$lambda$131
-    71:77:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2022:2022 -> attachClockTouchGestures$lambda$131
-    78:97:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2023:2023 -> attachClockTouchGestures$lambda$131
-    98:100:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2024:2024 -> attachClockTouchGestures$lambda$131
-    101:106:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2025:2025 -> attachClockTouchGestures$lambda$131
-    107:110:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2026:2026 -> attachClockTouchGestures$lambda$131
-    111:115:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2032:2032 -> attachClockTouchGestures$lambda$131
-    116:129:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2033:2033 -> attachClockTouchGestures$lambda$131
-    130:136:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2034:2034 -> attachClockTouchGestures$lambda$131
-    137:156:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2035:2035 -> attachClockTouchGestures$lambda$131
-    157:159:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2036:2036 -> attachClockTouchGestures$lambda$131
-    160:161:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2039:2039 -> attachClockTouchGestures$lambda$131
-    162:171:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2040:2040 -> attachClockTouchGestures$lambda$131
-    172:173:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2005:2005 -> attachClockTouchGestures$lambda$131
-    174:182:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2006:2006 -> attachClockTouchGestures$lambda$131
-    183:188:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2007:2007 -> attachClockTouchGestures$lambda$131
-    189:194:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2008:2008 -> attachClockTouchGestures$lambda$131
-    195:200:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2009:2009 -> attachClockTouchGestures$lambda$131
-    201:202:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2010:2010 -> attachClockTouchGestures$lambda$131
-    203:204:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2011:2011 -> attachClockTouchGestures$lambda$131
-    205:209:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2012:2012 -> attachClockTouchGestures$lambda$131
-    210:218:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2013:2013 -> attachClockTouchGestures$lambda$131
+    20:42:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2018:2018 -> attachClockTouchGestures$lambda$131
+    43:57:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2019:2019 -> attachClockTouchGestures$lambda$131
+    58:62:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2020:2020 -> attachClockTouchGestures$lambda$131
+    63:70:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2022:2022 -> attachClockTouchGestures$lambda$131
+    71:77:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2023:2023 -> attachClockTouchGestures$lambda$131
+    78:97:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2024:2024 -> attachClockTouchGestures$lambda$131
+    98:100:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2025:2025 -> attachClockTouchGestures$lambda$131
+    101:106:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2026:2026 -> attachClockTouchGestures$lambda$131
+    107:110:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2027:2027 -> attachClockTouchGestures$lambda$131
+    111:115:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2033:2033 -> attachClockTouchGestures$lambda$131
+    116:129:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2034:2034 -> attachClockTouchGestures$lambda$131
+    130:136:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2035:2035 -> attachClockTouchGestures$lambda$131
+    137:156:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2036:2036 -> attachClockTouchGestures$lambda$131
+    157:159:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2037:2037 -> attachClockTouchGestures$lambda$131
+    160:161:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2040:2040 -> attachClockTouchGestures$lambda$131
+    162:171:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2041:2041 -> attachClockTouchGestures$lambda$131
+    172:173:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2006:2006 -> attachClockTouchGestures$lambda$131
+    174:182:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2007:2007 -> attachClockTouchGestures$lambda$131
+    183:188:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2008:2008 -> attachClockTouchGestures$lambda$131
+    189:194:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2009:2009 -> attachClockTouchGestures$lambda$131
+    195:200:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2010:2010 -> attachClockTouchGestures$lambda$131
+    201:202:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2011:2011 -> attachClockTouchGestures$lambda$131
+    203:204:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2012:2012 -> attachClockTouchGestures$lambda$131
+    205:209:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2013:2013 -> attachClockTouchGestures$lambda$131
+    210:218:boolean attachClockTouchGestures$lambda$131(com.personal.nothingmusicwidget.LockScreenPlayerActivity,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$FloatRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,java.lang.Runnable,android.view.View,android.view.MotionEvent):2014:2014 -> attachClockTouchGestures$lambda$131
     0:7:void buildLandscapeLayout():398:398 -> buildLandscapeLayout
     8:10:void buildLandscapeLayout():409:409 -> buildLandscapeLayout
     11:12:void buildLandscapeLayout():411:411 -> buildLandscapeLayout
@@ -95825,93 +95825,93 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     6:10:android.graphics.drawable.GradientDrawable cardDrawable():388:388 -> cardDrawable
     11:18:android.graphics.drawable.GradientDrawable cardDrawable():389:389 -> cardDrawable
     19:28:android.graphics.drawable.GradientDrawable cardDrawable():390:390 -> cardDrawable
-    0:8:java.lang.String cleanPlainLyrics(java.lang.String):2445:2445 -> cleanPlainLyrics
-    9:14:java.lang.String cleanPlainLyrics(java.lang.String):2446:2446 -> cleanPlainLyrics
+    0:8:java.lang.String cleanPlainLyrics(java.lang.String):2446:2446 -> cleanPlainLyrics
+    9:14:java.lang.String cleanPlainLyrics(java.lang.String):2447:2447 -> cleanPlainLyrics
     15:25:void kotlin.text.Regex.<init>(java.lang.String):88:88 -> cleanPlainLyrics
-    15:25:java.lang.String cleanPlainLyrics(java.lang.String):2447 -> cleanPlainLyrics
+    15:25:java.lang.String cleanPlainLyrics(java.lang.String):2448 -> cleanPlainLyrics
     26:30:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):0:0 -> cleanPlainLyrics
-    26:30:java.lang.String cleanPlainLyrics(java.lang.String):2447 -> cleanPlainLyrics
+    26:30:java.lang.String cleanPlainLyrics(java.lang.String):2448 -> cleanPlainLyrics
     31:44:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):178:178 -> cleanPlainLyrics
-    31:44:java.lang.String cleanPlainLyrics(java.lang.String):2447 -> cleanPlainLyrics
+    31:44:java.lang.String cleanPlainLyrics(java.lang.String):2448 -> cleanPlainLyrics
     45:57:void kotlin.text.Regex.<init>(java.lang.String,kotlin.text.RegexOption):91:91 -> cleanPlainLyrics
-    45:57:java.lang.String cleanPlainLyrics(java.lang.String):2448 -> cleanPlainLyrics
+    45:57:java.lang.String cleanPlainLyrics(java.lang.String):2449 -> cleanPlainLyrics
     58:68:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):178:178 -> cleanPlainLyrics
-    58:68:java.lang.String cleanPlainLyrics(java.lang.String):2448 -> cleanPlainLyrics
-    69:72:java.lang.String cleanPlainLyrics(java.lang.String):2449:2449 -> cleanPlainLyrics
-    73:88:java.lang.CharSequence cleanPlainLyrics$lambda$149(java.lang.String):2450:2450 -> cleanPlainLyrics
-    73:88:java.lang.String cleanPlainLyrics(java.lang.String):2450 -> cleanPlainLyrics
+    58:68:java.lang.String cleanPlainLyrics(java.lang.String):2449 -> cleanPlainLyrics
+    69:72:java.lang.String cleanPlainLyrics(java.lang.String):2450:2450 -> cleanPlainLyrics
+    73:88:java.lang.CharSequence cleanPlainLyrics$lambda$149(java.lang.String):2451:2451 -> cleanPlainLyrics
+    73:88:java.lang.String cleanPlainLyrics(java.lang.String):2451 -> cleanPlainLyrics
     89:97:void kotlin.text.Regex.<init>(java.lang.String):88:88 -> cleanPlainLyrics
-    89:97:java.lang.String cleanPlainLyrics(java.lang.String):2451 -> cleanPlainLyrics
+    89:97:java.lang.String cleanPlainLyrics(java.lang.String):2452 -> cleanPlainLyrics
     98:110:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):178:178 -> cleanPlainLyrics
-    98:110:java.lang.String cleanPlainLyrics(java.lang.String):2451 -> cleanPlainLyrics
-    111:119:java.lang.String cleanPlainLyrics(java.lang.String):2452:2452 -> cleanPlainLyrics
-    5:13:java.lang.CharSequence cleanPlainLyrics$lambda$149(java.lang.String):2450:2450 -> cleanPlainLyrics$lambda$149
+    98:110:java.lang.String cleanPlainLyrics(java.lang.String):2452 -> cleanPlainLyrics
+    111:119:java.lang.String cleanPlainLyrics(java.lang.String):2453:2453 -> cleanPlainLyrics
+    5:13:java.lang.CharSequence cleanPlainLyrics$lambda$149(java.lang.String):2451:2451 -> cleanPlainLyrics$lambda$149
     0:3:void clockThemeAutoHideRunnable$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):115:115 -> clockThemeAutoHideRunnable$lambda$0
-    0:3:java.util.List clockThemes():1702:1702 -> clockThemes
-    4:16:java.util.List clockThemes():1704:1704 -> clockThemes
-    17:31:java.util.List clockThemes():1705:1705 -> clockThemes
-    32:74:java.util.List clockThemes():1702:1702 -> clockThemes
-    75:78:java.util.List clockThemes():1719:1719 -> clockThemes
-    79:93:java.util.List clockThemes():1721:1721 -> clockThemes
-    94:106:java.util.List clockThemes():1722:1722 -> clockThemes
-    107:141:java.util.List clockThemes():1719:1719 -> clockThemes
-    142:145:java.util.List clockThemes():1736:1736 -> clockThemes
-    146:156:java.util.List clockThemes():1738:1738 -> clockThemes
-    157:171:java.util.List clockThemes():1739:1739 -> clockThemes
-    172:206:java.util.List clockThemes():1736:1736 -> clockThemes
-    207:210:java.util.List clockThemes():1753:1753 -> clockThemes
-    211:221:java.util.List clockThemes():1755:1755 -> clockThemes
-    222:230:java.util.List clockThemes():1756:1756 -> clockThemes
-    231:254:java.util.List clockThemes():1753:1753 -> clockThemes
-    255:261:java.util.List clockThemes():1770:1770 -> clockThemes
-    262:271:java.util.List clockThemes():1772:1772 -> clockThemes
-    272:280:java.util.List clockThemes():1773:1773 -> clockThemes
-    281:307:java.util.List clockThemes():1770:1770 -> clockThemes
-    308:311:java.util.List clockThemes():1787:1787 -> clockThemes
-    312:322:java.util.List clockThemes():1789:1789 -> clockThemes
-    323:335:java.util.List clockThemes():1790:1790 -> clockThemes
-    336:370:java.util.List clockThemes():1787:1787 -> clockThemes
-    371:374:java.util.List clockThemes():1804:1804 -> clockThemes
-    375:383:java.util.List clockThemes():1806:1806 -> clockThemes
-    384:396:java.util.List clockThemes():1807:1807 -> clockThemes
-    397:431:java.util.List clockThemes():1804:1804 -> clockThemes
-    432:435:java.util.List clockThemes():1822:1822 -> clockThemes
-    436:444:java.util.List clockThemes():1824:1824 -> clockThemes
-    445:453:java.util.List clockThemes():1825:1825 -> clockThemes
-    454:479:java.util.List clockThemes():1822:1822 -> clockThemes
-    480:483:java.util.List clockThemes():1840:1840 -> clockThemes
-    484:492:java.util.List clockThemes():1842:1842 -> clockThemes
-    493:501:java.util.List clockThemes():1843:1843 -> clockThemes
-    502:521:java.util.List clockThemes():1840:1840 -> clockThemes
-    522:525:java.util.List clockThemes():1859:1859 -> clockThemes
-    526:535:java.util.List clockThemes():1861:1861 -> clockThemes
-    536:546:java.util.List clockThemes():1862:1862 -> clockThemes
-    547:563:java.util.List clockThemes():1859:1859 -> clockThemes
-    564:568:java.util.List clockThemes():1878:1878 -> clockThemes
-    569:578:java.util.List clockThemes():1880:1880 -> clockThemes
-    579:589:java.util.List clockThemes():1881:1881 -> clockThemes
-    590:611:java.util.List clockThemes():1878:1878 -> clockThemes
-    612:616:java.util.List clockThemes():1897:1897 -> clockThemes
-    617:626:java.util.List clockThemes():1899:1899 -> clockThemes
-    627:635:java.util.List clockThemes():1900:1900 -> clockThemes
-    636:654:java.util.List clockThemes():1897:1897 -> clockThemes
-    655:659:java.util.List clockThemes():1916:1916 -> clockThemes
-    660:669:java.util.List clockThemes():1918:1918 -> clockThemes
-    670:682:java.util.List clockThemes():1919:1919 -> clockThemes
-    683:712:java.util.List clockThemes():1916:1916 -> clockThemes
-    713:717:java.util.List clockThemes():1936:1936 -> clockThemes
-    718:727:java.util.List clockThemes():1938:1938 -> clockThemes
-    728:740:java.util.List clockThemes():1939:1939 -> clockThemes
-    741:775:java.util.List clockThemes():1936:1936 -> clockThemes
-    776:780:java.util.List clockThemes():1953:1953 -> clockThemes
-    781:789:java.util.List clockThemes():1955:1955 -> clockThemes
-    790:800:java.util.List clockThemes():1956:1956 -> clockThemes
-    801:823:java.util.List clockThemes():1953:1953 -> clockThemes
-    824:828:java.util.List clockThemes():1971:1971 -> clockThemes
-    829:837:java.util.List clockThemes():1973:1973 -> clockThemes
-    838:846:java.util.List clockThemes():1974:1974 -> clockThemes
-    847:891:java.util.List clockThemes():1971:1971 -> clockThemes
-    892:896:java.util.List clockThemes():1701:1701 -> clockThemes
+    0:3:java.util.List clockThemes():1703:1703 -> clockThemes
+    4:16:java.util.List clockThemes():1705:1705 -> clockThemes
+    17:31:java.util.List clockThemes():1706:1706 -> clockThemes
+    32:74:java.util.List clockThemes():1703:1703 -> clockThemes
+    75:78:java.util.List clockThemes():1720:1720 -> clockThemes
+    79:93:java.util.List clockThemes():1722:1722 -> clockThemes
+    94:106:java.util.List clockThemes():1723:1723 -> clockThemes
+    107:141:java.util.List clockThemes():1720:1720 -> clockThemes
+    142:145:java.util.List clockThemes():1737:1737 -> clockThemes
+    146:156:java.util.List clockThemes():1739:1739 -> clockThemes
+    157:171:java.util.List clockThemes():1740:1740 -> clockThemes
+    172:206:java.util.List clockThemes():1737:1737 -> clockThemes
+    207:210:java.util.List clockThemes():1754:1754 -> clockThemes
+    211:221:java.util.List clockThemes():1756:1756 -> clockThemes
+    222:230:java.util.List clockThemes():1757:1757 -> clockThemes
+    231:254:java.util.List clockThemes():1754:1754 -> clockThemes
+    255:261:java.util.List clockThemes():1771:1771 -> clockThemes
+    262:271:java.util.List clockThemes():1773:1773 -> clockThemes
+    272:280:java.util.List clockThemes():1774:1774 -> clockThemes
+    281:307:java.util.List clockThemes():1771:1771 -> clockThemes
+    308:311:java.util.List clockThemes():1788:1788 -> clockThemes
+    312:322:java.util.List clockThemes():1790:1790 -> clockThemes
+    323:335:java.util.List clockThemes():1791:1791 -> clockThemes
+    336:370:java.util.List clockThemes():1788:1788 -> clockThemes
+    371:374:java.util.List clockThemes():1805:1805 -> clockThemes
+    375:383:java.util.List clockThemes():1807:1807 -> clockThemes
+    384:396:java.util.List clockThemes():1808:1808 -> clockThemes
+    397:431:java.util.List clockThemes():1805:1805 -> clockThemes
+    432:435:java.util.List clockThemes():1823:1823 -> clockThemes
+    436:444:java.util.List clockThemes():1825:1825 -> clockThemes
+    445:453:java.util.List clockThemes():1826:1826 -> clockThemes
+    454:479:java.util.List clockThemes():1823:1823 -> clockThemes
+    480:483:java.util.List clockThemes():1841:1841 -> clockThemes
+    484:492:java.util.List clockThemes():1843:1843 -> clockThemes
+    493:501:java.util.List clockThemes():1844:1844 -> clockThemes
+    502:521:java.util.List clockThemes():1841:1841 -> clockThemes
+    522:525:java.util.List clockThemes():1860:1860 -> clockThemes
+    526:535:java.util.List clockThemes():1862:1862 -> clockThemes
+    536:546:java.util.List clockThemes():1863:1863 -> clockThemes
+    547:563:java.util.List clockThemes():1860:1860 -> clockThemes
+    564:568:java.util.List clockThemes():1879:1879 -> clockThemes
+    569:578:java.util.List clockThemes():1881:1881 -> clockThemes
+    579:589:java.util.List clockThemes():1882:1882 -> clockThemes
+    590:611:java.util.List clockThemes():1879:1879 -> clockThemes
+    612:616:java.util.List clockThemes():1898:1898 -> clockThemes
+    617:626:java.util.List clockThemes():1900:1900 -> clockThemes
+    627:635:java.util.List clockThemes():1901:1901 -> clockThemes
+    636:654:java.util.List clockThemes():1898:1898 -> clockThemes
+    655:659:java.util.List clockThemes():1917:1917 -> clockThemes
+    660:669:java.util.List clockThemes():1919:1919 -> clockThemes
+    670:682:java.util.List clockThemes():1920:1920 -> clockThemes
+    683:712:java.util.List clockThemes():1917:1917 -> clockThemes
+    713:717:java.util.List clockThemes():1937:1937 -> clockThemes
+    718:727:java.util.List clockThemes():1939:1939 -> clockThemes
+    728:740:java.util.List clockThemes():1940:1940 -> clockThemes
+    741:775:java.util.List clockThemes():1937:1937 -> clockThemes
+    776:780:java.util.List clockThemes():1954:1954 -> clockThemes
+    781:789:java.util.List clockThemes():1956:1956 -> clockThemes
+    790:800:java.util.List clockThemes():1957:1957 -> clockThemes
+    801:823:java.util.List clockThemes():1954:1954 -> clockThemes
+    824:828:java.util.List clockThemes():1972:1972 -> clockThemes
+    829:837:java.util.List clockThemes():1974:1974 -> clockThemes
+    838:846:java.util.List clockThemes():1975:1975 -> clockThemes
+    847:891:java.util.List clockThemes():1972:1972 -> clockThemes
+    892:896:java.util.List clockThemes():1702:1702 -> clockThemes
     0:5:android.widget.LinearLayout createPlaybackRow():1147:1147 -> createPlaybackRow
     6:10:android.widget.LinearLayout createPlaybackRow():1148:1148 -> createPlaybackRow
     11:13:android.widget.LinearLayout createPlaybackRow():1149:1149 -> createPlaybackRow
@@ -95971,45 +95971,45 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     69:74:android.widget.FrameLayout createSleepTimerButton():1209:1209 -> createSleepTimerButton
     0:4:void createSleepTimerButton$lambda$90$lambda$89(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):1195:1195 -> createSleepTimerButton$lambda$90$lambda$89
     5:8:void createSleepTimerButton$lambda$90$lambda$89(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):1196:1196 -> createSleepTimerButton$lambda$90$lambda$89
-    0:3:void cycleClockTheme(int):2064:2064 -> cycleClockTheme
-    4:24:void cycleClockTheme(int):2065:2065 -> cycleClockTheme
-    25:38:void cycleClockTheme(int):2066:2066 -> cycleClockTheme
-    39:41:void cycleClockTheme(int):2067:2067 -> cycleClockTheme
-    42:49:void cycleClockTheme(int):2068:2068 -> cycleClockTheme
-    50:53:void cycleClockTheme(int):2069:2069 -> cycleClockTheme
-    54:56:void cycleClockTheme(int):2070:2070 -> cycleClockTheme
-    57:63:void cycleClockTheme(int):2071:2071 -> cycleClockTheme
-    64:73:void cycleClockTheme(int):2072:2072 -> cycleClockTheme
+    0:3:void cycleClockTheme(int):2065:2065 -> cycleClockTheme
+    4:24:void cycleClockTheme(int):2066:2066 -> cycleClockTheme
+    25:38:void cycleClockTheme(int):2067:2067 -> cycleClockTheme
+    39:41:void cycleClockTheme(int):2068:2068 -> cycleClockTheme
+    42:49:void cycleClockTheme(int):2069:2069 -> cycleClockTheme
+    50:53:void cycleClockTheme(int):2070:2070 -> cycleClockTheme
+    54:56:void cycleClockTheme(int):2071:2071 -> cycleClockTheme
+    57:63:void cycleClockTheme(int):2072:2072 -> cycleClockTheme
+    64:73:void cycleClockTheme(int):2073:2073 -> cycleClockTheme
     1:13:int dp(int):279:279 -> dp
     0:4:G0.Unit $r8$lambda$0vrTzjQ5ARzU1HppxSEXH-UFNi0(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):0:0 -> e
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Landroid/media/session/MediaController;Ljava/lang/String;Ljava/lang/String;Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;Ljava/lang/String;Ljava/lang/String;J)LG0/f;"}
-    1:3:void enterClockThemeEdit():2049:2049 -> enterClockThemeEdit
-    4:6:void enterClockThemeEdit():2050:2050 -> enterClockThemeEdit
-    7:9:void enterClockThemeEdit():2051:2051 -> enterClockThemeEdit
-    10:16:void enterClockThemeEdit():2052:2052 -> enterClockThemeEdit
-    17:26:void enterClockThemeEdit():2053:2053 -> enterClockThemeEdit
-    0:5:void exitClockThemeEdit():2057:2057 -> exitClockThemeEdit
-    6:8:void exitClockThemeEdit():2058:2058 -> exitClockThemeEdit
-    9:12:void exitClockThemeEdit():2059:2059 -> exitClockThemeEdit
-    13:16:void exitClockThemeEdit():2060:2060 -> exitClockThemeEdit
+    1:3:void enterClockThemeEdit():2050:2050 -> enterClockThemeEdit
+    4:6:void enterClockThemeEdit():2051:2051 -> enterClockThemeEdit
+    7:9:void enterClockThemeEdit():2052:2052 -> enterClockThemeEdit
+    10:16:void enterClockThemeEdit():2053:2053 -> enterClockThemeEdit
+    17:26:void enterClockThemeEdit():2054:2054 -> enterClockThemeEdit
+    0:5:void exitClockThemeEdit():2058:2058 -> exitClockThemeEdit
+    6:8:void exitClockThemeEdit():2059:2059 -> exitClockThemeEdit
+    9:12:void exitClockThemeEdit():2060:2060 -> exitClockThemeEdit
+    13:16:void exitClockThemeEdit():2061:2061 -> exitClockThemeEdit
     0:3:void $r8$lambda$2uNPBw42NPr4DSgTN0bAyP-kmvw(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> f
       # {"id":"com.android.tools.r8.synthesized"}
-    2:11:java.lang.String formatTime(long):2577:2577 -> formatTime
-    12:13:java.lang.String formatTime(long):2578:2578 -> formatTime
-    14:20:java.lang.String formatTime(long):2579:2579 -> formatTime
-    21:60:java.lang.String formatTime(long):2580:2580 -> formatTime
+    2:11:java.lang.String formatTime(long):2578:2578 -> formatTime
+    12:13:java.lang.String formatTime(long):2579:2579 -> formatTime
+    14:20:java.lang.String formatTime(long):2580:2580 -> formatTime
+    21:60:java.lang.String formatTime(long):2581:2581 -> formatTime
     0:3:void $r8$lambda$33Mpah89EytpSS8lGScf0wkoh_c(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> g
       # {"id":"com.android.tools.r8.synthesized"}
-    0:19:long getCurrentPlaybackPositionMs():2396:2396 -> getCurrentPlaybackPositionMs
-    20:23:long getCurrentPlaybackPositionMs():2397:2397 -> getCurrentPlaybackPositionMs
-    24:38:long getCurrentPlaybackPositionMs():2398:2398 -> getCurrentPlaybackPositionMs
-    39:62:long getCurrentPlaybackPositionMs():2399:2399 -> getCurrentPlaybackPositionMs
+    0:19:long getCurrentPlaybackPositionMs():2397:2397 -> getCurrentPlaybackPositionMs
+    20:23:long getCurrentPlaybackPositionMs():2398:2398 -> getCurrentPlaybackPositionMs
+    24:38:long getCurrentPlaybackPositionMs():2399:2399 -> getCurrentPlaybackPositionMs
+    39:62:long getCurrentPlaybackPositionMs():2400:2400 -> getCurrentPlaybackPositionMs
     0:3:void $r8$lambda$3J4ZCiU6AehsiK3vvJ5POVmfY1Q(android.widget.ScrollView,int,java.util.ArrayList):0:0 -> h
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$4IEi-ctB_7SCSZEuW6-fZzhneOY(com.personal.nothingmusicwidget.LockScreenPlayerActivity):0:0 -> i
       # {"id":"com.android.tools.r8.synthesized"}
-    0:6:boolean isPowerSaverActive():2293:2293 -> isPowerSaverActive
+    0:6:boolean isPowerSaverActive():2294:2294 -> isPowerSaverActive
     0:3:void $r8$lambda$5bfCvTi452jmlB1ez0FmBL_mRFQ(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> j
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$6aPxC9cEyTrP_4mt2IBR38XfDWs(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):0:0 -> k
@@ -96019,48 +96019,48 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;LP0/i;LP0/i;LP0/i;LP0/h;LP0/h;LF0/n;Landroid/view/View;Landroid/view/MotionEvent;)Z"}
     0:3:void $r8$lambda$BW3dL-5FdFuQw-2jdhUODc55Nko(android.view.ViewGroup):0:0 -> m
       # {"id":"com.android.tools.r8.synthesized"}
-    0:5:void maybeFetchLyrics():2327:2327 -> maybeFetchLyrics
-    6:9:void maybeFetchLyrics():2328:2328 -> maybeFetchLyrics
-    10:15:void maybeFetchLyrics():2329:2329 -> maybeFetchLyrics
+    0:5:void maybeFetchLyrics():2328:2328 -> maybeFetchLyrics
+    6:9:void maybeFetchLyrics():2329:2329 -> maybeFetchLyrics
+    10:15:void maybeFetchLyrics():2330:2330 -> maybeFetchLyrics
     16:24:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> maybeFetchLyrics
-    16:24:void maybeFetchLyrics():2329 -> maybeFetchLyrics
-    25:33:void maybeFetchLyrics():2330:2330 -> maybeFetchLyrics
-    34:39:void maybeFetchLyrics():2331:2331 -> maybeFetchLyrics
-    40:59:void maybeFetchLyrics():2332:2332 -> maybeFetchLyrics
-    60:76:void maybeFetchLyrics():2333:2333 -> maybeFetchLyrics
+    16:24:void maybeFetchLyrics():2330 -> maybeFetchLyrics
+    25:33:void maybeFetchLyrics():2331:2331 -> maybeFetchLyrics
+    34:39:void maybeFetchLyrics():2332:2332 -> maybeFetchLyrics
+    40:59:void maybeFetchLyrics():2333:2333 -> maybeFetchLyrics
+    60:76:void maybeFetchLyrics():2334:2334 -> maybeFetchLyrics
     77:83:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> maybeFetchLyrics
-    77:83:void maybeFetchLyrics():2333 -> maybeFetchLyrics
-    84:85:void maybeFetchLyrics():2336:2336 -> maybeFetchLyrics
-    86:88:void maybeFetchLyrics():2337:2337 -> maybeFetchLyrics
-    89:90:void maybeFetchLyrics():2338:2338 -> maybeFetchLyrics
-    91:94:void maybeFetchLyrics():2339:2339 -> maybeFetchLyrics
-    95:98:void maybeFetchLyrics():2340:2340 -> maybeFetchLyrics
-    99:103:void maybeFetchLyrics():2341:2341 -> maybeFetchLyrics
-    104:105:void maybeFetchLyrics():2343:2343 -> maybeFetchLyrics
-    106:109:void maybeFetchLyrics():2344:2344 -> maybeFetchLyrics
-    110:116:void maybeFetchLyrics():2345:2345 -> maybeFetchLyrics
+    77:83:void maybeFetchLyrics():2334 -> maybeFetchLyrics
+    84:85:void maybeFetchLyrics():2337:2337 -> maybeFetchLyrics
+    86:88:void maybeFetchLyrics():2338:2338 -> maybeFetchLyrics
+    89:90:void maybeFetchLyrics():2339:2339 -> maybeFetchLyrics
+    91:94:void maybeFetchLyrics():2340:2340 -> maybeFetchLyrics
+    95:98:void maybeFetchLyrics():2341:2341 -> maybeFetchLyrics
+    99:103:void maybeFetchLyrics():2342:2342 -> maybeFetchLyrics
+    104:105:void maybeFetchLyrics():2344:2344 -> maybeFetchLyrics
+    106:109:void maybeFetchLyrics():2345:2345 -> maybeFetchLyrics
+    110:116:void maybeFetchLyrics():2346:2346 -> maybeFetchLyrics
     117:121:java.lang.Thread kotlin.concurrent.ThreadsKt.thread(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0):28:28 -> maybeFetchLyrics
     117:121:java.lang.Thread kotlin.concurrent.ThreadsKt.thread$default(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0,int,java.lang.Object):20 -> maybeFetchLyrics
-    117:121:void maybeFetchLyrics():2345 -> maybeFetchLyrics
+    117:121:void maybeFetchLyrics():2346 -> maybeFetchLyrics
     122:125:java.lang.Thread kotlin.concurrent.ThreadsKt.thread(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0):42:42 -> maybeFetchLyrics
     122:125:java.lang.Thread kotlin.concurrent.ThreadsKt.thread$default(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0,int,java.lang.Object):20 -> maybeFetchLyrics
-    122:125:void maybeFetchLyrics():2345 -> maybeFetchLyrics
-    0:8:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2346:2346 -> maybeFetchLyrics$lambda$143
+    122:125:void maybeFetchLyrics():2346 -> maybeFetchLyrics
+    0:8:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2347:2347 -> maybeFetchLyrics$lambda$143
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Landroid/media/session/MediaController;Ljava/lang/String;Ljava/lang/String;Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;Ljava/lang/String;Ljava/lang/String;J)LG0/f;"}
-    9:12:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2347:2347 -> maybeFetchLyrics$lambda$143
-    13:16:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2348:2348 -> maybeFetchLyrics$lambda$143
-    17:26:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2352:2352 -> maybeFetchLyrics$lambda$143
-    27:32:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2353:2353 -> maybeFetchLyrics$lambda$143
-    33:36:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2355:2355 -> maybeFetchLyrics$lambda$143
-    37:48:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2357:2357 -> maybeFetchLyrics$lambda$143
-    49:59:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2364:2364 -> maybeFetchLyrics$lambda$143
-    0:15:void maybeFetchLyrics$lambda$143$lambda$141(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String):2358:2358 -> maybeFetchLyrics$lambda$143$lambda$141
-    16:21:void maybeFetchLyrics$lambda$143$lambda$141(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String):2359:2359 -> maybeFetchLyrics$lambda$143$lambda$141
-    0:15:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2365:2365 -> maybeFetchLyrics$lambda$143$lambda$142
-    16:26:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2366:2366 -> maybeFetchLyrics$lambda$143$lambda$142
-    27:29:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2367:2367 -> maybeFetchLyrics$lambda$143$lambda$142
-    30:31:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2369:2369 -> maybeFetchLyrics$lambda$143$lambda$142
-    32:35:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2371:2371 -> maybeFetchLyrics$lambda$143$lambda$142
+    9:12:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2348:2348 -> maybeFetchLyrics$lambda$143
+    13:16:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2349:2349 -> maybeFetchLyrics$lambda$143
+    17:26:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2353:2353 -> maybeFetchLyrics$lambda$143
+    27:32:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2354:2354 -> maybeFetchLyrics$lambda$143
+    33:36:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2356:2356 -> maybeFetchLyrics$lambda$143
+    37:48:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2358:2358 -> maybeFetchLyrics$lambda$143
+    49:59:kotlin.Unit maybeFetchLyrics$lambda$143(android.content.Context,android.media.session.MediaController,java.lang.String,java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.lang.String,long):2365:2365 -> maybeFetchLyrics$lambda$143
+    0:15:void maybeFetchLyrics$lambda$143$lambda$141(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String):2359:2359 -> maybeFetchLyrics$lambda$143$lambda$141
+    16:21:void maybeFetchLyrics$lambda$143$lambda$141(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String):2360:2360 -> maybeFetchLyrics$lambda$143$lambda$141
+    0:15:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2366:2366 -> maybeFetchLyrics$lambda$143$lambda$142
+    16:26:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2367:2367 -> maybeFetchLyrics$lambda$143$lambda$142
+    27:29:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2368:2368 -> maybeFetchLyrics$lambda$143$lambda$142
+    30:31:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2370:2370 -> maybeFetchLyrics$lambda$143$lambda$142
+    32:35:void maybeFetchLyrics$lambda$143$lambda$142(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,android.content.Context):2372:2372 -> maybeFetchLyrics$lambda$143$lambda$142
     0:3:void $r8$lambda$CIR-gW1rQ5k5I9YIO1ZwA6UTKB4(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String):0:0 -> n
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$D-tXujUMM5bQXelJwGvg156QhgM(P0.Ref$BooleanRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout):0:0 -> o
@@ -96099,152 +96099,152 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     122:124:void onCreate(android.os.Bundle):347:347 -> onCreate
     125:128:void onCreate(android.os.Bundle):348:348 -> onCreate
     129:132:void onCreate(android.os.Bundle):350:350 -> onCreate
-    1:2:void onDestroy():1588:1588 -> onDestroy
-    3:17:void onDestroy():1589:1589 -> onDestroy
-    18:19:void onDestroy():1590:1590 -> onDestroy
-    20:26:void onDestroy():1592:1592 -> onDestroy
-    27:29:void onDestroy():1593:1593 -> onDestroy
-    30:36:void onDestroy():1594:1594 -> onDestroy
-    37:43:void onDestroy():1595:1595 -> onDestroy
-    44:50:void onDestroy():1596:1596 -> onDestroy
-    51:59:void onDestroy():1597:1597 -> onDestroy
-    60:62:void onDestroy():1598:1598 -> onDestroy
-    63:67:void onDestroy():1600:1600 -> onDestroy
-    68:71:void onDestroy():1603:1603 -> onDestroy
-    0:6:void onPause():1568:1568 -> onPause
-    7:9:void onPause():1569:1569 -> onPause
-    10:16:void onPause():1570:1570 -> onPause
-    17:23:void onPause():1571:1571 -> onPause
-    24:28:void onPause():1572:1572 -> onPause
-    29:30:void onPause():1573:1573 -> onPause
-    31:39:void onPause():1574:1574 -> onPause
-    40:42:void onPause():1575:1575 -> onPause
-    43:45:void onPause():1577:1577 -> onPause
-    46:49:void onPause():1578:1578 -> onPause
-    0:2:void onResume():1550:1550 -> onResume
-    3:5:void onResume():1551:1551 -> onResume
-    6:15:void onResume():1552:1552 -> onResume
-    16:22:void onResume():1553:1553 -> onResume
-    23:38:void onResume():1555:1555 -> onResume
-    39:55:void onResume():1556:1556 -> onResume
-    56:58:void onResume():1557:1557 -> onResume
-    59:61:void onResume():1558:1558 -> onResume
-    62:65:void onResume():1559:1559 -> onResume
-    66:68:void onResume():1562:1562 -> onResume
-    69:71:void onResume():1563:1563 -> onResume
-    72:79:void onResume():1564:1564 -> onResume
-    0:3:void onStop():1582:1582 -> onStop
+    1:2:void onDestroy():1589:1589 -> onDestroy
+    3:17:void onDestroy():1590:1590 -> onDestroy
+    18:19:void onDestroy():1591:1591 -> onDestroy
+    20:26:void onDestroy():1593:1593 -> onDestroy
+    27:29:void onDestroy():1594:1594 -> onDestroy
+    30:36:void onDestroy():1595:1595 -> onDestroy
+    37:43:void onDestroy():1596:1596 -> onDestroy
+    44:50:void onDestroy():1597:1597 -> onDestroy
+    51:59:void onDestroy():1598:1598 -> onDestroy
+    60:62:void onDestroy():1599:1599 -> onDestroy
+    63:67:void onDestroy():1601:1601 -> onDestroy
+    68:71:void onDestroy():1604:1604 -> onDestroy
+    0:6:void onPause():1569:1569 -> onPause
+    7:9:void onPause():1570:1570 -> onPause
+    10:16:void onPause():1571:1571 -> onPause
+    17:23:void onPause():1572:1572 -> onPause
+    24:28:void onPause():1573:1573 -> onPause
+    29:30:void onPause():1574:1574 -> onPause
+    31:39:void onPause():1575:1575 -> onPause
+    40:42:void onPause():1576:1576 -> onPause
+    43:45:void onPause():1578:1578 -> onPause
+    46:49:void onPause():1579:1579 -> onPause
+    0:2:void onResume():1551:1551 -> onResume
+    3:5:void onResume():1552:1552 -> onResume
+    6:15:void onResume():1553:1553 -> onResume
+    16:22:void onResume():1554:1554 -> onResume
+    23:38:void onResume():1556:1556 -> onResume
+    39:55:void onResume():1557:1557 -> onResume
+    56:58:void onResume():1558:1558 -> onResume
+    59:61:void onResume():1559:1559 -> onResume
+    62:65:void onResume():1560:1560 -> onResume
+    66:68:void onResume():1563:1563 -> onResume
+    69:71:void onResume():1564:1564 -> onResume
+    72:79:void onResume():1565:1565 -> onResume
+    0:3:void onStop():1583:1583 -> onStop
     0:4:void onWindowFocusChanged(boolean):372:372 -> onWindowFocusChanged
     5:8:void onWindowFocusChanged(boolean):374:374 -> onWindowFocusChanged
     0:3:void $r8$lambda$DOIuw--eJK-o2UVgH2ayMTdvYrU(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):0:0 -> p
       # {"id":"com.android.tools.r8.synthesized"}
-    0:8:java.util.List parseLrc(java.lang.String):2456:2456 -> parseLrc
-    9:17:java.util.List parseLrc(java.lang.String):2457:2457 -> parseLrc
+    0:8:java.util.List parseLrc(java.lang.String):2457:2457 -> parseLrc
+    9:17:java.util.List parseLrc(java.lang.String):2458:2458 -> parseLrc
     18:32:void kotlin.text.Regex.<init>(java.lang.String,kotlin.text.RegexOption):91:91 -> parseLrc
-    18:32:java.util.List parseLrc(java.lang.String):2458 -> parseLrc
+    18:32:java.util.List parseLrc(java.lang.String):2459 -> parseLrc
     33:37:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):0:0 -> parseLrc
-    33:37:java.util.List parseLrc(java.lang.String):2458 -> parseLrc
+    33:37:java.util.List parseLrc(java.lang.String):2459 -> parseLrc
     38:52:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):178:178 -> parseLrc
-    38:52:java.util.List parseLrc(java.lang.String):2458 -> parseLrc
-    53:59:java.util.List parseLrc(java.lang.String):2459:2459 -> parseLrc
-    60:67:java.util.List parseLrc(java.lang.String):2460:2460 -> parseLrc
-    68:74:java.util.List parseLrc(java.lang.String):2461:2461 -> parseLrc
-    75:79:java.util.List parseLrc(java.lang.String):2463:2463 -> parseLrc
-    80:84:java.util.List parseLrc(java.lang.String):2464:2464 -> parseLrc
-    85:93:java.util.List parseLrc(java.lang.String):2465:2465 -> parseLrc
-    94:99:java.util.List parseLrc(java.lang.String):2466:2466 -> parseLrc
-    100:126:java.util.List parseLrc(java.lang.String):2467:2467 -> parseLrc
-    127:151:java.util.List parseLrc(java.lang.String):2468:2468 -> parseLrc
-    152:177:java.util.List parseLrc(java.lang.String):2469:2469 -> parseLrc
-    178:190:java.util.List parseLrc(java.lang.String):2470:2470 -> parseLrc
-    191:199:java.util.List parseLrc(java.lang.String):2472:2472 -> parseLrc
-    200:223:java.util.List parseLrc(java.lang.String):2473:2473 -> parseLrc
-    224:245:java.util.List parseLrc(java.lang.String):2474:2474 -> parseLrc
-    246:275:java.util.List parseLrc(java.lang.String):2475:2475 -> parseLrc
-    276:282:java.util.List parseLrc(java.lang.String):2478:2478 -> parseLrc
+    38:52:java.util.List parseLrc(java.lang.String):2459 -> parseLrc
+    53:59:java.util.List parseLrc(java.lang.String):2460:2460 -> parseLrc
+    60:67:java.util.List parseLrc(java.lang.String):2461:2461 -> parseLrc
+    68:74:java.util.List parseLrc(java.lang.String):2462:2462 -> parseLrc
+    75:79:java.util.List parseLrc(java.lang.String):2464:2464 -> parseLrc
+    80:84:java.util.List parseLrc(java.lang.String):2465:2465 -> parseLrc
+    85:93:java.util.List parseLrc(java.lang.String):2466:2466 -> parseLrc
+    94:99:java.util.List parseLrc(java.lang.String):2467:2467 -> parseLrc
+    100:126:java.util.List parseLrc(java.lang.String):2468:2468 -> parseLrc
+    127:151:java.util.List parseLrc(java.lang.String):2469:2469 -> parseLrc
+    152:177:java.util.List parseLrc(java.lang.String):2470:2470 -> parseLrc
+    178:190:java.util.List parseLrc(java.lang.String):2471:2471 -> parseLrc
+    191:199:java.util.List parseLrc(java.lang.String):2473:2473 -> parseLrc
+    200:223:java.util.List parseLrc(java.lang.String):2474:2474 -> parseLrc
+    224:245:java.util.List parseLrc(java.lang.String):2475:2475 -> parseLrc
+    246:275:java.util.List parseLrc(java.lang.String):2476:2476 -> parseLrc
+    276:282:java.util.List parseLrc(java.lang.String):2479:2479 -> parseLrc
     283:296:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395:395 -> parseLrc
     283:296:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     283:296:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    283:296:java.util.List parseLrc(java.lang.String):2480 -> parseLrc
+    283:296:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
     297:299:kotlin.ranges.IntRange kotlin.ranges.IntRange.access$getEMPTY$cp():53:53 -> parseLrc
     297:299:kotlin.ranges.IntRange kotlin.ranges.IntRange$Companion.getEMPTY():85 -> parseLrc
     297:299:kotlin.ranges.IntRange kotlin.ranges.RangesKt___RangesKt.until(int,int):1095 -> parseLrc
     297:299:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395 -> parseLrc
     297:299:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     297:299:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    297:299:java.util.List parseLrc(java.lang.String):2480 -> parseLrc
+    297:299:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
     300:303:void buildPortraitLayout():1096:1096 -> parseLrc
     300:303:kotlin.ranges.IntRange kotlin.ranges.RangesKt___RangesKt.until(int,int):1096 -> parseLrc
     300:303:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395 -> parseLrc
     300:303:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     300:303:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    300:303:java.util.List parseLrc(java.lang.String):2480 -> parseLrc
+    300:303:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
     304:307:void kotlin.ranges.IntRange.<init>(int,int):53:53 -> parseLrc
     304:307:kotlin.ranges.IntRange kotlin.ranges.RangesKt___RangesKt.until(int,int):1096 -> parseLrc
     304:307:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395 -> parseLrc
     304:307:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     304:307:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    304:307:java.util.List parseLrc(java.lang.String):2480 -> parseLrc
+    304:307:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
     308:312:int kotlin.ranges.IntProgression.getLast():98:98 -> parseLrc
-    308:312:java.util.List parseLrc(java.lang.String):2480 -> parseLrc
+    308:312:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    313:326:java.util.List parseLrc(java.lang.String):2481:2481 -> parseLrc
+    313:326:java.util.List parseLrc(java.lang.String):2482:2482 -> parseLrc
     327:328:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395:395 -> parseLrc
     327:328:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     327:328:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    327:328:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
+    327:328:java.util.List parseLrc(java.lang.String):2482 -> parseLrc
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(3)"]}
     329:338:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395:395 -> parseLrc
     329:338:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     329:338:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    329:338:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
+    329:338:java.util.List parseLrc(java.lang.String):2482 -> parseLrc
     339:341:kotlin.ranges.IntRange kotlin.ranges.IntRange.access$getEMPTY$cp():53:53 -> parseLrc
     339:341:kotlin.ranges.IntRange kotlin.ranges.IntRange$Companion.getEMPTY():85 -> parseLrc
     339:341:kotlin.ranges.IntRange kotlin.ranges.RangesKt___RangesKt.until(int,int):1095 -> parseLrc
     339:341:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395 -> parseLrc
     339:341:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     339:341:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    339:341:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
+    339:341:java.util.List parseLrc(java.lang.String):2482 -> parseLrc
     342:345:void buildPortraitLayout():1096:1096 -> parseLrc
     342:345:kotlin.ranges.IntRange kotlin.ranges.RangesKt___RangesKt.until(int,int):1096 -> parseLrc
     342:345:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395 -> parseLrc
     342:345:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     342:345:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    342:345:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
+    342:345:java.util.List parseLrc(java.lang.String):2482 -> parseLrc
     346:349:void kotlin.ranges.IntRange.<init>(int,int):53:53 -> parseLrc
     346:349:kotlin.ranges.IntRange kotlin.ranges.RangesKt___RangesKt.until(int,int):1096 -> parseLrc
     346:349:kotlin.ranges.IntRange kotlin.text.RegexKt.range(java.util.regex.MatchResult):395 -> parseLrc
     346:349:kotlin.ranges.IntRange kotlin.text.RegexKt.access$range(java.util.regex.MatchResult):1 -> parseLrc
     346:349:kotlin.ranges.IntRange kotlin.text.MatcherMatchResult.getRange():353 -> parseLrc
-    346:349:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
+    346:349:java.util.List parseLrc(java.lang.String):2482 -> parseLrc
     350:352:int kotlin.ranges.IntProgression.getFirst():93:93 -> parseLrc
-    350:352:java.util.List parseLrc(java.lang.String):2481 -> parseLrc
+    350:352:java.util.List parseLrc(java.lang.String):2482 -> parseLrc
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    353:356:java.util.List parseLrc(java.lang.String):2481:2481 -> parseLrc
-    357:373:java.util.List parseLrc(java.lang.String):2482:2482 -> parseLrc
+    353:356:java.util.List parseLrc(java.lang.String):2482:2482 -> parseLrc
+    357:373:java.util.List parseLrc(java.lang.String):2483:2483 -> parseLrc
     374:382:void kotlin.text.Regex.<init>(java.lang.String):88:88 -> parseLrc
-    374:382:java.util.List parseLrc(java.lang.String):2484 -> parseLrc
+    374:382:java.util.List parseLrc(java.lang.String):2485 -> parseLrc
     383:385:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):0:0 -> parseLrc
-    383:385:java.util.List parseLrc(java.lang.String):2484 -> parseLrc
+    383:385:java.util.List parseLrc(java.lang.String):2485 -> parseLrc
     386:398:java.lang.String kotlin.text.Regex.replace(java.lang.CharSequence,java.lang.String):178:178 -> parseLrc
-    386:398:java.util.List parseLrc(java.lang.String):2484 -> parseLrc
-    399:406:java.util.List parseLrc(java.lang.String):2485:2485 -> parseLrc
-    407:412:java.util.List parseLrc(java.lang.String):2488:2488 -> parseLrc
-    413:432:java.util.List parseLrc(java.lang.String):2489:2489 -> parseLrc
-    433:441:java.util.List parseLrc(java.lang.String):2490:2490 -> parseLrc
-    442:448:java.util.List parseLrc(java.lang.String):2492:2492 -> parseLrc
-    449:457:java.util.List parseLrc(java.lang.String):2493:2493 -> parseLrc
+    386:398:java.util.List parseLrc(java.lang.String):2485 -> parseLrc
+    399:406:java.util.List parseLrc(java.lang.String):2486:2486 -> parseLrc
+    407:412:java.util.List parseLrc(java.lang.String):2489:2489 -> parseLrc
+    413:432:java.util.List parseLrc(java.lang.String):2490:2490 -> parseLrc
+    433:441:java.util.List parseLrc(java.lang.String):2491:2491 -> parseLrc
+    442:448:java.util.List parseLrc(java.lang.String):2493:2493 -> parseLrc
+    449:457:java.util.List parseLrc(java.lang.String):2494:2494 -> parseLrc
     458:463:void createPlaybackRow$lambda$86$lambda$85(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):1171:1171 -> parseLrc
     458:463:boolean kotlin.text.StringsKt__StringsKt.contains(java.lang.CharSequence,char,boolean):1171 -> parseLrc
     458:463:boolean kotlin.text.StringsKt__StringsKt.contains$default(java.lang.CharSequence,char,boolean,int,java.lang.Object):1170 -> parseLrc
-    458:463:java.util.List parseLrc(java.lang.String):2493 -> parseLrc
-    464:468:java.util.List parseLrc(java.lang.String):2494:2494 -> parseLrc
+    458:463:java.util.List parseLrc(java.lang.String):2494 -> parseLrc
+    464:468:java.util.List parseLrc(java.lang.String):2495:2495 -> parseLrc
     469:477:void kotlin.collections.CollectionsKt___CollectionsKt.sortBy(java.util.List,kotlin.jvm.functions.Function1):1010:1010 -> parseLrc
-    469:477:java.util.List parseLrc(java.lang.String):2497 -> parseLrc
+    469:477:java.util.List parseLrc(java.lang.String):2498 -> parseLrc
     478:480:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$parseLrc$$inlined$sortBy$1.<init>():0:0 -> parseLrc
-    478:480:java.util.List parseLrc(java.lang.String):2598 -> parseLrc
+    478:480:java.util.List parseLrc(java.lang.String):2599 -> parseLrc
     481:490:void kotlin.collections.CollectionsKt__MutableCollectionsJVMKt.sortWith(java.util.List,java.util.Comparator):42:42 -> parseLrc
-    481:490:java.util.List parseLrc(java.lang.String):2598 -> parseLrc
+    481:490:java.util.List parseLrc(java.lang.String):2599 -> parseLrc
     0:5:android.graphics.drawable.GradientDrawable pillDrawable(int):379:379 -> pillDrawable
     6:11:android.graphics.drawable.GradientDrawable pillDrawable(int):380:380 -> pillDrawable
     12:14:android.graphics.drawable.GradientDrawable pillDrawable(int):381:381 -> pillDrawable
@@ -96272,146 +96272,146 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;Ljava/util/List;LP0/j;Landroid/widget/LinearLayout;Landroid/app/Dialog;Landroid/view/View;)V"}
     0:3:void $r8$lambda$JwILnz22rkrDRd1Vwb6fnnP_NWs(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String,java.util.List,java.lang.String):0:0 -> r
       # {"id":"com.android.tools.r8.synthesized"}
-    0:4:void rebuildLyricLineViews(java.util.List):2417:2417 -> rebuildLyricLineViews
-    5:7:void rebuildLyricLineViews(java.util.List):2418:2418 -> rebuildLyricLineViews
-    8:12:void rebuildLyricLineViews(java.util.List):2419:2419 -> rebuildLyricLineViews
-    13:25:void rebuildLyricLineViews(java.util.List):2420:2420 -> rebuildLyricLineViews
-    26:32:void rebuildLyricLineViews(java.util.List):2421:2421 -> rebuildLyricLineViews
-    33:48:void rebuildLyricLineViews(java.util.List):2423:2423 -> rebuildLyricLineViews
-    49:53:void rebuildLyricLineViews(java.util.List):2424:2424 -> rebuildLyricLineViews
+    0:4:void rebuildLyricLineViews(java.util.List):2418:2418 -> rebuildLyricLineViews
+    5:7:void rebuildLyricLineViews(java.util.List):2419:2419 -> rebuildLyricLineViews
+    8:12:void rebuildLyricLineViews(java.util.List):2420:2420 -> rebuildLyricLineViews
+    13:25:void rebuildLyricLineViews(java.util.List):2421:2421 -> rebuildLyricLineViews
+    26:32:void rebuildLyricLineViews(java.util.List):2422:2422 -> rebuildLyricLineViews
+    33:48:void rebuildLyricLineViews(java.util.List):2424:2424 -> rebuildLyricLineViews
+    49:53:void rebuildLyricLineViews(java.util.List):2425:2425 -> rebuildLyricLineViews
     54:55:java.lang.String com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getText():71:71 -> rebuildLyricLineViews
-    54:55:void rebuildLyricLineViews(java.util.List):2425 -> rebuildLyricLineViews
+    54:55:void rebuildLyricLineViews(java.util.List):2426 -> rebuildLyricLineViews
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    56:58:void rebuildLyricLineViews(java.util.List):2425:2425 -> rebuildLyricLineViews
-    59:63:void rebuildLyricLineViews(java.util.List):2426:2426 -> rebuildLyricLineViews
-    64:69:void rebuildLyricLineViews(java.util.List):2427:2427 -> rebuildLyricLineViews
-    70:75:void rebuildLyricLineViews(java.util.List):2428:2428 -> rebuildLyricLineViews
-    76:78:void rebuildLyricLineViews(java.util.List):2429:2429 -> rebuildLyricLineViews
-    79:90:void rebuildLyricLineViews(java.util.List):2430:2430 -> rebuildLyricLineViews
-    91:101:void rebuildLyricLineViews(java.util.List):2431:2431 -> rebuildLyricLineViews
-    102:108:void rebuildLyricLineViews(java.util.List):2432:2432 -> rebuildLyricLineViews
-    109:122:void rebuildLyricLineViews(java.util.List):2436:2436 -> rebuildLyricLineViews
-    123:125:void rebuildLyricLineViews(java.util.List):2432:2432 -> rebuildLyricLineViews
-    126:130:void rebuildLyricLineViews(java.util.List):2439:2439 -> rebuildLyricLineViews
-    131:135:void rebuildLyricLineViews(java.util.List):2440:2440 -> rebuildLyricLineViews
-    0:4:void renderUi():2170:2170 -> renderUi
-    5:7:void renderUi():2171:2171 -> renderUi
-    8:17:void renderUi():2173:2173 -> renderUi
-    18:23:void renderUi():2174:2174 -> renderUi
-    24:27:void renderUi():2175:2175 -> renderUi
-    28:41:void renderUi():2176:2176 -> renderUi
-    42:44:void renderUi():2175:2175 -> renderUi
-    45:55:void renderUi():2180:2180 -> renderUi
-    56:66:void renderUi():2181:2181 -> renderUi
-    67:90:void renderUi():2182:2182 -> renderUi
-    91:110:void renderUi():2183:2183 -> renderUi
-    111:121:void renderUi():2184:2184 -> renderUi
-    122:125:void renderUi():2186:2186 -> renderUi
-    126:129:void renderUi():2187:2187 -> renderUi
-    130:155:void renderUi():2188:2188 -> renderUi
-    156:161:void renderUi():2189:2189 -> renderUi
-    162:167:void renderUi():2190:2190 -> renderUi
-    168:185:void renderUi():2192:2192 -> renderUi
-    186:199:void renderUi():2193:2193 -> renderUi
-    200:211:void renderUi():2194:2194 -> renderUi
-    212:220:void renderUi():2197:2197 -> renderUi
-    221:225:void renderUi():2198:2198 -> renderUi
-    226:236:void renderUi():2199:2199 -> renderUi
-    237:245:void renderUi():2200:2200 -> renderUi
-    246:248:void renderUi():2197:2197 -> renderUi
-    249:260:void renderUi():2202:2202 -> renderUi
-    261:279:void renderUi():2203:2203 -> renderUi
-    280:282:void renderUi():2204:2204 -> renderUi
-    283:293:void renderUi():2206:2206 -> renderUi
-    294:300:void renderUi():2207:2207 -> renderUi
-    301:307:void renderUi():2208:2208 -> renderUi
-    308:312:void renderUi():2209:2209 -> renderUi
-    313:316:void renderUi():2210:2210 -> renderUi
-    317:319:void renderUi():2206:2206 -> renderUi
-    320:340:void renderUi():2212:2212 -> renderUi
-    341:351:void renderUi():2213:2213 -> renderUi
-    352:358:void renderUi():2215:2215 -> renderUi
-    359:365:void renderUi():2216:2216 -> renderUi
-    366:378:void renderUi():2219:2219 -> renderUi
-    379:382:void renderUi():2221:2221 -> renderUi
-    383:384:void renderUi():2222:2222 -> renderUi
-    385:387:void renderUi():2223:2223 -> renderUi
-    388:401:void renderUi():2225:2225 -> renderUi
-    402:412:void renderUi():2226:2226 -> renderUi
-    413:429:void renderUi():2227:2227 -> renderUi
-    430:444:void renderUi():2228:2228 -> renderUi
-    445:455:void renderUi():2229:2229 -> renderUi
-    456:466:void renderUi():2230:2230 -> renderUi
-    467:480:void renderUi():2231:2231 -> renderUi
-    481:492:void renderUi():2232:2232 -> renderUi
-    493:504:void renderUi():2233:2233 -> renderUi
-    505:512:void renderUi():2234:2234 -> renderUi
-    513:519:void renderUi():2236:2236 -> renderUi
-    520:529:void renderUi():2237:2237 -> renderUi
-    530:541:void renderUi():2238:2238 -> renderUi
-    542:548:void renderUi():2240:2240 -> renderUi
-    549:555:void renderUi():2241:2241 -> renderUi
-    556:567:void renderUi():2244:2244 -> renderUi
-    568:573:void renderUi():2245:2245 -> renderUi
-    574:593:void renderUi():2246:2246 -> renderUi
-    594:595:void renderUi():2247:2247 -> renderUi
-    596:598:void renderUi():2246:2246 -> renderUi
-    599:611:void renderUi():2251:2251 -> renderUi
-    612:625:void renderUi():2252:2252 -> renderUi
-    626:629:void renderUi():2253:2253 -> renderUi
-    630:641:void renderUi():2254:2254 -> renderUi
-    642:645:void renderUi():2257:2257 -> renderUi
-    646:660:void renderUi():2258:2258 -> renderUi
-    661:670:void renderUi():2259:2259 -> renderUi
-    671:678:void renderUi():2260:2260 -> renderUi
-    679:682:void renderUi():2262:2262 -> renderUi
-    683:702:void renderUi():2263:2263 -> renderUi
-    703:713:void renderUi():2266:2266 -> renderUi
-    714:724:void renderUi():2267:2267 -> renderUi
-    725:728:void renderUi():2269:2269 -> renderUi
-    729:741:void renderUi():2270:2270 -> renderUi
-    742:753:void renderUi():2271:2271 -> renderUi
-    754:763:void renderUi():2272:2272 -> renderUi
-    764:782:void renderUi():2273:2273 -> renderUi
-    783:795:void renderUi():2274:2274 -> renderUi
-    796:833:void renderUi():2276:2276 -> renderUi
-    834:838:void renderUi():2277:2277 -> renderUi
-    839:846:void renderUi():2286:2286 -> renderUi
-    847:849:void renderUi():2287:2287 -> renderUi
-    850:853:void renderUi():2288:2288 -> renderUi
-    854:857:void renderUi():2226:2226 -> renderUi
-    858:861:void renderUi():2182:2182 -> renderUi
-    0:3:java.lang.String resolveActiveRouteName():2303:2303 -> resolveActiveRouteName
-    4:20:java.lang.String resolveActiveRouteName():2304:2304 -> resolveActiveRouteName
-    21:26:java.lang.String resolveActiveRouteName():2305:2305 -> resolveActiveRouteName
-    27:32:java.lang.String resolveActiveRouteName():2306:2306 -> resolveActiveRouteName
-    33:41:java.lang.String resolveActiveRouteName():2307:2307 -> resolveActiveRouteName
-    42:67:java.lang.String resolveActiveRouteName():2308:2308 -> resolveActiveRouteName
-    68:76:java.lang.String resolveActiveRouteName():2309:2309 -> resolveActiveRouteName
-    77:83:java.lang.String resolveActiveRouteName():2310:2310 -> resolveActiveRouteName
+    56:58:void rebuildLyricLineViews(java.util.List):2426:2426 -> rebuildLyricLineViews
+    59:63:void rebuildLyricLineViews(java.util.List):2427:2427 -> rebuildLyricLineViews
+    64:69:void rebuildLyricLineViews(java.util.List):2428:2428 -> rebuildLyricLineViews
+    70:75:void rebuildLyricLineViews(java.util.List):2429:2429 -> rebuildLyricLineViews
+    76:78:void rebuildLyricLineViews(java.util.List):2430:2430 -> rebuildLyricLineViews
+    79:90:void rebuildLyricLineViews(java.util.List):2431:2431 -> rebuildLyricLineViews
+    91:101:void rebuildLyricLineViews(java.util.List):2432:2432 -> rebuildLyricLineViews
+    102:108:void rebuildLyricLineViews(java.util.List):2433:2433 -> rebuildLyricLineViews
+    109:122:void rebuildLyricLineViews(java.util.List):2437:2437 -> rebuildLyricLineViews
+    123:125:void rebuildLyricLineViews(java.util.List):2433:2433 -> rebuildLyricLineViews
+    126:130:void rebuildLyricLineViews(java.util.List):2440:2440 -> rebuildLyricLineViews
+    131:135:void rebuildLyricLineViews(java.util.List):2441:2441 -> rebuildLyricLineViews
+    0:4:void renderUi():2171:2171 -> renderUi
+    5:7:void renderUi():2172:2172 -> renderUi
+    8:17:void renderUi():2174:2174 -> renderUi
+    18:23:void renderUi():2175:2175 -> renderUi
+    24:27:void renderUi():2176:2176 -> renderUi
+    28:41:void renderUi():2177:2177 -> renderUi
+    42:44:void renderUi():2176:2176 -> renderUi
+    45:55:void renderUi():2181:2181 -> renderUi
+    56:66:void renderUi():2182:2182 -> renderUi
+    67:90:void renderUi():2183:2183 -> renderUi
+    91:110:void renderUi():2184:2184 -> renderUi
+    111:121:void renderUi():2185:2185 -> renderUi
+    122:125:void renderUi():2187:2187 -> renderUi
+    126:129:void renderUi():2188:2188 -> renderUi
+    130:155:void renderUi():2189:2189 -> renderUi
+    156:161:void renderUi():2190:2190 -> renderUi
+    162:167:void renderUi():2191:2191 -> renderUi
+    168:185:void renderUi():2193:2193 -> renderUi
+    186:199:void renderUi():2194:2194 -> renderUi
+    200:211:void renderUi():2195:2195 -> renderUi
+    212:220:void renderUi():2198:2198 -> renderUi
+    221:225:void renderUi():2199:2199 -> renderUi
+    226:236:void renderUi():2200:2200 -> renderUi
+    237:245:void renderUi():2201:2201 -> renderUi
+    246:248:void renderUi():2198:2198 -> renderUi
+    249:260:void renderUi():2203:2203 -> renderUi
+    261:279:void renderUi():2204:2204 -> renderUi
+    280:282:void renderUi():2205:2205 -> renderUi
+    283:293:void renderUi():2207:2207 -> renderUi
+    294:300:void renderUi():2208:2208 -> renderUi
+    301:307:void renderUi():2209:2209 -> renderUi
+    308:312:void renderUi():2210:2210 -> renderUi
+    313:316:void renderUi():2211:2211 -> renderUi
+    317:319:void renderUi():2207:2207 -> renderUi
+    320:340:void renderUi():2213:2213 -> renderUi
+    341:351:void renderUi():2214:2214 -> renderUi
+    352:358:void renderUi():2216:2216 -> renderUi
+    359:365:void renderUi():2217:2217 -> renderUi
+    366:378:void renderUi():2220:2220 -> renderUi
+    379:382:void renderUi():2222:2222 -> renderUi
+    383:384:void renderUi():2223:2223 -> renderUi
+    385:387:void renderUi():2224:2224 -> renderUi
+    388:401:void renderUi():2226:2226 -> renderUi
+    402:412:void renderUi():2227:2227 -> renderUi
+    413:429:void renderUi():2228:2228 -> renderUi
+    430:444:void renderUi():2229:2229 -> renderUi
+    445:455:void renderUi():2230:2230 -> renderUi
+    456:466:void renderUi():2231:2231 -> renderUi
+    467:480:void renderUi():2232:2232 -> renderUi
+    481:492:void renderUi():2233:2233 -> renderUi
+    493:504:void renderUi():2234:2234 -> renderUi
+    505:512:void renderUi():2235:2235 -> renderUi
+    513:519:void renderUi():2237:2237 -> renderUi
+    520:529:void renderUi():2238:2238 -> renderUi
+    530:541:void renderUi():2239:2239 -> renderUi
+    542:548:void renderUi():2241:2241 -> renderUi
+    549:555:void renderUi():2242:2242 -> renderUi
+    556:567:void renderUi():2245:2245 -> renderUi
+    568:573:void renderUi():2246:2246 -> renderUi
+    574:593:void renderUi():2247:2247 -> renderUi
+    594:595:void renderUi():2248:2248 -> renderUi
+    596:598:void renderUi():2247:2247 -> renderUi
+    599:611:void renderUi():2252:2252 -> renderUi
+    612:625:void renderUi():2253:2253 -> renderUi
+    626:629:void renderUi():2254:2254 -> renderUi
+    630:641:void renderUi():2255:2255 -> renderUi
+    642:645:void renderUi():2258:2258 -> renderUi
+    646:660:void renderUi():2259:2259 -> renderUi
+    661:670:void renderUi():2260:2260 -> renderUi
+    671:678:void renderUi():2261:2261 -> renderUi
+    679:682:void renderUi():2263:2263 -> renderUi
+    683:702:void renderUi():2264:2264 -> renderUi
+    703:713:void renderUi():2267:2267 -> renderUi
+    714:724:void renderUi():2268:2268 -> renderUi
+    725:728:void renderUi():2270:2270 -> renderUi
+    729:741:void renderUi():2271:2271 -> renderUi
+    742:753:void renderUi():2272:2272 -> renderUi
+    754:763:void renderUi():2273:2273 -> renderUi
+    764:782:void renderUi():2274:2274 -> renderUi
+    783:795:void renderUi():2275:2275 -> renderUi
+    796:833:void renderUi():2277:2277 -> renderUi
+    834:838:void renderUi():2278:2278 -> renderUi
+    839:846:void renderUi():2287:2287 -> renderUi
+    847:849:void renderUi():2288:2288 -> renderUi
+    850:853:void renderUi():2289:2289 -> renderUi
+    854:857:void renderUi():2227:2227 -> renderUi
+    858:861:void renderUi():2183:2183 -> renderUi
+    0:3:java.lang.String resolveActiveRouteName():2304:2304 -> resolveActiveRouteName
+    4:20:java.lang.String resolveActiveRouteName():2305:2305 -> resolveActiveRouteName
+    21:26:java.lang.String resolveActiveRouteName():2306:2306 -> resolveActiveRouteName
+    27:32:java.lang.String resolveActiveRouteName():2307:2307 -> resolveActiveRouteName
+    33:41:java.lang.String resolveActiveRouteName():2308:2308 -> resolveActiveRouteName
+    42:67:java.lang.String resolveActiveRouteName():2309:2309 -> resolveActiveRouteName
+    68:76:java.lang.String resolveActiveRouteName():2310:2310 -> resolveActiveRouteName
+    77:83:java.lang.String resolveActiveRouteName():2311:2311 -> resolveActiveRouteName
     84:89:boolean kotlin.text.StringsKt__StringsJVMKt.equals(java.lang.String,java.lang.String,boolean):59:59 -> resolveActiveRouteName
-    84:89:java.lang.String resolveActiveRouteName():2311 -> resolveActiveRouteName
-    90:91:java.lang.String resolveActiveRouteName():2312:2312 -> resolveActiveRouteName
+    84:89:java.lang.String resolveActiveRouteName():2312 -> resolveActiveRouteName
+    90:91:java.lang.String resolveActiveRouteName():2313:2313 -> resolveActiveRouteName
     92:98:boolean kotlin.text.StringsKt__StringsJVMKt.equals(java.lang.String,java.lang.String,boolean):59:59 -> resolveActiveRouteName
-    92:98:java.lang.String resolveActiveRouteName():2312 -> resolveActiveRouteName
-    99:113:java.lang.String resolveActiveRouteName():2316:2316 -> resolveActiveRouteName
-    114:122:java.lang.String resolveActiveRouteName():2319:2319 -> resolveActiveRouteName
-    0:6:void restoreOriginalScreenTimeout():1644:1644 -> restoreOriginalScreenTimeout
-    7:14:void restoreOriginalScreenTimeout():1645:1645 -> restoreOriginalScreenTimeout
-    15:24:void restoreOriginalScreenTimeout():1648:1648 -> restoreOriginalScreenTimeout
-    25:28:void restoreOriginalScreenTimeout():1649:1649 -> restoreOriginalScreenTimeout
+    92:98:java.lang.String resolveActiveRouteName():2313 -> resolveActiveRouteName
+    99:113:java.lang.String resolveActiveRouteName():2317:2317 -> resolveActiveRouteName
+    114:122:java.lang.String resolveActiveRouteName():2320:2320 -> resolveActiveRouteName
+    0:6:void restoreOriginalScreenTimeout():1645:1645 -> restoreOriginalScreenTimeout
+    7:14:void restoreOriginalScreenTimeout():1646:1646 -> restoreOriginalScreenTimeout
+    15:24:void restoreOriginalScreenTimeout():1649:1649 -> restoreOriginalScreenTimeout
+    25:28:void restoreOriginalScreenTimeout():1650:1650 -> restoreOriginalScreenTimeout
     0:3:void $r8$lambda$KmaynR84tjWMBJz77C-Gj1IVGws(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> s
       # {"id":"com.android.tools.r8.synthesized"}
-    0:13:void sendWidgetAction(java.lang.String):2584:2584 -> sendWidgetAction
+    0:13:void sendWidgetAction(java.lang.String):2585:2585 -> sendWidgetAction
     0:7:void setupStrictHorizontalListener():1518:1518 -> setupStrictHorizontalListener
-    0:1:void showPlainOrStatusLyrics(java.lang.String):2405:2405 -> showPlainOrStatusLyrics
-    2:7:void showPlainOrStatusLyrics(java.lang.String):2406:2406 -> showPlainOrStatusLyrics
-    8:11:void showPlainOrStatusLyrics(java.lang.String):2407:2407 -> showPlainOrStatusLyrics
-    12:23:void showPlainOrStatusLyrics(java.lang.String):2408:2408 -> showPlainOrStatusLyrics
-    24:26:void showPlainOrStatusLyrics(java.lang.String):2411:2411 -> showPlainOrStatusLyrics
-    27:33:void showPlainOrStatusLyrics(java.lang.String):2412:2412 -> showPlainOrStatusLyrics
-    34:45:void showPlainOrStatusLyrics(java.lang.String):2413:2413 -> showPlainOrStatusLyrics
-    46:49:void showPlainOrStatusLyrics(java.lang.String):2412:2412 -> showPlainOrStatusLyrics
+    0:1:void showPlainOrStatusLyrics(java.lang.String):2406:2406 -> showPlainOrStatusLyrics
+    2:7:void showPlainOrStatusLyrics(java.lang.String):2407:2407 -> showPlainOrStatusLyrics
+    8:11:void showPlainOrStatusLyrics(java.lang.String):2408:2408 -> showPlainOrStatusLyrics
+    12:23:void showPlainOrStatusLyrics(java.lang.String):2409:2409 -> showPlainOrStatusLyrics
+    24:26:void showPlainOrStatusLyrics(java.lang.String):2412:2412 -> showPlainOrStatusLyrics
+    27:33:void showPlainOrStatusLyrics(java.lang.String):2413:2413 -> showPlainOrStatusLyrics
+    34:45:void showPlainOrStatusLyrics(java.lang.String):2414:2414 -> showPlainOrStatusLyrics
+    46:49:void showPlainOrStatusLyrics(java.lang.String):2413:2413 -> showPlainOrStatusLyrics
     2:7:void showSleepTimerWheelPopup():1213:1213 -> showSleepTimerWheelPopup
     8:10:void kotlin.ranges.IntRange.<init>(int,int):53:53 -> showSleepTimerWheelPopup
     8:10:void showSleepTimerWheelPopup():1213 -> showSleepTimerWheelPopup
@@ -96554,7 +96554,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     782:795:void showSleepTimerWheelPopup():1392:1392 -> showSleepTimerWheelPopup
     796:810:void buildLandscapeLayout():480:480 -> showSleepTimerWheelPopup
     796:810:void kotlin.collections.CollectionsKt__CollectionsKt.throwIndexOverflow():480 -> showSleepTimerWheelPopup
-    796:810:void showSleepTimerWheelPopup():2596 -> showSleepTimerWheelPopup
+    796:810:void showSleepTimerWheelPopup():2597 -> showSleepTimerWheelPopup
     811:827:void showSleepTimerWheelPopup():1394:1394 -> showSleepTimerWheelPopup
     828:830:void showSleepTimerWheelPopup():1395:1395 -> showSleepTimerWheelPopup
     831:836:void showSleepTimerWheelPopup():1397:1397 -> showSleepTimerWheelPopup
@@ -96677,7 +96677,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     165:169:void showSleepTimerWheelPopup$updateWheelVisuals(int,java.util.List,kotlin.jvm.internal.Ref$IntRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView,android.widget.TextView,java.util.List,int):1371:1371 -> showSleepTimerWheelPopup$updateWheelVisuals
     170:178:void buildLandscapeLayout():480:480 -> showSleepTimerWheelPopup$updateWheelVisuals
     170:178:void kotlin.collections.CollectionsKt__CollectionsKt.throwIndexOverflow():480 -> showSleepTimerWheelPopup$updateWheelVisuals
-    170:178:void showSleepTimerWheelPopup$updateWheelVisuals(int,java.util.List,kotlin.jvm.internal.Ref$IntRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView,android.widget.TextView,java.util.List,int):2608 -> showSleepTimerWheelPopup$updateWheelVisuals
+    170:178:void showSleepTimerWheelPopup$updateWheelVisuals(int,java.util.List,kotlin.jvm.internal.Ref$IntRef,com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView,android.widget.TextView,java.util.List,int):2609 -> showSleepTimerWheelPopup$updateWheelVisuals
     0:18:void smoothExitAndFinish(int):558:558 -> smoothExitAndFinish
     19:20:void smoothExitAndFinish(int):559:559 -> smoothExitAndFinish
     21:23:void smoothExitAndFinish(int):560:560 -> smoothExitAndFinish
@@ -96708,117 +96708,117 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     14:19:void toggleAlwaysOn(android.view.View):597:597 -> toggleAlwaysOn
     20:22:void toggleAlwaysOn(android.view.View):599:599 -> toggleAlwaysOn
     23:26:void toggleAlwaysOn(android.view.View):600:600 -> toggleAlwaysOn
-    0:4:void togglePowerSaver():2297:2297 -> togglePowerSaver
-    5:7:void togglePowerSaver():2298:2298 -> togglePowerSaver
-    8:11:void togglePowerSaver():2299:2299 -> togglePowerSaver
+    0:4:void togglePowerSaver():2298:2298 -> togglePowerSaver
+    5:7:void togglePowerSaver():2299:2299 -> togglePowerSaver
+    8:11:void togglePowerSaver():2300:2300 -> togglePowerSaver
     0:16:void triggerDirectUnlock():1110:1110 -> triggerDirectUnlock
     17:25:void triggerDirectUnlock():1111:1111 -> triggerDirectUnlock
     0:3:void $r8$lambda$UIPdzJC8EdWb1oR4QQxljPqq-M4(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout,android.app.Dialog,android.view.View):0:0 -> u
       # {"id":"com.android.tools.r8.synthesized"}
-    4:26:void updateLyricsDisplay(long):2502:2502 -> updateLyricsDisplay
-    27:28:void updateLyricsDisplay(long):2503:2503 -> updateLyricsDisplay
+    4:26:void updateLyricsDisplay(long):2503:2503 -> updateLyricsDisplay
+    27:28:void updateLyricsDisplay(long):2504:2504 -> updateLyricsDisplay
     29:36:int kotlin.collections.CollectionsKt___CollectionsKt.indexOfLast(java.util.List,kotlin.jvm.functions.Function1):388:388 -> updateLyricsDisplay
-    29:36:void updateLyricsDisplay(long):2503 -> updateLyricsDisplay
+    29:36:void updateLyricsDisplay(long):2504 -> updateLyricsDisplay
     37:43:int kotlin.collections.CollectionsKt___CollectionsKt.indexOfLast(java.util.List,kotlin.jvm.functions.Function1):389:389 -> updateLyricsDisplay
-    37:43:void updateLyricsDisplay(long):2503 -> updateLyricsDisplay
+    37:43:void updateLyricsDisplay(long):2504 -> updateLyricsDisplay
     44:49:int kotlin.collections.CollectionsKt___CollectionsKt.indexOfLast(java.util.List,kotlin.jvm.functions.Function1):390:390 -> updateLyricsDisplay
-    44:49:void updateLyricsDisplay(long):2503 -> updateLyricsDisplay
+    44:49:void updateLyricsDisplay(long):2504 -> updateLyricsDisplay
     50:55:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():71:71 -> updateLyricsDisplay
-    50:55:void updateLyricsDisplay(long):2503 -> updateLyricsDisplay
+    50:55:void updateLyricsDisplay(long):2504 -> updateLyricsDisplay
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
     56:64:int kotlin.collections.CollectionsKt___CollectionsKt.indexOfLast(java.util.List,kotlin.jvm.functions.Function1):391:391 -> updateLyricsDisplay
-    56:64:void updateLyricsDisplay(long):2503 -> updateLyricsDisplay
-    65:71:void updateLyricsDisplay(long):2504:2504 -> updateLyricsDisplay
-    72:73:void updateLyricsDisplay(long):2505:2505 -> updateLyricsDisplay
-    74:78:void updateLyricsDisplay(long):2506:2506 -> updateLyricsDisplay
-    79:87:void updateLyricsDisplay(long):2507:2507 -> updateLyricsDisplay
-    88:97:void updateLyricsDisplay(long):2508:2508 -> updateLyricsDisplay
-    98:101:void updateLyricsDisplay(long):2509:2509 -> updateLyricsDisplay
-    102:105:void updateLyricsDisplay(long):2510:2510 -> updateLyricsDisplay
-    106:112:void updateLyricsDisplay(long):2511:2511 -> updateLyricsDisplay
-    113:120:void updateLyricsDisplay(long):2512:2512 -> updateLyricsDisplay
-    121:123:void updateLyricsDisplay(long):2513:2513 -> updateLyricsDisplay
-    124:130:void updateLyricsDisplay(long):2514:2514 -> updateLyricsDisplay
-    131:137:void updateLyricsDisplay(long):2515:2515 -> updateLyricsDisplay
-    138:141:void updateLyricsDisplay(long):2516:2516 -> updateLyricsDisplay
-    142:145:void updateLyricsDisplay(long):2517:2517 -> updateLyricsDisplay
-    146:151:void updateLyricsDisplay(long):2518:2518 -> updateLyricsDisplay
-    152:155:void updateLyricsDisplay(long):2519:2519 -> updateLyricsDisplay
-    156:159:void updateLyricsDisplay(long):2520:2520 -> updateLyricsDisplay
-    160:163:void updateLyricsDisplay(long):2521:2521 -> updateLyricsDisplay
-    164:170:void updateLyricsDisplay(long):2523:2523 -> updateLyricsDisplay
-    171:173:void updateLyricsDisplay(long):2524:2524 -> updateLyricsDisplay
-    174:196:void updateLyricsDisplay(long):2525:2525 -> updateLyricsDisplay
-    197:203:void updateLyricsDisplay(long):2528:2528 -> updateLyricsDisplay
-    204:207:void updateLyricsDisplay(long):2529:2529 -> updateLyricsDisplay
-    208:211:void updateLyricsDisplay(long):2530:2530 -> updateLyricsDisplay
-    212:215:void updateLyricsDisplay(long):2531:2531 -> updateLyricsDisplay
-    216:221:void updateLyricsDisplay(long):2532:2532 -> updateLyricsDisplay
-    222:225:void updateLyricsDisplay(long):2533:2533 -> updateLyricsDisplay
-    226:229:void updateLyricsDisplay(long):2534:2534 -> updateLyricsDisplay
-    230:235:void updateLyricsDisplay(long):2535:2535 -> updateLyricsDisplay
-    236:243:void updateLyricsDisplay(long):2539:2539 -> updateLyricsDisplay
-    244:251:void updateLyricsDisplay(long):2540:2540 -> updateLyricsDisplay
-    252:259:void updateLyricsDisplay(long):2548:2548 -> updateLyricsDisplay
-    260:270:void updateLyricsDisplay(long):2549:2549 -> updateLyricsDisplay
-    271:278:void updateLyricsDisplay(long):2551:2551 -> updateLyricsDisplay
+    56:64:void updateLyricsDisplay(long):2504 -> updateLyricsDisplay
+    65:71:void updateLyricsDisplay(long):2505:2505 -> updateLyricsDisplay
+    72:73:void updateLyricsDisplay(long):2506:2506 -> updateLyricsDisplay
+    74:78:void updateLyricsDisplay(long):2507:2507 -> updateLyricsDisplay
+    79:87:void updateLyricsDisplay(long):2508:2508 -> updateLyricsDisplay
+    88:97:void updateLyricsDisplay(long):2509:2509 -> updateLyricsDisplay
+    98:101:void updateLyricsDisplay(long):2510:2510 -> updateLyricsDisplay
+    102:105:void updateLyricsDisplay(long):2511:2511 -> updateLyricsDisplay
+    106:112:void updateLyricsDisplay(long):2512:2512 -> updateLyricsDisplay
+    113:120:void updateLyricsDisplay(long):2513:2513 -> updateLyricsDisplay
+    121:123:void updateLyricsDisplay(long):2514:2514 -> updateLyricsDisplay
+    124:130:void updateLyricsDisplay(long):2515:2515 -> updateLyricsDisplay
+    131:137:void updateLyricsDisplay(long):2516:2516 -> updateLyricsDisplay
+    138:141:void updateLyricsDisplay(long):2517:2517 -> updateLyricsDisplay
+    142:145:void updateLyricsDisplay(long):2518:2518 -> updateLyricsDisplay
+    146:151:void updateLyricsDisplay(long):2519:2519 -> updateLyricsDisplay
+    152:155:void updateLyricsDisplay(long):2520:2520 -> updateLyricsDisplay
+    156:159:void updateLyricsDisplay(long):2521:2521 -> updateLyricsDisplay
+    160:163:void updateLyricsDisplay(long):2522:2522 -> updateLyricsDisplay
+    164:170:void updateLyricsDisplay(long):2524:2524 -> updateLyricsDisplay
+    171:173:void updateLyricsDisplay(long):2525:2525 -> updateLyricsDisplay
+    174:196:void updateLyricsDisplay(long):2526:2526 -> updateLyricsDisplay
+    197:203:void updateLyricsDisplay(long):2529:2529 -> updateLyricsDisplay
+    204:207:void updateLyricsDisplay(long):2530:2530 -> updateLyricsDisplay
+    208:211:void updateLyricsDisplay(long):2531:2531 -> updateLyricsDisplay
+    212:215:void updateLyricsDisplay(long):2532:2532 -> updateLyricsDisplay
+    216:221:void updateLyricsDisplay(long):2533:2533 -> updateLyricsDisplay
+    222:225:void updateLyricsDisplay(long):2534:2534 -> updateLyricsDisplay
+    226:229:void updateLyricsDisplay(long):2535:2535 -> updateLyricsDisplay
+    230:235:void updateLyricsDisplay(long):2536:2536 -> updateLyricsDisplay
+    236:243:void updateLyricsDisplay(long):2540:2540 -> updateLyricsDisplay
+    244:251:void updateLyricsDisplay(long):2541:2541 -> updateLyricsDisplay
+    252:259:void updateLyricsDisplay(long):2549:2549 -> updateLyricsDisplay
+    260:270:void updateLyricsDisplay(long):2550:2550 -> updateLyricsDisplay
+    271:278:void updateLyricsDisplay(long):2552:2552 -> updateLyricsDisplay
     279:281:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():71:71 -> updateLyricsDisplay
-    279:281:void updateLyricsDisplay(long):2551 -> updateLyricsDisplay
+    279:281:void updateLyricsDisplay(long):2552 -> updateLyricsDisplay
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    282:289:void updateLyricsDisplay(long):2552:2552 -> updateLyricsDisplay
-    290:297:void updateLyricsDisplay(long):2553:2553 -> updateLyricsDisplay
+    282:289:void updateLyricsDisplay(long):2553:2553 -> updateLyricsDisplay
+    290:297:void updateLyricsDisplay(long):2554:2554 -> updateLyricsDisplay
     298:300:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():71:71 -> updateLyricsDisplay
-    298:300:void updateLyricsDisplay(long):2553 -> updateLyricsDisplay
+    298:300:void updateLyricsDisplay(long):2554 -> updateLyricsDisplay
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    301:326:void updateLyricsDisplay(long):2555:2555 -> updateLyricsDisplay
-    327:334:void updateLyricsDisplay(long):2558:2558 -> updateLyricsDisplay
-    335:338:void updateLyricsDisplay(long):2559:2559 -> updateLyricsDisplay
-    339:350:void updateLyricsDisplay(long):2560:2560 -> updateLyricsDisplay
-    351:355:void updateLyricsDisplay(long):2565:2565 -> updateLyricsDisplay
-    356:367:void updateLyricsDisplay(long):2566:2566 -> updateLyricsDisplay
-    368:375:void updateLyricsDisplay(long):2567:2567 -> updateLyricsDisplay
-    376:381:void updateLyricsDisplay(long):2560:2560 -> updateLyricsDisplay
-    382:385:void updateLyricsDisplay(long):2569:2569 -> updateLyricsDisplay
-    386:409:void updateLyricsDisplay(long):2571:2571 -> updateLyricsDisplay
-    410:415:void updateLyricsDisplay(long):2572:2572 -> updateLyricsDisplay
-    416:422:void updateLyricsDisplay(long):2571:2571 -> updateLyricsDisplay
-    0:10:void updateLyricsDisplay$lambda$152(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):2541:2541 -> updateLyricsDisplay$lambda$152
-    11:29:void updateLyricsDisplay$lambda$152(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):2542:2542 -> updateLyricsDisplay$lambda$152
-    30:37:void updateLyricsDisplay$lambda$152(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):2543:2543 -> updateLyricsDisplay$lambda$152
-    0:1:void updateSwipePages(boolean):1656:1656 -> updateSwipePages
-    2:15:void updateSwipePages(boolean):1657:1657 -> updateSwipePages
-    16:32:void updateSwipePages(boolean):1672:1672 -> updateSwipePages
-    33:39:void updateSwipePages(boolean):1676:1676 -> updateSwipePages
-    40:43:void updateSwipePages(boolean):1677:1677 -> updateSwipePages
-    44:50:void updateSwipePages(boolean):1678:1678 -> updateSwipePages
-    51:62:void updateSwipePages(boolean):1679:1679 -> updateSwipePages
-    63:66:void updateSwipePages(boolean):1680:1680 -> updateSwipePages
-    67:72:void updateSwipePages(boolean):1681:1681 -> updateSwipePages
-    73:82:void updateSwipePages(boolean):1682:1682 -> updateSwipePages
-    83:85:void updateSwipePages(boolean):1687:1687 -> updateSwipePages
-    86:92:void updateSwipePages(boolean):1689:1689 -> updateSwipePages
-    93:95:void updateSwipePages(boolean):1690:1690 -> updateSwipePages
-    96:98:void updateSwipePages(boolean):1691:1691 -> updateSwipePages
-    99:107:void updateSwipePages(boolean):1692:1692 -> updateSwipePages
-    108:111:void updateSwipePages(boolean):1693:1693 -> updateSwipePages
-    112:115:void updateSwipePages(boolean):1694:1694 -> updateSwipePages
-    116:121:void updateSwipePages(boolean):1695:1695 -> updateSwipePages
-    122:125:void updateSwipePages(boolean):1696:1696 -> updateSwipePages
-    126:131:void updateSwipePages(boolean):1697:1697 -> updateSwipePages
-    132:135:void updateSwipePages(boolean):1698:1698 -> updateSwipePages
-    136:143:void updateSwipePages(boolean):1659:1659 -> updateSwipePages
-    144:148:void updateSwipePages(boolean):1660:1660 -> updateSwipePages
-    149:153:void updateSwipePages(boolean):1661:1661 -> updateSwipePages
-    154:158:void updateSwipePages(boolean):1662:1662 -> updateSwipePages
-    159:164:void updateSwipePages(boolean):1663:1663 -> updateSwipePages
-    165:169:void updateSwipePages(boolean):1665:1665 -> updateSwipePages
-    170:174:void updateSwipePages(boolean):1666:1666 -> updateSwipePages
-    175:179:void updateSwipePages(boolean):1667:1667 -> updateSwipePages
-    180:183:void updateSwipePages(boolean):1668:1668 -> updateSwipePages
-    5:8:void updateSwipePages$default(com.personal.nothingmusicwidget.LockScreenPlayerActivity,boolean,int,java.lang.Object):1655:1655 -> updateSwipePages$default
-    2:6:void updateSwipePages$lambda$129(android.view.View):1683:1683 -> updateSwipePages$lambda$129
-    7:10:void updateSwipePages$lambda$129(android.view.View):1684:1684 -> updateSwipePages$lambda$129
-    11:14:void updateSwipePages$lambda$129(android.view.View):1685:1685 -> updateSwipePages$lambda$129
+    301:326:void updateLyricsDisplay(long):2556:2556 -> updateLyricsDisplay
+    327:334:void updateLyricsDisplay(long):2559:2559 -> updateLyricsDisplay
+    335:338:void updateLyricsDisplay(long):2560:2560 -> updateLyricsDisplay
+    339:350:void updateLyricsDisplay(long):2561:2561 -> updateLyricsDisplay
+    351:355:void updateLyricsDisplay(long):2566:2566 -> updateLyricsDisplay
+    356:367:void updateLyricsDisplay(long):2567:2567 -> updateLyricsDisplay
+    368:375:void updateLyricsDisplay(long):2568:2568 -> updateLyricsDisplay
+    376:381:void updateLyricsDisplay(long):2561:2561 -> updateLyricsDisplay
+    382:385:void updateLyricsDisplay(long):2570:2570 -> updateLyricsDisplay
+    386:409:void updateLyricsDisplay(long):2572:2572 -> updateLyricsDisplay
+    410:415:void updateLyricsDisplay(long):2573:2573 -> updateLyricsDisplay
+    416:422:void updateLyricsDisplay(long):2572:2572 -> updateLyricsDisplay
+    0:10:void updateLyricsDisplay$lambda$152(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):2542:2542 -> updateLyricsDisplay$lambda$152
+    11:29:void updateLyricsDisplay$lambda$152(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):2543:2543 -> updateLyricsDisplay$lambda$152
+    30:37:void updateLyricsDisplay$lambda$152(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):2544:2544 -> updateLyricsDisplay$lambda$152
+    0:1:void updateSwipePages(boolean):1657:1657 -> updateSwipePages
+    2:15:void updateSwipePages(boolean):1658:1658 -> updateSwipePages
+    16:32:void updateSwipePages(boolean):1673:1673 -> updateSwipePages
+    33:39:void updateSwipePages(boolean):1677:1677 -> updateSwipePages
+    40:43:void updateSwipePages(boolean):1678:1678 -> updateSwipePages
+    44:50:void updateSwipePages(boolean):1679:1679 -> updateSwipePages
+    51:62:void updateSwipePages(boolean):1680:1680 -> updateSwipePages
+    63:66:void updateSwipePages(boolean):1681:1681 -> updateSwipePages
+    67:72:void updateSwipePages(boolean):1682:1682 -> updateSwipePages
+    73:82:void updateSwipePages(boolean):1683:1683 -> updateSwipePages
+    83:85:void updateSwipePages(boolean):1688:1688 -> updateSwipePages
+    86:92:void updateSwipePages(boolean):1690:1690 -> updateSwipePages
+    93:95:void updateSwipePages(boolean):1691:1691 -> updateSwipePages
+    96:98:void updateSwipePages(boolean):1692:1692 -> updateSwipePages
+    99:107:void updateSwipePages(boolean):1693:1693 -> updateSwipePages
+    108:111:void updateSwipePages(boolean):1694:1694 -> updateSwipePages
+    112:115:void updateSwipePages(boolean):1695:1695 -> updateSwipePages
+    116:121:void updateSwipePages(boolean):1696:1696 -> updateSwipePages
+    122:125:void updateSwipePages(boolean):1697:1697 -> updateSwipePages
+    126:131:void updateSwipePages(boolean):1698:1698 -> updateSwipePages
+    132:135:void updateSwipePages(boolean):1699:1699 -> updateSwipePages
+    136:143:void updateSwipePages(boolean):1660:1660 -> updateSwipePages
+    144:148:void updateSwipePages(boolean):1661:1661 -> updateSwipePages
+    149:153:void updateSwipePages(boolean):1662:1662 -> updateSwipePages
+    154:158:void updateSwipePages(boolean):1663:1663 -> updateSwipePages
+    159:164:void updateSwipePages(boolean):1664:1664 -> updateSwipePages
+    165:169:void updateSwipePages(boolean):1666:1666 -> updateSwipePages
+    170:174:void updateSwipePages(boolean):1667:1667 -> updateSwipePages
+    175:179:void updateSwipePages(boolean):1668:1668 -> updateSwipePages
+    180:183:void updateSwipePages(boolean):1669:1669 -> updateSwipePages
+    5:8:void updateSwipePages$default(com.personal.nothingmusicwidget.LockScreenPlayerActivity,boolean,int,java.lang.Object):1656:1656 -> updateSwipePages$default
+    2:6:void updateSwipePages$lambda$129(android.view.View):1684:1684 -> updateSwipePages$lambda$129
+    7:10:void updateSwipePages$lambda$129(android.view.View):1685:1685 -> updateSwipePages$lambda$129
+    11:14:void updateSwipePages$lambda$129(android.view.View):1686:1686 -> updateSwipePages$lambda$129
     0:3:void $r8$lambda$b4sHSFjXRrfwDYHf1-pNmuFbF0U(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> v
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$epfs3MeDDit95C_-R359OrusWtc(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> w
@@ -96907,16 +96907,16 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
       # {"id":"com.android.tools.r8.synthesized"}
     0:7:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.<init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity,int):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
-    5:10:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1616:1616 -> run
+    5:10:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1617:1617 -> run
     5:10:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.run():0 -> run
       # {"id":"com.android.tools.r8.synthesized"}
-    11:13:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1617:1617 -> run
+    11:13:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1618:1618 -> run
     11:13:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.run():0 -> run
-    14:22:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1618:1618 -> run
+    14:22:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1619:1619 -> run
     14:22:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.run():0 -> run
-    23:25:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1619:1619 -> run
+    23:25:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1620:1620 -> run
     23:25:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.run():0 -> run
-    26:29:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1620:1620 -> run
+    26:29:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.closeIfRunning$lambda$1$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1621:1621 -> run
     26:29:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.run():0 -> run
     30:41:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda14.run():0:0 -> run
 com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda15 -> F0.n:
@@ -97285,8 +97285,8 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$ClockTheme -> F0.A:
     0:201:java.lang.String toString():0:0 -> toString
 com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion -> F0.B:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
-    0:13:void closeIfRunning():1614:1614 -> a
-    14:23:void closeIfRunning():1615:1615 -> a
+    0:13:void closeIfRunning():1615:1615 -> a
+    14:23:void closeIfRunning():1616:1616 -> a
 com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine -> F0.C:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     long timeMs -> a
@@ -97340,7 +97340,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$amoledShiftRunnable$1 -
     361:396:void run():233:233 -> run
     397:402:void run():241:241 -> run
     403:406:void run():242:242 -> run
-    407:422:void run():2588:2588 -> run
+    407:422:void run():2589:2589 -> run
     423:429:void run():244:244 -> run
     430:433:void run():245:245 -> run
     434:437:void run():246:246 -> run
@@ -97476,23 +97476,33 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$setupStrictHorizontalLi
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     2:5:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1518:1518 -> <init>
-    4:42:void onOrientationChanged(int):1521:1521 -> onOrientationChanged
-    43:52:void onOrientationChanged(int):1525:1525 -> onOrientationChanged
-    53:55:void onOrientationChanged(int):1526:1526 -> onOrientationChanged
-    56:63:void onOrientationChanged(int):1527:1527 -> onOrientationChanged
-    64:67:void onOrientationChanged(int):1528:1528 -> onOrientationChanged
-    68:76:void onOrientationChanged(int):1529:1529 -> onOrientationChanged
-    77:80:void onOrientationChanged(int):1530:1530 -> onOrientationChanged
-    81:86:void onOrientationChanged(int):1531:1531 -> onOrientationChanged
-    87:92:void onOrientationChanged(int):1533:1533 -> onOrientationChanged
-    93:95:void onOrientationChanged(int):1534:1534 -> onOrientationChanged
-    96:103:void onOrientationChanged(int):1535:1535 -> onOrientationChanged
-    104:107:void onOrientationChanged(int):1536:1536 -> onOrientationChanged
-    108:116:void onOrientationChanged(int):1537:1537 -> onOrientationChanged
-    117:119:void onOrientationChanged(int):1538:1538 -> onOrientationChanged
-    120:123:void onOrientationChanged(int):1539:1539 -> onOrientationChanged
-    124:126:void onOrientationChanged(int):1542:1542 -> onOrientationChanged
-    127:130:void onOrientationChanged(int):1543:1543 -> onOrientationChanged
+    4:45:void onOrientationChanged(int):1521:1521 -> onOrientationChanged
+    46:55:void onOrientationChanged(int):1525:1525 -> onOrientationChanged
+    56:58:void onOrientationChanged(int):1526:1526 -> onOrientationChanged
+    59:66:void onOrientationChanged(int):1527:1527 -> onOrientationChanged
+    67:70:void onOrientationChanged(int):1528:1528 -> onOrientationChanged
+    71:79:void onOrientationChanged(int):1529:1529 -> onOrientationChanged
+    80:82:void onOrientationChanged(int):1530:1530 -> onOrientationChanged
+    83:87:void com.personal.nothingmusicwidget.PocketMistouchController.forceDisableNow(android.content.Context):0:0 -> onOrientationChanged
+    83:87:void onOrientationChanged(int):1531 -> onOrientationChanged
+    88:91:void com.personal.nothingmusicwidget.PocketMistouchController.forceDisableNow(android.content.Context):119:119 -> onOrientationChanged
+    88:91:void onOrientationChanged(int):1531 -> onOrientationChanged
+    92:93:void com.personal.nothingmusicwidget.PocketMistouchController.forceDisableNow(android.content.Context):120:120 -> onOrientationChanged
+    92:93:void onOrientationChanged(int):1531 -> onOrientationChanged
+    94:95:void com.personal.nothingmusicwidget.PocketMistouchController.forceDisableNow(android.content.Context):121:121 -> onOrientationChanged
+    94:95:void onOrientationChanged(int):1531 -> onOrientationChanged
+    96:102:void com.personal.nothingmusicwidget.PocketMistouchController.forceDisableNow(android.content.Context):122:122 -> onOrientationChanged
+    96:102:void onOrientationChanged(int):1531 -> onOrientationChanged
+    103:108:void onOrientationChanged(int):1532:1532 -> onOrientationChanged
+    109:114:void onOrientationChanged(int):1534:1534 -> onOrientationChanged
+    115:117:void onOrientationChanged(int):1535:1535 -> onOrientationChanged
+    118:125:void onOrientationChanged(int):1536:1536 -> onOrientationChanged
+    126:129:void onOrientationChanged(int):1537:1537 -> onOrientationChanged
+    130:138:void onOrientationChanged(int):1538:1538 -> onOrientationChanged
+    139:141:void onOrientationChanged(int):1539:1539 -> onOrientationChanged
+    142:145:void onOrientationChanged(int):1540:1540 -> onOrientationChanged
+    146:148:void onOrientationChanged(int):1543:1543 -> onOrientationChanged
+    149:152:void onOrientationChanged(int):1544:1544 -> onOrientationChanged
 com.personal.nothingmusicwidget.LockScreenPlayerActivity$triggerDirectUnlock$1 -> F0.J:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
@@ -98271,21 +98281,20 @@ com.personal.nothingmusicwidget.MediaListenerService -> com.personal.nothingmusi
     12:15:void launchLockScreenPlayer():145:145 -> launchLockScreenPlayer
     5:7:void onConfigurationChanged(android.content.res.Configuration):398:398 -> onConfigurationChanged
     8:11:void onConfigurationChanged(android.content.res.Configuration):399:399 -> onConfigurationChanged
-    0:4:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():155:155 -> onDestroy
-    0:4:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():118 -> onDestroy
+    0:4:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():163:163 -> onDestroy
+    0:4:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():126 -> onDestroy
     0:4:void onDestroy():403 -> onDestroy
-    5:14:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():157:157 -> onDestroy
-    5:14:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():118 -> onDestroy
+    5:14:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():165:165 -> onDestroy
+    5:14:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():126 -> onDestroy
     5:14:void onDestroy():403 -> onDestroy
-    15:16:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():160:160 -> onDestroy
-    15:16:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():118 -> onDestroy
+    15:16:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():168:168 -> onDestroy
+    15:16:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():126 -> onDestroy
     15:16:void onDestroy():403 -> onDestroy
-    17:18:void <init>():161:161 -> onDestroy
-    17:18:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():161 -> onDestroy
-    17:18:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():118 -> onDestroy
+    17:18:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():169:169 -> onDestroy
+    17:18:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():126 -> onDestroy
     17:18:void onDestroy():403 -> onDestroy
-    19:20:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():162:162 -> onDestroy
-    19:20:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():118 -> onDestroy
+    19:20:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():170:170 -> onDestroy
+    19:20:void com.personal.nothingmusicwidget.PocketMistouchController.stopAll():126 -> onDestroy
     19:20:void onDestroy():403 -> onDestroy
     21:25:void onDestroy():405:405 -> onDestroy
     26:29:void onDestroy():408:408 -> onDestroy
@@ -98377,7 +98386,7 @@ com.personal.nothingmusicwidget.MediaListenerService -> com.personal.nothingmusi
     45:52:void screenWakeRunnable$lambda$2(com.personal.nothingmusicwidget.MediaListenerService):129:129 -> screenWakeRunnable$lambda$2
     53:63:void screenWakeRunnable$lambda$2(com.personal.nothingmusicwidget.MediaListenerService):130:130 -> screenWakeRunnable$lambda$2
     64:68:void screenWakeRunnable$lambda$2(com.personal.nothingmusicwidget.MediaListenerService):131:131 -> screenWakeRunnable$lambda$2
-    69:74:boolean com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.isRunning():1607:1607 -> screenWakeRunnable$lambda$2
+    69:74:boolean com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.isRunning():1608:1608 -> screenWakeRunnable$lambda$2
     69:74:void screenWakeRunnable$lambda$2(com.personal.nothingmusicwidget.MediaListenerService):131 -> screenWakeRunnable$lambda$2
     75:78:void screenWakeRunnable$lambda$2(com.personal.nothingmusicwidget.MediaListenerService):133:133 -> screenWakeRunnable$lambda$2
     0:7:void startVisualizerLoop():326:326 -> startVisualizerLoop
@@ -99110,148 +99119,151 @@ com.personal.nothingmusicwidget.PocketMistouchController -> F0.h0:
     int lastWrittenValue -> i
     com.personal.nothingmusicwidget.PocketMistouchController$accelListener$1 accelListener -> j
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/g0;"}
-    0:1:void <clinit>():42:42 -> <clinit>
-    2:4:void com.personal.nothingmusicwidget.PocketMistouchController$accelListener$1.<init>():42:42 -> <clinit>
-    2:4:void <clinit>():42 -> <clinit>
-    5:7:void <clinit>():42:42 -> <clinit>
-    0:15:boolean isHorizontalDisplay(android.content.Context):130:130 -> a
-    16:31:boolean isHorizontalDisplay(android.content.Context):134:134 -> a
-    32:52:boolean isHorizontalDisplay(android.content.Context):135:135 -> a
-    0:14:boolean shouldMonitorPocket(android.content.Context):122:122 -> b
-    15:31:boolean shouldMonitorPocket(android.content.Context):123:123 -> b
-    32:42:boolean shouldMonitorPocket(android.content.Context):124:124 -> b
-    43:57:boolean shouldMonitorPocket(android.content.Context):125:125 -> b
-    5:8:void syncState(android.content.Context):99:99 -> c
-    9:10:void syncState(android.content.Context):100:100 -> c
-    11:13:void syncState(android.content.Context):101:101 -> c
-    14:21:boolean hasWriteSecure(android.content.Context):166:166 -> c
-    14:21:void syncState(android.content.Context):101 -> c
-    22:37:void syncState(android.content.Context):103:103 -> c
-    38:40:void syncState(android.content.Context):113:113 -> c
-    41:45:void startSensor(android.content.Context):143:143 -> c
-    41:45:void syncState(android.content.Context):114 -> c
-    46:64:void startSensor(android.content.Context):144:144 -> c
-    46:64:void syncState(android.content.Context):114 -> c
-    65:69:void startSensor(android.content.Context):145:145 -> c
-    65:69:void syncState(android.content.Context):114 -> c
-    70:76:void startSensor(android.content.Context):146:146 -> c
-    70:76:void syncState(android.content.Context):114 -> c
-    77:78:void startSensor(android.content.Context):147:147 -> c
-    77:78:void syncState(android.content.Context):114 -> c
-    79:81:void startSensor(android.content.Context):148:148 -> c
-    79:81:void syncState(android.content.Context):114 -> c
-    82:87:void startSensor(android.content.Context):149:149 -> c
-    82:87:void syncState(android.content.Context):114 -> c
-    88:90:void startSensor(android.content.Context):150:150 -> c
-    88:90:void syncState(android.content.Context):114 -> c
-    91:92:void syncState(android.content.Context):104:104 -> c
-    93:95:void syncState(android.content.Context):105:105 -> c
-    96:101:void syncState(android.content.Context):106:106 -> c
-    102:106:void stopSensor():155:155 -> c
-    102:106:void syncState(android.content.Context):107 -> c
-    107:113:void stopSensor():157:157 -> c
-    107:113:void syncState(android.content.Context):107 -> c
-    114:115:void stopSensor():160:160 -> c
-    114:115:void syncState(android.content.Context):107 -> c
-    116:117:void stopSensor():161:161 -> c
-    116:117:void syncState(android.content.Context):107 -> c
-    118:120:void stopSensor():162:162 -> c
-    118:120:void syncState(android.content.Context):107 -> c
-    0:7:boolean hasWriteSecure(android.content.Context):166:166 -> d
-    0:7:void writeMistouchEnabled(android.content.Context,boolean):171 -> d
-    8:13:void writeMistouchEnabled(android.content.Context,boolean):173:173 -> d
-    14:27:void writeMistouchEnabled(android.content.Context,boolean):175:175 -> d
-    28:34:void writeMistouchEnabled(android.content.Context,boolean):182:182 -> d
-    35:37:void writeMistouchEnabled(android.content.Context,boolean):183:183 -> d
+    0:1:void <clinit>():43:43 -> <clinit>
+    2:4:void com.personal.nothingmusicwidget.PocketMistouchController$accelListener$1.<init>():43:43 -> <clinit>
+    2:4:void <clinit>():43 -> <clinit>
+    5:7:void <clinit>():43:43 -> <clinit>
+    0:15:boolean isHorizontalDisplay(android.content.Context):138:138 -> a
+    16:31:boolean isHorizontalDisplay(android.content.Context):142:142 -> a
+    32:52:boolean isHorizontalDisplay(android.content.Context):143:143 -> a
+    0:14:boolean shouldMonitorPocket(android.content.Context):130:130 -> b
+    15:31:boolean shouldMonitorPocket(android.content.Context):131:131 -> b
+    32:42:boolean shouldMonitorPocket(android.content.Context):132:132 -> b
+    43:57:boolean shouldMonitorPocket(android.content.Context):133:133 -> b
+    5:8:void syncState(android.content.Context):100:100 -> c
+    9:10:void syncState(android.content.Context):101:101 -> c
+    11:13:void syncState(android.content.Context):102:102 -> c
+    14:21:boolean hasWriteSecure(android.content.Context):174:174 -> c
+    14:21:void syncState(android.content.Context):102 -> c
+    22:37:void syncState(android.content.Context):104:104 -> c
+    38:40:void syncState(android.content.Context):114:114 -> c
+    41:45:void startSensor(android.content.Context):151:151 -> c
+    41:45:void syncState(android.content.Context):115 -> c
+    46:64:void startSensor(android.content.Context):152:152 -> c
+    46:64:void syncState(android.content.Context):115 -> c
+    65:69:void startSensor(android.content.Context):153:153 -> c
+    65:69:void syncState(android.content.Context):115 -> c
+    70:76:void startSensor(android.content.Context):154:154 -> c
+    70:76:void syncState(android.content.Context):115 -> c
+    77:78:void startSensor(android.content.Context):155:155 -> c
+    77:78:void syncState(android.content.Context):115 -> c
+    79:81:void startSensor(android.content.Context):156:156 -> c
+    79:81:void syncState(android.content.Context):115 -> c
+    82:87:void startSensor(android.content.Context):157:157 -> c
+    82:87:void syncState(android.content.Context):115 -> c
+    88:90:void startSensor(android.content.Context):158:158 -> c
+    88:90:void syncState(android.content.Context):115 -> c
+    91:92:void syncState(android.content.Context):105:105 -> c
+    93:95:void syncState(android.content.Context):106:106 -> c
+    96:101:void syncState(android.content.Context):107:107 -> c
+    102:106:void stopSensor():163:163 -> c
+    102:106:void syncState(android.content.Context):108 -> c
+    107:113:void stopSensor():165:165 -> c
+    107:113:void syncState(android.content.Context):108 -> c
+    114:115:void stopSensor():168:168 -> c
+    114:115:void syncState(android.content.Context):108 -> c
+    116:117:void stopSensor():169:169 -> c
+    116:117:void syncState(android.content.Context):108 -> c
+    118:120:void stopSensor():170:170 -> c
+    118:120:void syncState(android.content.Context):108 -> c
+    0:1:void writeMistouchEnabled(android.content.Context,boolean):179:179 -> d
+    2:9:boolean hasWriteSecure(android.content.Context):174:174 -> d
+    2:9:void writeMistouchEnabled(android.content.Context,boolean):179 -> d
+    10:15:void writeMistouchEnabled(android.content.Context,boolean):181:181 -> d
+    16:29:void writeMistouchEnabled(android.content.Context,boolean):183:183 -> d
+    30:39:void writeMistouchEnabled(android.content.Context,boolean):190:190 -> d
+    40:51:void writeMistouchEnabled(android.content.Context,boolean):193:193 -> d
+    52:58:void writeMistouchEnabled(android.content.Context,boolean):198:198 -> d
+    59:61:void writeMistouchEnabled(android.content.Context,boolean):201:201 -> d
 com.personal.nothingmusicwidget.PocketMistouchController$accelListener$1 -> F0.g0:
 # {"id":"sourceFile","fileName":"PocketMistouchController.kt"}
-    0:0:void onAccuracyChanged(android.hardware.Sensor,int):95:95 -> onAccuracyChanged
-    5:14:void onSensorChanged(android.hardware.SensorEvent):44:44 -> onSensorChanged
+    0:0:void onAccuracyChanged(android.hardware.Sensor,int):96:96 -> onAccuracyChanged
+    5:14:void onSensorChanged(android.hardware.SensorEvent):45:45 -> onSensorChanged
     15:19:android.content.Context com.personal.nothingmusicwidget.PocketMistouchController.access$getAppCtx$p():27:27 -> onSensorChanged
-    15:19:void onSensorChanged(android.hardware.SensorEvent):45 -> onSensorChanged
+    15:19:void onSensorChanged(android.hardware.SensorEvent):46 -> onSensorChanged
     20:26:boolean com.personal.nothingmusicwidget.PocketMistouchController.access$shouldMonitorPocket(com.personal.nothingmusicwidget.PocketMistouchController,android.content.Context):27:27 -> onSensorChanged
-    20:26:void onSensorChanged(android.hardware.SensorEvent):47 -> onSensorChanged
+    20:26:void onSensorChanged(android.hardware.SensorEvent):48 -> onSensorChanged
     27:28:void com.personal.nothingmusicwidget.PocketMistouchController.access$setPocketMatchCount$p(int):27:27 -> onSensorChanged
-    27:28:void onSensorChanged(android.hardware.SensorEvent):48 -> onSensorChanged
+    27:28:void onSensorChanged(android.hardware.SensorEvent):49 -> onSensorChanged
     29:31:void com.personal.nothingmusicwidget.PocketMistouchController.access$writeMistouchEnabled(com.personal.nothingmusicwidget.PocketMistouchController,android.content.Context,boolean):27:27 -> onSensorChanged
-    29:31:void onSensorChanged(android.hardware.SensorEvent):49 -> onSensorChanged
-    32:36:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():155:155 -> onSensorChanged
+    29:31:void onSensorChanged(android.hardware.SensorEvent):50 -> onSensorChanged
+    32:36:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():163:163 -> onSensorChanged
     32:36:void com.personal.nothingmusicwidget.PocketMistouchController.access$stopSensor(com.personal.nothingmusicwidget.PocketMistouchController):27 -> onSensorChanged
-    32:36:void onSensorChanged(android.hardware.SensorEvent):50 -> onSensorChanged
-    37:45:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():157:157 -> onSensorChanged
+    32:36:void onSensorChanged(android.hardware.SensorEvent):51 -> onSensorChanged
+    37:45:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():165:165 -> onSensorChanged
     37:45:void com.personal.nothingmusicwidget.PocketMistouchController.access$stopSensor(com.personal.nothingmusicwidget.PocketMistouchController):27 -> onSensorChanged
-    37:45:void onSensorChanged(android.hardware.SensorEvent):50 -> onSensorChanged
-    46:47:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():160:160 -> onSensorChanged
+    37:45:void onSensorChanged(android.hardware.SensorEvent):51 -> onSensorChanged
+    46:47:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():168:168 -> onSensorChanged
     46:47:void com.personal.nothingmusicwidget.PocketMistouchController.access$stopSensor(com.personal.nothingmusicwidget.PocketMistouchController):27 -> onSensorChanged
-    46:47:void onSensorChanged(android.hardware.SensorEvent):50 -> onSensorChanged
-    48:49:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():161:161 -> onSensorChanged
+    46:47:void onSensorChanged(android.hardware.SensorEvent):51 -> onSensorChanged
+    48:49:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():169:169 -> onSensorChanged
     48:49:void com.personal.nothingmusicwidget.PocketMistouchController.access$stopSensor(com.personal.nothingmusicwidget.PocketMistouchController):27 -> onSensorChanged
-    48:49:void onSensorChanged(android.hardware.SensorEvent):50 -> onSensorChanged
-    50:52:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():162:162 -> onSensorChanged
+    48:49:void onSensorChanged(android.hardware.SensorEvent):51 -> onSensorChanged
+    50:52:void com.personal.nothingmusicwidget.PocketMistouchController.stopSensor():170:170 -> onSensorChanged
     50:52:void com.personal.nothingmusicwidget.PocketMistouchController.access$stopSensor(com.personal.nothingmusicwidget.PocketMistouchController):27 -> onSensorChanged
-    50:52:void onSensorChanged(android.hardware.SensorEvent):50 -> onSensorChanged
+    50:52:void onSensorChanged(android.hardware.SensorEvent):51 -> onSensorChanged
     53:58:boolean com.personal.nothingmusicwidget.PocketMistouchController.access$isHorizontalDisplay(com.personal.nothingmusicwidget.PocketMistouchController,android.content.Context):27:27 -> onSensorChanged
-    53:58:void onSensorChanged(android.hardware.SensorEvent):54 -> onSensorChanged
+    53:58:void onSensorChanged(android.hardware.SensorEvent):55 -> onSensorChanged
     59:60:void com.personal.nothingmusicwidget.PocketMistouchController.access$setPocketMatchCount$p(int):27:27 -> onSensorChanged
-    59:60:void onSensorChanged(android.hardware.SensorEvent):55 -> onSensorChanged
+    59:60:void onSensorChanged(android.hardware.SensorEvent):56 -> onSensorChanged
     61:64:void com.personal.nothingmusicwidget.PocketMistouchController.access$writeMistouchEnabled(com.personal.nothingmusicwidget.PocketMistouchController,android.content.Context,boolean):27:27 -> onSensorChanged
-    61:64:void onSensorChanged(android.hardware.SensorEvent):56 -> onSensorChanged
+    61:64:void onSensorChanged(android.hardware.SensorEvent):57 -> onSensorChanged
     65:69:boolean com.personal.nothingmusicwidget.PocketMistouchController.access$getHasGravitySample$p():27:27 -> onSensorChanged
-    65:69:void onSensorChanged(android.hardware.SensorEvent):60 -> onSensorChanged
-    70:73:void onSensorChanged(android.hardware.SensorEvent):61:61 -> onSensorChanged
+    65:69:void onSensorChanged(android.hardware.SensorEvent):61 -> onSensorChanged
+    70:73:void onSensorChanged(android.hardware.SensorEvent):62:62 -> onSensorChanged
     74:75:void com.personal.nothingmusicwidget.PocketMistouchController.access$setGravX$p(float):27:27 -> onSensorChanged
-    74:75:void onSensorChanged(android.hardware.SensorEvent):61 -> onSensorChanged
-    76:77:void onSensorChanged(android.hardware.SensorEvent):62:62 -> onSensorChanged
+    74:75:void onSensorChanged(android.hardware.SensorEvent):62 -> onSensorChanged
+    76:77:void onSensorChanged(android.hardware.SensorEvent):63:63 -> onSensorChanged
     78:79:void com.personal.nothingmusicwidget.PocketMistouchController.access$setGravY$p(float):27:27 -> onSensorChanged
-    78:79:void onSensorChanged(android.hardware.SensorEvent):62 -> onSensorChanged
-    80:81:void onSensorChanged(android.hardware.SensorEvent):63:63 -> onSensorChanged
+    78:79:void onSensorChanged(android.hardware.SensorEvent):63 -> onSensorChanged
+    80:81:void onSensorChanged(android.hardware.SensorEvent):64:64 -> onSensorChanged
     82:83:void com.personal.nothingmusicwidget.PocketMistouchController.access$setGravZ$p(float):27:27 -> onSensorChanged
-    82:83:void onSensorChanged(android.hardware.SensorEvent):63 -> onSensorChanged
+    82:83:void onSensorChanged(android.hardware.SensorEvent):64 -> onSensorChanged
     84:86:void com.personal.nothingmusicwidget.PocketMistouchController.access$setHasGravitySample$p(boolean):27:27 -> onSensorChanged
-    84:86:void onSensorChanged(android.hardware.SensorEvent):64 -> onSensorChanged
+    84:86:void onSensorChanged(android.hardware.SensorEvent):65 -> onSensorChanged
     87:88:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravX$p():27:27 -> onSensorChanged
-    87:88:void onSensorChanged(android.hardware.SensorEvent):67 -> onSensorChanged
-    89:99:void onSensorChanged(android.hardware.SensorEvent):67:67 -> onSensorChanged
+    87:88:void onSensorChanged(android.hardware.SensorEvent):68 -> onSensorChanged
+    89:99:void onSensorChanged(android.hardware.SensorEvent):68:68 -> onSensorChanged
     100:101:void com.personal.nothingmusicwidget.PocketMistouchController.access$setGravX$p(float):27:27 -> onSensorChanged
-    100:101:void onSensorChanged(android.hardware.SensorEvent):67 -> onSensorChanged
+    100:101:void onSensorChanged(android.hardware.SensorEvent):68 -> onSensorChanged
     102:103:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravY$p():27:27 -> onSensorChanged
-    102:103:void onSensorChanged(android.hardware.SensorEvent):68 -> onSensorChanged
-    104:109:void onSensorChanged(android.hardware.SensorEvent):68:68 -> onSensorChanged
+    102:103:void onSensorChanged(android.hardware.SensorEvent):69 -> onSensorChanged
+    104:109:void onSensorChanged(android.hardware.SensorEvent):69:69 -> onSensorChanged
     110:111:void com.personal.nothingmusicwidget.PocketMistouchController.access$setGravY$p(float):27:27 -> onSensorChanged
-    110:111:void onSensorChanged(android.hardware.SensorEvent):68 -> onSensorChanged
+    110:111:void onSensorChanged(android.hardware.SensorEvent):69 -> onSensorChanged
     112:113:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravZ$p():27:27 -> onSensorChanged
-    112:113:void onSensorChanged(android.hardware.SensorEvent):69 -> onSensorChanged
-    114:119:void onSensorChanged(android.hardware.SensorEvent):69:69 -> onSensorChanged
+    112:113:void onSensorChanged(android.hardware.SensorEvent):70 -> onSensorChanged
+    114:119:void onSensorChanged(android.hardware.SensorEvent):70:70 -> onSensorChanged
     120:121:void com.personal.nothingmusicwidget.PocketMistouchController.access$setGravZ$p(float):27:27 -> onSensorChanged
-    120:121:void onSensorChanged(android.hardware.SensorEvent):69 -> onSensorChanged
+    120:121:void onSensorChanged(android.hardware.SensorEvent):70 -> onSensorChanged
     122:124:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravX$p():27:27 -> onSensorChanged
-    122:124:void onSensorChanged(android.hardware.SensorEvent):72 -> onSensorChanged
+    122:124:void onSensorChanged(android.hardware.SensorEvent):73 -> onSensorChanged
     125:128:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravY$p():27:27 -> onSensorChanged
-    125:128:void onSensorChanged(android.hardware.SensorEvent):72 -> onSensorChanged
+    125:128:void onSensorChanged(android.hardware.SensorEvent):73 -> onSensorChanged
     129:133:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravZ$p():27:27 -> onSensorChanged
-    129:133:void onSensorChanged(android.hardware.SensorEvent):72 -> onSensorChanged
-    134:144:void onSensorChanged(android.hardware.SensorEvent):72:72 -> onSensorChanged
+    129:133:void onSensorChanged(android.hardware.SensorEvent):73 -> onSensorChanged
+    134:144:void onSensorChanged(android.hardware.SensorEvent):73:73 -> onSensorChanged
     145:147:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravX$p():27:27 -> onSensorChanged
-    145:147:void onSensorChanged(android.hardware.SensorEvent):73 -> onSensorChanged
+    145:147:void onSensorChanged(android.hardware.SensorEvent):74 -> onSensorChanged
     148:150:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravY$p():27:27 -> onSensorChanged
-    148:150:void onSensorChanged(android.hardware.SensorEvent):74 -> onSensorChanged
+    148:150:void onSensorChanged(android.hardware.SensorEvent):75 -> onSensorChanged
     151:153:float com.personal.nothingmusicwidget.PocketMistouchController.access$getGravZ$p():27:27 -> onSensorChanged
-    151:153:void onSensorChanged(android.hardware.SensorEvent):75 -> onSensorChanged
-    154:164:void onSensorChanged(android.hardware.SensorEvent):80:80 -> onSensorChanged
-    165:189:void onSensorChanged(android.hardware.SensorEvent):81:81 -> onSensorChanged
-    190:200:void onSensorChanged(android.hardware.SensorEvent):82:82 -> onSensorChanged
+    151:153:void onSensorChanged(android.hardware.SensorEvent):76 -> onSensorChanged
+    154:164:void onSensorChanged(android.hardware.SensorEvent):81:81 -> onSensorChanged
+    165:189:void onSensorChanged(android.hardware.SensorEvent):82:82 -> onSensorChanged
+    190:200:void onSensorChanged(android.hardware.SensorEvent):83:83 -> onSensorChanged
     201:205:int com.personal.nothingmusicwidget.PocketMistouchController.access$getPocketMatchCount$p():27:27 -> onSensorChanged
-    201:205:void onSensorChanged(android.hardware.SensorEvent):85 -> onSensorChanged
+    201:205:void onSensorChanged(android.hardware.SensorEvent):86 -> onSensorChanged
     206:207:void com.personal.nothingmusicwidget.PocketMistouchController.access$setPocketMatchCount$p(int):27:27 -> onSensorChanged
-    206:207:void onSensorChanged(android.hardware.SensorEvent):85 -> onSensorChanged
+    206:207:void onSensorChanged(android.hardware.SensorEvent):86 -> onSensorChanged
     208:211:int com.personal.nothingmusicwidget.PocketMistouchController.access$getPocketMatchCount$p():27:27 -> onSensorChanged
-    208:211:void onSensorChanged(android.hardware.SensorEvent):86 -> onSensorChanged
+    208:211:void onSensorChanged(android.hardware.SensorEvent):87 -> onSensorChanged
     212:215:void com.personal.nothingmusicwidget.PocketMistouchController.access$writeMistouchEnabled(com.personal.nothingmusicwidget.PocketMistouchController,android.content.Context,boolean):27:27 -> onSensorChanged
-    212:215:void onSensorChanged(android.hardware.SensorEvent):87 -> onSensorChanged
+    212:215:void onSensorChanged(android.hardware.SensorEvent):88 -> onSensorChanged
     216:217:void com.personal.nothingmusicwidget.PocketMistouchController.access$setPocketMatchCount$p(int):27:27 -> onSensorChanged
-    216:217:void onSensorChanged(android.hardware.SensorEvent):90 -> onSensorChanged
+    216:217:void onSensorChanged(android.hardware.SensorEvent):91 -> onSensorChanged
     218:221:void com.personal.nothingmusicwidget.PocketMistouchController.access$writeMistouchEnabled(com.personal.nothingmusicwidget.PocketMistouchController,android.content.Context,boolean):27:27 -> onSensorChanged
-    218:221:void onSensorChanged(android.hardware.SensorEvent):91 -> onSensorChanged
+    218:221:void onSensorChanged(android.hardware.SensorEvent):92 -> onSensorChanged
 com.personal.nothingmusicwidget.SquareTileView -> com.personal.nothingmusicwidget.SquareTileView:
 # {"id":"sourceFile","fileName":"SquareTileView.kt"}
     6:9:void <init>(android.content.Context,android.util.AttributeSet,int):14:14 -> <init>

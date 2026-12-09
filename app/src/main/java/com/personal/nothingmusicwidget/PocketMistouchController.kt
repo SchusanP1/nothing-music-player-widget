@@ -28,6 +28,7 @@ import kotlin.math.sqrt
 object PocketMistouchController {
 
     private const val KEY_FULLSCREEN_MISTOUCH = "enable_fullscreen_mistouch_prevention"
+    private const val KEY_NT_MISTOUCH = "nt_mistouch_prevention_enable"
 
     private var appCtx: Context? = null
     private var sensorManager: SensorManager? = null
@@ -114,6 +115,13 @@ object PocketMistouchController {
         startSensor(ctx)
     }
 
+    fun forceDisableNow(context: Context) {
+        val ctx = context.applicationContext
+        appCtx = ctx
+        pocketMatchCount = 0
+        writeMistouchEnabled(ctx, false)
+    }
+
     fun stopAll() {
         stopSensor()
     }
@@ -180,6 +188,16 @@ object PocketMistouchController {
         }
         try {
             Settings.Secure.putInt(ctx.contentResolver, KEY_FULLSCREEN_MISTOUCH, target)
+            if (!enable) {
+                val ntVal = try {
+                    Settings.Secure.getInt(ctx.contentResolver, KEY_NT_MISTOUCH, 0)
+                } catch (_: Exception) {
+                    0
+                }
+                if (ntVal != 0) {
+                    Settings.Secure.putInt(ctx.contentResolver, KEY_NT_MISTOUCH, 0)
+                }
+            }
             lastWrittenValue = target
         } catch (_: Exception) {
         }

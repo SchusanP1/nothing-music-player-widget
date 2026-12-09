@@ -1528,6 +1528,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                         landscapePendingSinceMs = now
                     } else if (now - landscapePendingSinceMs > 300L) {
                         landscapePendingSinceMs = 0L
+                        PocketMistouchController.forceDisableNow(this@LockScreenPlayerActivity)
                         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     }
                 } else if (properlyUpright && isLandscape) {
