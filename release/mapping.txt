@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 86f2696
-# pg_map_hash: SHA-256 86f269641ac474fa8a40afe70d40e5b78dbb5c116a1a79d2dc8248dcde08905d
+# pg_map_id: 866a7d6
+# pg_map_hash: SHA-256 866a7d6761368e3786aa30452c8493d552752243b8c363ac4ac1c7fb34d6dcd7
 android.support.v4.app.RemoteActionCompatParcelizer -> android.support.v4.app.RemoteActionCompatParcelizer:
 # {"id":"sourceFile","fileName":"RemoteActionCompatParcelizer.java"}
     0:3:void <init>():8:8 -> <init>
@@ -40934,9 +40934,9 @@ androidx.core.view.accessibility.AccessibilityManagerCompat -> R8$$REMOVED$$CLAS
 androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListenerWrapper -> I.b:
 # {"id":"sourceFile","fileName":"AccessibilityManagerCompat.java"}
     androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener mListener -> a
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/M;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/L;"}
     0:2:void <init>(androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener):224:224 -> <init>
-      # {"id":"com.android.tools.r8.residualsignature","signature":"(LF0/M;)V"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(LF0/L;)V"}
     3:5:void <init>(androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener):225:225 -> <init>
     4:9:boolean equals(java.lang.Object):238:238 -> equals
     10:11:boolean equals(java.lang.Object):241:241 -> equals
@@ -85932,7 +85932,7 @@ com.google.android.material.textfield.DropdownMenuEndIconDelegate -> C0.m:
     android.view.View$OnFocusChangeListener onEditTextFocusChangeListener -> j
       # {"id":"com.android.tools.r8.residualsignature","signature":"LC0/b;"}
     androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener touchExplorationStateChangeListener -> k
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/M;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/L;"}
     boolean editTextHasFocus -> l
     boolean dropdownPopupDirty -> m
     boolean isEndIconChecked -> n
@@ -85963,7 +85963,7 @@ com.google.android.material.textfield.DropdownMenuEndIconDelegate -> C0.m:
     0:2:android.view.View$OnFocusChangeListener getOnEditTextFocusChangeListener():217:217 -> e
     0:2:android.view.View$OnClickListener getOnIconClickListener():186:186 -> f
     0:2:androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener getTouchExplorationStateChangeListener():139:139 -> h
-      # {"id":"com.android.tools.r8.residualsignature","signature":"()LF0/M;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()LF0/L;"}
     0:5:boolean isBoxBackgroundModeSupported(int):181:181 -> i
     0:2:boolean isIconActivated():171:171 -> j
     0:2:boolean isIconChecked():161:161 -> l
@@ -86197,7 +86197,7 @@ com.google.android.material.textfield.EndCompoundLayout -> C0.r:
     android.widget.EditText editText -> s
     android.view.accessibility.AccessibilityManager accessibilityManager -> t
     androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener touchExplorationStateChangeListener -> u
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/M;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/L;"}
     android.text.TextWatcher editTextWatcher -> v
       # {"id":"com.android.tools.r8.residualsignature","signature":"LC0/n;"}
     6:13:void <init>(com.google.android.material.textfield.TextInputLayout,androidx.appcompat.widget.TintTypedArray):151:151 -> <init>
@@ -86797,7 +86797,7 @@ com.google.android.material.textfield.EndIconDelegate -> C0.s:
     0:1:android.view.View$OnClickListener getOnIconClickListener():138:138 -> f
     0:1:android.view.View$OnFocusChangeListener getOnIconViewFocusChangeListener():154:154 -> g
     0:1:androidx.core.view.accessibility.AccessibilityManagerCompat$TouchExplorationStateChangeListener getTouchExplorationStateChangeListener():162:162 -> h
-      # {"id":"com.android.tools.r8.residualsignature","signature":"()LF0/M;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()LF0/L;"}
     0:1:boolean isBoxBackgroundModeSupported(int):122:122 -> i
     0:1:boolean isIconActivated():105:105 -> j
     0:2:boolean isIconCheckable():0:0 -> k
@@ -95029,13 +95029,13 @@ com.personal.nothingmusicwidget.LocalLyricsFinder$findViaMediaStore$Candidate ->
 com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothingmusicwidget.LockScreenPlayerActivity:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion Companion -> Companion
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/C;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/B;"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity$amoledShiftRunnable$1 amoledShiftRunnable -> amoledShiftRunnable
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/E;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/D;"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity$refreshRunnable$1 refreshRunnable -> refreshRunnable
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/I;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/H;"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity$unlockReceiver$1 unlockReceiver -> unlockReceiver
-      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/L;"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/K;"}
     2:4:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.<init>():1364:1364 -> <clinit>
     2:4:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion.<init>(kotlin.jvm.internal.DefaultConstructorMarker):0 -> <clinit>
     2:4:void <clinit>():0 -> <clinit>
@@ -96314,7 +96314,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     115:118:java.lang.String kotlin.text.StringsKt__StringsKt.padStart(java.lang.String,int,char):240:240 -> showSleepTimerWheelPopup
     115:118:void showSleepTimerWheelPopup():1008 -> showSleepTimerWheelPopup
     119:125:void showSleepTimerWheelPopup():0:0 -> showSleepTimerWheelPopup
-      # {"id":"com.android.tools.r8.outlineCallsite","positions":{"0":1136,"2":1138,"5":1141,"8":1145,"11":1150},"outline":"LW/c;d(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}
+      # {"id":"com.android.tools.r8.outlineCallsite","positions":{"0":1137,"2":1139,"5":1142,"8":1146,"11":1151},"outline":"LW/c;d(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}
     126:130:void showSleepTimerWheelPopup():1009:1009 -> showSleepTimerWheelPopup
     131:135:void showSleepTimerWheelPopup():1010:1010 -> showSleepTimerWheelPopup
     136:152:void showSleepTimerWheelPopup():1011:1011 -> showSleepTimerWheelPopup
@@ -96447,24 +96447,24 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     1025:1034:void showSleepTimerWheelPopup():1230:1230 -> showSleepTimerWheelPopup
     1035:1041:void showSleepTimerWheelPopup():1231:1231 -> showSleepTimerWheelPopup
     1042:1044:void showSleepTimerWheelPopup():1230:1230 -> showSleepTimerWheelPopup
-    1045:1054:void showSleepTimerWheelPopup():1233:1233 -> showSleepTimerWheelPopup
-    1055:1068:void showSleepTimerWheelPopup():1239:1239 -> showSleepTimerWheelPopup
-    1069:1071:void showSleepTimerWheelPopup():1263:1263 -> showSleepTimerWheelPopup
-    1072:1074:void showSleepTimerWheelPopup():1264:1264 -> showSleepTimerWheelPopup
-    1075:1077:void showSleepTimerWheelPopup():1265:1265 -> showSleepTimerWheelPopup
-    1078:1080:void showSleepTimerWheelPopup():1267:1267 -> showSleepTimerWheelPopup
-    1081:1089:void showSleepTimerWheelPopup():1268:1268 -> showSleepTimerWheelPopup
-    1090:1094:void showSleepTimerWheelPopup():1269:1269 -> showSleepTimerWheelPopup
-    1095:1102:void showSleepTimerWheelPopup():1270:1270 -> showSleepTimerWheelPopup
-    1103:1110:void showSleepTimerWheelPopup$lambda$118(com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.Runnable,android.content.DialogInterface):1272:1272 -> showSleepTimerWheelPopup
-    1103:1110:void showSleepTimerWheelPopup():1272 -> showSleepTimerWheelPopup
-    1111:1113:void showSleepTimerWheelPopup():1273:1273 -> showSleepTimerWheelPopup
-    1114:1135:void showSleepTimerWheelPopup():1274:1274 -> showSleepTimerWheelPopup
-    1136:1136:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
-    1138:1138:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
-    1141:1141:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
-    1145:1145:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
-    1150:1150:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
+    1045:1055:void showSleepTimerWheelPopup():1233:1233 -> showSleepTimerWheelPopup
+    1056:1069:void showSleepTimerWheelPopup():1239:1239 -> showSleepTimerWheelPopup
+    1070:1072:void showSleepTimerWheelPopup():1263:1263 -> showSleepTimerWheelPopup
+    1073:1075:void showSleepTimerWheelPopup():1264:1264 -> showSleepTimerWheelPopup
+    1076:1078:void showSleepTimerWheelPopup():1265:1265 -> showSleepTimerWheelPopup
+    1079:1081:void showSleepTimerWheelPopup():1267:1267 -> showSleepTimerWheelPopup
+    1082:1090:void showSleepTimerWheelPopup():1268:1268 -> showSleepTimerWheelPopup
+    1091:1095:void showSleepTimerWheelPopup():1269:1269 -> showSleepTimerWheelPopup
+    1096:1103:void showSleepTimerWheelPopup():1270:1270 -> showSleepTimerWheelPopup
+    1104:1111:void showSleepTimerWheelPopup$lambda$118(com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.Runnable,android.content.DialogInterface):1272:1272 -> showSleepTimerWheelPopup
+    1104:1111:void showSleepTimerWheelPopup():1272 -> showSleepTimerWheelPopup
+    1112:1114:void showSleepTimerWheelPopup():1273:1273 -> showSleepTimerWheelPopup
+    1115:1136:void showSleepTimerWheelPopup():1274:1274 -> showSleepTimerWheelPopup
+    1137:1137:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
+    1139:1139:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
+    1142:1142:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
+    1146:1146:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
+    1151:1151:void showSleepTimerWheelPopup():1008:1008 -> showSleepTimerWheelPopup
     2:5:void showSleepTimerWheelPopup$lambda$105$lambda$104$lambda$103(android.widget.ScrollView,int,int,android.view.View):1179:1179 -> showSleepTimerWheelPopup$lambda$105$lambda$104$lambda$103
     0:17:void showSleepTimerWheelPopup$lambda$107(android.widget.ScrollView,int,java.util.List):1189:1189 -> showSleepTimerWheelPopup$lambda$107
     18:21:void showSleepTimerWheelPopup$lambda$107(android.widget.ScrollView,int,java.util.List):1190:1190 -> showSleepTimerWheelPopup$lambda$107
@@ -96870,7 +96870,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
     5:18:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda19.run():0 -> run
       # {"id":"com.android.tools.r8.synthesized"}
     19:33:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda19.run():0:0 -> run
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda2 -> F0.A:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda2 -> F0.z:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     java.lang.String com.personal.nothingmusicwidget.LockScreenPlayerActivity$$InternalSyntheticLambda$1$0a48614e5353b3abc2923ef99efcc74b2241bc339cea8ff5c65ee874ad0f07f9$0.f$0 -> a
@@ -96930,18 +96930,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;LF0/s;)V"}
     0:8:boolean F0.LockScreenPlayerActivity$$ExternalSyntheticLambda21.onTouch(android.view.View,android.view.MotionEvent):0:0 -> onTouch
       # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda22 -> F0.w:
-# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
-# {"id":"com.android.tools.r8.synthesized"}
-    com.personal.nothingmusicwidget.LockScreenPlayerActivity com.personal.nothingmusicwidget.LockScreenPlayerActivity$$InternalSyntheticLambda$1$e9abb2de64bd12831035cc8280065ff1bc63a38c86443f382b61a034727d9224$4.f$0 -> a
-      # {"id":"com.android.tools.r8.synthesized"}
-    android.app.Dialog com.personal.nothingmusicwidget.LockScreenPlayerActivity$$InternalSyntheticLambda$1$e9abb2de64bd12831035cc8280065ff1bc63a38c86443f382b61a034727d9224$4.f$1 -> b
-      # {"id":"com.android.tools.r8.synthesized"}
-    0:7:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda22.<init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.app.Dialog):0:0 -> <init>
-      # {"id":"com.android.tools.r8.synthesized"}
-    0:7:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda22.onClick(android.view.View):0:0 -> onClick
-      # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda23 -> F0.x:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda23 -> F0.w:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity com.personal.nothingmusicwidget.LockScreenPlayerActivity$$InternalSyntheticLambda$1$e9abb2de64bd12831035cc8280065ff1bc63a38c86443f382b61a034727d9224$5.f$0 -> a
@@ -96958,7 +96947,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;Ljava/util/List;LP0/j;Landroid/app/Dialog;)V"}
     0:11:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda23.onClick(android.view.View):0:0 -> onClick
       # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda24 -> F0.y:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda24 -> F0.x:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity com.personal.nothingmusicwidget.LockScreenPlayerActivity$$InternalSyntheticLambda$1$e9abb2de64bd12831035cc8280065ff1bc63a38c86443f382b61a034727d9224$6.f$0 -> a
@@ -96971,7 +96960,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;LF0/s;)V"}
     0:7:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda24.onDismiss(android.content.DialogInterface):0:0 -> onDismiss
       # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda25 -> F0.z:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambda25 -> F0.y:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     android.widget.ScrollView com.personal.nothingmusicwidget.LockScreenPlayerActivity$$InternalSyntheticLambda$1$e9abb2de64bd12831035cc8280065ff1bc63a38c86443f382b61a034727d9224$7.f$0 -> a
@@ -96998,7 +96987,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/widget/ScrollView;LP0/j;ILjava/util/ArrayList;Lcom/personal/nothingmusicwidget/LockScreenPlayerActivity;Landroid/widget/TextView;Landroid/widget/TextView;Ljava/util/ArrayList;)V"}
     0:19:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda25.run():0:0 -> run
       # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$ClockTheme -> F0.B:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$ClockTheme -> F0.A:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     java.lang.String name -> a
     android.graphics.Typeface timeFont -> b
@@ -97086,11 +97075,11 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$ClockTheme -> F0.B:
     143:199:boolean equals(java.lang.Object):0:0 -> equals
     0:186:int hashCode():0:0 -> hashCode
     0:221:java.lang.String toString():0:0 -> toString
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion -> F0.C:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$Companion -> F0.B:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     0:13:void closeIfRunning():1372:1372 -> a
     14:23:void closeIfRunning():1373:1373 -> a
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine -> F0.D:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine -> F0.C:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     long timeMs -> a
     java.lang.String text -> b
@@ -97098,7 +97087,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine -> F0.D:
     4:32:boolean equals(java.lang.Object):0:0 -> equals
     0:15:int hashCode():0:0 -> hashCode
     0:31:java.lang.String toString():0:0 -> toString
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$amoledShiftRunnable$1 -> F0.E:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$amoledShiftRunnable$1 -> F0.D:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     0:2:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):177:177 -> <init>
@@ -97126,7 +97115,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$amoledShiftRunnable$1 -
     230:235:void run():197:197 -> run
     236:238:void run():198:198 -> run
     239:248:void run():199:199 -> run
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 -> F0.F:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 -> F0.E:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     int F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1.$r8$classId -> a
       # {"id":"com.android.tools.r8.synthesized"}
@@ -97171,7 +97160,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$buildLandscapeLayout$ou
     55:59:boolean F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1.onTouchEvent(android.view.MotionEvent):0:0 -> onTouchEvent
     60:79:boolean onTouchEvent(android.view.MotionEvent):327:327 -> onTouchEvent
     60:79:boolean F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1.onTouchEvent(android.view.MotionEvent):0 -> onTouchEvent
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$createSeekBar$1$1 -> F0.G:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$createSeekBar$1$1 -> F0.F:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     0:2:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):920:920 -> <init>
@@ -97183,7 +97172,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$createSeekBar$1$1 -> F0
     17:28:void onStopTrackingTouch(android.widget.SeekBar):928:928 -> onStopTrackingTouch
     29:43:void onStopTrackingTouch(android.widget.SeekBar):929:929 -> onStopTrackingTouch
     44:51:void onStopTrackingTouch(android.widget.SeekBar):930:930 -> onStopTrackingTouch
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$onCreate$1 -> F0.H:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$onCreate$1 -> F0.G:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     2:5:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):226:226 -> <init>
@@ -97208,7 +97197,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$onCreate$1 -> F0.H:
     180:192:boolean onFling(android.view.MotionEvent,android.view.MotionEvent,float,float):257:257 -> onFling
     193:195:boolean onFling(android.view.MotionEvent,android.view.MotionEvent,float,float):258:258 -> onFling
     196:200:boolean onFling(android.view.MotionEvent,android.view.MotionEvent,float,float):259:259 -> onFling
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$refreshRunnable$1 -> F0.I:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$refreshRunnable$1 -> F0.H:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     0:2:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):169:169 -> <init>
@@ -97216,7 +97205,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$refreshRunnable$1 -> F0
     0:4:void run():171:171 -> run
     5:17:void run():172:172 -> run
     18:25:void run():173:173 -> run
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$setupStrictHorizontalListener$1 -> F0.J:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$setupStrictHorizontalListener$1 -> F0.I:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     2:5:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):1281:1281 -> <init>
@@ -97237,13 +97226,13 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$setupStrictHorizontalLi
     120:123:void onOrientationChanged(int):1302:1302 -> onOrientationChanged
     124:126:void onOrientationChanged(int):1305:1305 -> onOrientationChanged
     127:130:void onOrientationChanged(int):1306:1306 -> onOrientationChanged
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$triggerDirectUnlock$1 -> F0.K:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$triggerDirectUnlock$1 -> F0.J:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     2:5:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):901:901 -> <init>
     0:4:void onDismissSucceeded():903:903 -> onDismissSucceeded
     5:8:void onDismissSucceeded():904:904 -> onDismissSucceeded
-com.personal.nothingmusicwidget.LockScreenPlayerActivity$unlockReceiver$1 -> F0.L:
+com.personal.nothingmusicwidget.LockScreenPlayerActivity$unlockReceiver$1 -> F0.K:
 # {"id":"sourceFile","fileName":"LockScreenPlayerActivity.kt"}
     com.personal.nothingmusicwidget.LockScreenPlayerActivity this$0 -> a
     2:5:void <init>(com.personal.nothingmusicwidget.LockScreenPlayerActivity):154:154 -> <init>
@@ -97280,51 +97269,49 @@ com.personal.nothingmusicwidget.MainActivity -> com.personal.nothingmusicwidget.
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/P;"}
     com.personal.nothingmusicwidget.MainActivity$TileRefs tileRefresh -> tileRefresh
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/P;"}
-    0:2:void <init>():29:29 -> <init>
-    3:6:void <init>():50:50 -> <init>
-    7:9:void <init>():53:53 -> <init>
-    10:12:void <init>():29:29 -> <init>
-    10:12:void androidx.activity.result.contract.ActivityResultContract.<init>():29 -> <init>
+    0:2:void <init>():31:31 -> <init>
+    3:6:void <init>():52:52 -> <init>
+    7:9:void <init>():55:55 -> <init>
+    10:12:void androidx.activity.result.contract.ActivityResultContract.<init>():29:29 -> <init>
     10:12:void androidx.activity.result.contract.ActivityResultContracts$RequestMultiplePermissions.<init>():137 -> <init>
-    10:12:void <init>():53 -> <init>
-    13:29:void <init>():52:52 -> <init>
-    30:32:void <init>():60:60 -> <init>
-    33:35:void <init>():29:29 -> <init>
-    33:35:void androidx.activity.result.contract.ActivityResultContract.<init>():29 -> <init>
+    10:12:void <init>():55 -> <init>
+    13:29:void <init>():54:54 -> <init>
+    30:32:void <init>():62:62 -> <init>
+    33:35:void androidx.activity.result.contract.ActivityResultContract.<init>():29:29 -> <init>
     33:35:void androidx.activity.result.contract.ActivityResultContracts$OpenDocumentTree.<init>():551 -> <init>
-    33:35:void <init>():60 -> <init>
-    36:51:void <init>():59:59 -> <init>
-    1:13:int dp(int):464:464 -> dp
+    33:35:void <init>():62 -> <init>
+    36:51:void <init>():61:61 -> <init>
+    1:13:int dp(int):679:679 -> dp
     0:4:G0.Unit $r8$lambda$0SsyJaod3dq2dz3i4vfVrnS2EH8(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> e
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    0:3:void extractLyricsNow():399:399 -> extractLyricsNow
-    4:6:void extractLyricsNow():400:400 -> extractLyricsNow
-    7:10:void extractLyricsNow():401:401 -> extractLyricsNow
-    11:15:void extractLyricsNow():402:402 -> extractLyricsNow
+    0:3:void extractLyricsNow():401:401 -> extractLyricsNow
+    4:6:void extractLyricsNow():402:402 -> extractLyricsNow
+    7:10:void extractLyricsNow():403:403 -> extractLyricsNow
+    11:15:void extractLyricsNow():404:404 -> extractLyricsNow
     16:20:java.lang.Thread kotlin.concurrent.ThreadsKt.thread(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0):28:28 -> extractLyricsNow
     16:20:java.lang.Thread kotlin.concurrent.ThreadsKt.thread$default(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0,int,java.lang.Object):20 -> extractLyricsNow
-    16:20:void extractLyricsNow():402 -> extractLyricsNow
+    16:20:void extractLyricsNow():404 -> extractLyricsNow
     21:24:java.lang.Thread kotlin.concurrent.ThreadsKt.thread(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0):42:42 -> extractLyricsNow
     21:24:java.lang.Thread kotlin.concurrent.ThreadsKt.thread$default(boolean,boolean,java.lang.ClassLoader,java.lang.String,int,kotlin.jvm.functions.Function0,int,java.lang.Object):20 -> extractLyricsNow
-    21:24:void extractLyricsNow():402 -> extractLyricsNow
-    0:8:kotlin.Unit extractLyricsNow$lambda$35(android.content.Context,com.personal.nothingmusicwidget.MainActivity):403:403 -> extractLyricsNow$lambda$35
+    21:24:void extractLyricsNow():404 -> extractLyricsNow
+    0:8:kotlin.Unit extractLyricsNow$lambda$35(android.content.Context,com.personal.nothingmusicwidget.MainActivity):405:405 -> extractLyricsNow$lambda$35
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Lcom/personal/nothingmusicwidget/MainActivity;)LG0/f;"}
-    9:17:kotlin.Unit extractLyricsNow$lambda$35(android.content.Context,com.personal.nothingmusicwidget.MainActivity):404:404 -> extractLyricsNow$lambda$35
-    18:20:kotlin.Unit extractLyricsNow$lambda$35(android.content.Context,com.personal.nothingmusicwidget.MainActivity):408:408 -> extractLyricsNow$lambda$35
+    9:17:kotlin.Unit extractLyricsNow$lambda$35(android.content.Context,com.personal.nothingmusicwidget.MainActivity):406:406 -> extractLyricsNow$lambda$35
+    18:20:kotlin.Unit extractLyricsNow$lambda$35(android.content.Context,com.personal.nothingmusicwidget.MainActivity):410:410 -> extractLyricsNow$lambda$35
     0:1:void <init>():61:61 -> extractLyricsNow$lambda$35$lambda$34
     0:1:int com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats.getTotalCached():61 -> extractLyricsNow$lambda$35$lambda$34
-    0:1:void extractLyricsNow$lambda$35$lambda$34(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats):405 -> extractLyricsNow$lambda$35$lambda$34
+    0:1:void extractLyricsNow$lambda$35$lambda$34(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats):407 -> extractLyricsNow$lambda$35$lambda$34
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(2)"]}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;LF0/g;)V"}
-    2:30:void extractLyricsNow$lambda$35$lambda$34(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats):405:405 -> extractLyricsNow$lambda$35$lambda$34
-    31:34:void extractLyricsNow$lambda$35$lambda$34(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats):406:406 -> extractLyricsNow$lambda$35$lambda$34
+    2:30:void extractLyricsNow$lambda$35$lambda$34(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats):407:407 -> extractLyricsNow$lambda$35$lambda$34
+    31:34:void extractLyricsNow$lambda$35$lambda$34(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.LocalLyricsFinder$ExtractStats):408:408 -> extractLyricsNow$lambda$35$lambda$34
     0:4:G0.Unit $r8$lambda$5NFo5WXPXkSqG5DypvkUK7-2nMo(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> f
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    2:9:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):64:64 -> folderPickerLauncher$lambda$2
-    10:13:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):69:69 -> folderPickerLauncher$lambda$2
-    14:17:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):71:71 -> folderPickerLauncher$lambda$2
+    2:9:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):66:66 -> folderPickerLauncher$lambda$2
+    10:13:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):71:71 -> folderPickerLauncher$lambda$2
+    14:17:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):73:73 -> folderPickerLauncher$lambda$2
     0:3:void $r8$lambda$AhBR2w8U7SewUf9taNtkOS4fl40(com.personal.nothingmusicwidget.MainActivity,java.util.Map):0:0 -> g
       # {"id":"com.android.tools.r8.synthesized"}
     0:4:G0.Unit $r8$lambda$EOiphxO1E_xlSGyFQUKBlQTcyMA(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> h
@@ -97333,350 +97320,529 @@ com.personal.nothingmusicwidget.MainActivity -> com.personal.nothingmusicwidget.
     0:3:void $r8$lambda$IIRRz03JwuLkx7PTmss-rPQbVBA(com.personal.nothingmusicwidget.MainActivity,F0.LocalLyricsFinder$ExtractStats):0:0 -> i
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;LF0/g;)V"}
-    2:9:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):182:182 -> initTile
+    2:9:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):184:184 -> initTile
       # {"id":"com.android.tools.r8.residualsignature","signature":"(IILjava/lang/String;LO0/l;)LF0/P;"}
-    10:12:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):183:183 -> initTile
-    13:17:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):184:184 -> initTile
-    18:36:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):185:185 -> initTile
-    37:47:void initTile$lambda$16(kotlin.jvm.functions.Function1,android.view.View):186:186 -> initTile
-    37:47:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):186 -> initTile
-    48:52:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):188:188 -> initTile
-    53:55:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):189:189 -> initTile
-    56:64:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):190:190 -> initTile
-    65:70:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):196:196 -> initTile
-    71:75:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):197:197 -> initTile
-    76:78:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):198:198 -> initTile
-    79:87:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):199:199 -> initTile
-    88:92:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):205:205 -> initTile
-    93:110:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):206:206 -> initTile
-    111:115:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):207:207 -> initTile
-    116:121:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):208:208 -> initTile
-    122:124:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):209:209 -> initTile
-    125:127:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):207:207 -> initTile
-    128:134:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):212:212 -> initTile
-    135:137:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):213:213 -> initTile
-    138:140:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):214:214 -> initTile
-    141:160:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):215:215 -> initTile
-    161:163:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):217:217 -> initTile
-    164:168:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):219:219 -> initTile
-    169:178:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):220:220 -> initTile
-    179:183:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):223:223 -> initTile
-    184:201:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):224:224 -> initTile
-    202:206:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):225:225 -> initTile
-    207:212:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):226:226 -> initTile
-    213:215:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):227:227 -> initTile
-    216:218:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):225:225 -> initTile
-    219:221:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):231:231 -> initTile
-    222:224:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):232:232 -> initTile
-    225:227:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):233:233 -> initTile
-    228:232:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):235:235 -> initTile
-    233:240:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):236:236 -> initTile
-    241:245:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):239:239 -> initTile
-    246:263:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):240:240 -> initTile
-    264:266:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):241:241 -> initTile
-    267:269:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):242:242 -> initTile
-    270:281:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):243:243 -> initTile
-    282:285:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):244:244 -> initTile
-    286:288:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):245:245 -> initTile
-    289:293:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):246:246 -> initTile
-    294:298:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):249:249 -> initTile
-    299:305:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):250:250 -> initTile
-    306:308:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):251:251 -> initTile
-    309:318:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):252:252 -> initTile
-    319:324:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):253:253 -> initTile
-    325:327:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):254:254 -> initTile
-    328:330:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):255:255 -> initTile
-    331:333:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):256:256 -> initTile
-    334:340:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):257:257 -> initTile
-    341:346:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):261:261 -> initTile
-    347:349:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):257:257 -> initTile
-    350:352:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):265:265 -> initTile
-    353:355:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):266:266 -> initTile
-    356:358:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):267:267 -> initTile
-    359:361:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):268:268 -> initTile
-    362:364:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):269:269 -> initTile
-    365:376:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):271:271 -> initTile
-    0:3:void initTile$lambda$16(kotlin.jvm.functions.Function1,android.view.View):186:186 -> initTile$lambda$16
+    10:12:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):185:185 -> initTile
+    13:17:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):186:186 -> initTile
+    18:36:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):187:187 -> initTile
+    37:47:void initTile$lambda$16(kotlin.jvm.functions.Function1,android.view.View):188:188 -> initTile
+    37:47:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):188 -> initTile
+    48:52:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):190:190 -> initTile
+    53:55:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):191:191 -> initTile
+    56:64:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):192:192 -> initTile
+    65:70:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):198:198 -> initTile
+    71:75:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):199:199 -> initTile
+    76:78:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):200:200 -> initTile
+    79:87:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):201:201 -> initTile
+    88:92:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):207:207 -> initTile
+    93:110:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):208:208 -> initTile
+    111:115:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):209:209 -> initTile
+    116:121:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):210:210 -> initTile
+    122:124:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):211:211 -> initTile
+    125:127:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):209:209 -> initTile
+    128:134:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):214:214 -> initTile
+    135:137:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):215:215 -> initTile
+    138:140:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):216:216 -> initTile
+    141:160:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):217:217 -> initTile
+    161:163:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):219:219 -> initTile
+    164:168:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):221:221 -> initTile
+    169:178:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):222:222 -> initTile
+    179:183:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):225:225 -> initTile
+    184:201:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):226:226 -> initTile
+    202:206:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):227:227 -> initTile
+    207:212:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):228:228 -> initTile
+    213:215:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):229:229 -> initTile
+    216:218:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):227:227 -> initTile
+    219:221:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):233:233 -> initTile
+    222:224:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):234:234 -> initTile
+    225:227:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):235:235 -> initTile
+    228:232:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):237:237 -> initTile
+    233:240:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):238:238 -> initTile
+    241:245:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):241:241 -> initTile
+    246:263:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):242:242 -> initTile
+    264:266:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):243:243 -> initTile
+    267:269:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):244:244 -> initTile
+    270:281:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):245:245 -> initTile
+    282:285:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):246:246 -> initTile
+    286:288:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):247:247 -> initTile
+    289:293:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):248:248 -> initTile
+    294:298:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):251:251 -> initTile
+    299:305:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):252:252 -> initTile
+    306:308:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):253:253 -> initTile
+    309:318:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):254:254 -> initTile
+    319:324:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):255:255 -> initTile
+    325:327:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):256:256 -> initTile
+    328:330:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):257:257 -> initTile
+    331:333:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):258:258 -> initTile
+    334:340:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):259:259 -> initTile
+    341:346:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):263:263 -> initTile
+    347:349:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):259:259 -> initTile
+    350:352:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):267:267 -> initTile
+    353:355:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):268:268 -> initTile
+    356:358:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):269:269 -> initTile
+    359:361:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):270:270 -> initTile
+    362:364:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):271:271 -> initTile
+    365:376:com.personal.nothingmusicwidget.MainActivity$TileRefs initTile(int,int,java.lang.String,kotlin.jvm.functions.Function1):273:273 -> initTile
+    0:3:void initTile$lambda$16(kotlin.jvm.functions.Function1,android.view.View):188:188 -> initTile$lambda$16
       # {"id":"com.android.tools.r8.residualsignature","signature":"(LO0/l;Landroid/view/View;)V"}
-    0:3:void $r8$lambda$JXofqFekvkUNL9MYyuo3WVTDG5E(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):0:0 -> j
+    0:3:void $r8$lambda$IpeFOEKFfatLG64rRj5bJ9VU0OQ(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):0:0 -> j
       # {"id":"com.android.tools.r8.synthesized"}
-    0:3:void $r8$lambda$JnRdKsrhKEKqI2TOn2kACVD1mKw(O0.Function1,android.view.View):0:0 -> k
+    0:3:void $r8$lambda$JXofqFekvkUNL9MYyuo3WVTDG5E(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):0:0 -> k
+      # {"id":"com.android.tools.r8.synthesized"}
+    0:3:void $r8$lambda$JnRdKsrhKEKqI2TOn2kACVD1mKw(O0.Function1,android.view.View):0:0 -> l
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(LO0/l;Landroid/view/View;)V"}
-    0:4:G0.Unit $r8$lambda$L92BIJzL_554T5KZPTg670Wfr0Y(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> l
+    0:4:G0.Unit $r8$lambda$L92BIJzL_554T5KZPTg670Wfr0Y(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> m
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    0:3:void $r8$lambda$N4fNgR9x9QiBhMnmA_frox8aA9Q(com.personal.nothingmusicwidget.MainActivity,java.io.File,android.content.DialogInterface,int):0:0 -> m
-      # {"id":"com.android.tools.r8.synthesized"}
-    0:3:void $r8$lambda$_a6P2DucazmAP2NC8VXnVmtS86Y(com.personal.nothingmusicwidget.MainActivity,java.util.List,android.content.DialogInterface,int):0:0 -> n
+    0:3:void $r8$lambda$ZIwMZ3Gm47k6bCcR5fCVqR7ULtw(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):0:0 -> n
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$cxaBMZ1ucEGQtRttyPchTHYpdow(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> o
       # {"id":"com.android.tools.r8.synthesized"}
-    0:2:void onCreate(android.os.Bundle):76:76 -> onCreate
-    3:11:void onCreate(android.os.Bundle):77:77 -> onCreate
-    12:18:void onCreate(android.os.Bundle):78:78 -> onCreate
-    19:36:void onCreate(android.os.Bundle):79:79 -> onCreate
-    37:39:void onCreate(android.os.Bundle):80:80 -> onCreate
-    40:45:void onCreate(android.os.Bundle):81:81 -> onCreate
-    46:51:void onCreate(android.os.Bundle):83:83 -> onCreate
-    52:61:void onCreate(android.os.Bundle):85:85 -> onCreate
-    62:66:void onCreate(android.os.Bundle):86:86 -> onCreate
-    67:71:void onCreate(android.os.Bundle):87:87 -> onCreate
-    72:82:void onCreate(android.os.Bundle):88:88 -> onCreate
-    83:86:void onCreate(android.os.Bundle):89:89 -> onCreate
-    87:96:void onCreate(android.os.Bundle):90:90 -> onCreate
-    97:99:void onCreate(android.os.Bundle):86:86 -> onCreate
-    100:119:void onCreate(android.os.Bundle):93:93 -> onCreate
-    120:139:void onCreate(android.os.Bundle):97:97 -> onCreate
-    140:159:void onCreate(android.os.Bundle):108:108 -> onCreate
-    160:179:void onCreate(android.os.Bundle):112:112 -> onCreate
-    180:199:void onCreate(android.os.Bundle):128:128 -> onCreate
-    200:219:void onCreate(android.os.Bundle):133:133 -> onCreate
-    220:240:void onCreate(android.os.Bundle):146:146 -> onCreate
-    241:264:void onCreate(android.os.Bundle):150:150 -> onCreate
-    265:270:void onCreate(android.os.Bundle):156:156 -> onCreate
-    271:275:void onCreate(android.os.Bundle):157:157 -> onCreate
-    276:281:void onCreate(android.os.Bundle):158:158 -> onCreate
-    282:287:void onCreate(android.os.Bundle):159:159 -> onCreate
-    288:290:void onCreate(android.os.Bundle):160:160 -> onCreate
-    291:300:void onCreate(android.os.Bundle):161:161 -> onCreate
-    301:303:void onCreate(android.os.Bundle):157:157 -> onCreate
-    304:313:void onCreate(android.os.Bundle):163:163 -> onCreate
-    314:320:void onCreate(android.os.Bundle):86:86 -> onCreate
-    5:9:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):134:134 -> onCreate$lambda$10
+    0:2:void onCreate(android.os.Bundle):78:78 -> onCreate
+    3:11:void onCreate(android.os.Bundle):79:79 -> onCreate
+    12:18:void onCreate(android.os.Bundle):80:80 -> onCreate
+    19:36:void onCreate(android.os.Bundle):81:81 -> onCreate
+    37:39:void onCreate(android.os.Bundle):82:82 -> onCreate
+    40:45:void onCreate(android.os.Bundle):83:83 -> onCreate
+    46:51:void onCreate(android.os.Bundle):85:85 -> onCreate
+    52:61:void onCreate(android.os.Bundle):87:87 -> onCreate
+    62:66:void onCreate(android.os.Bundle):88:88 -> onCreate
+    67:71:void onCreate(android.os.Bundle):89:89 -> onCreate
+    72:82:void onCreate(android.os.Bundle):90:90 -> onCreate
+    83:86:void onCreate(android.os.Bundle):91:91 -> onCreate
+    87:96:void onCreate(android.os.Bundle):92:92 -> onCreate
+    97:99:void onCreate(android.os.Bundle):88:88 -> onCreate
+    100:119:void onCreate(android.os.Bundle):95:95 -> onCreate
+    120:139:void onCreate(android.os.Bundle):99:99 -> onCreate
+    140:159:void onCreate(android.os.Bundle):110:110 -> onCreate
+    160:179:void onCreate(android.os.Bundle):114:114 -> onCreate
+    180:199:void onCreate(android.os.Bundle):130:130 -> onCreate
+    200:219:void onCreate(android.os.Bundle):135:135 -> onCreate
+    220:240:void onCreate(android.os.Bundle):148:148 -> onCreate
+    241:264:void onCreate(android.os.Bundle):152:152 -> onCreate
+    265:270:void onCreate(android.os.Bundle):158:158 -> onCreate
+    271:275:void onCreate(android.os.Bundle):159:159 -> onCreate
+    276:281:void onCreate(android.os.Bundle):160:160 -> onCreate
+    282:287:void onCreate(android.os.Bundle):161:161 -> onCreate
+    288:290:void onCreate(android.os.Bundle):162:162 -> onCreate
+    291:300:void onCreate(android.os.Bundle):163:163 -> onCreate
+    301:303:void onCreate(android.os.Bundle):159:159 -> onCreate
+    304:313:void onCreate(android.os.Bundle):165:165 -> onCreate
+    314:320:void onCreate(android.os.Bundle):88:88 -> onCreate
+    5:9:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):136:136 -> onCreate$lambda$10
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:17:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):135:135 -> onCreate$lambda$10
-    18:23:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):136:136 -> onCreate$lambda$10
-    24:26:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):137:137 -> onCreate$lambda$10
-    27:28:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):139:139 -> onCreate$lambda$10
-    29:34:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):141:141 -> onCreate$lambda$10
+    10:17:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):137:137 -> onCreate$lambda$10
+    18:23:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):138:138 -> onCreate$lambda$10
+    24:26:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):139:139 -> onCreate$lambda$10
+    27:28:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):141:141 -> onCreate$lambda$10
+    29:34:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):143:143 -> onCreate$lambda$10
     35:38:void androidx.activity.result.ActivityResultLauncher.launch(java.lang.Object):47:47 -> onCreate$lambda$10
-    35:38:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):141 -> onCreate$lambda$10
+    35:38:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):143 -> onCreate$lambda$10
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    39:41:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):143:143 -> onCreate$lambda$10
-    42:44:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):145:145 -> onCreate$lambda$10
-    5:9:kotlin.Unit onCreate$lambda$11(com.personal.nothingmusicwidget.MainActivity,android.view.View):147:147 -> onCreate$lambda$11
+    39:41:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):145:145 -> onCreate$lambda$10
+    42:44:kotlin.Unit onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View):147:147 -> onCreate$lambda$10
+    5:9:kotlin.Unit onCreate$lambda$11(com.personal.nothingmusicwidget.MainActivity,android.view.View):149:149 -> onCreate$lambda$11
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:12:kotlin.Unit onCreate$lambda$11(com.personal.nothingmusicwidget.MainActivity,android.view.View):148:148 -> onCreate$lambda$11
-    13:15:kotlin.Unit onCreate$lambda$11(com.personal.nothingmusicwidget.MainActivity,android.view.View):149:149 -> onCreate$lambda$11
-    5:9:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):151:151 -> onCreate$lambda$12
+    10:12:kotlin.Unit onCreate$lambda$11(com.personal.nothingmusicwidget.MainActivity,android.view.View):150:150 -> onCreate$lambda$11
+    13:15:kotlin.Unit onCreate$lambda$11(com.personal.nothingmusicwidget.MainActivity,android.view.View):151:151 -> onCreate$lambda$11
+    5:9:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):153:153 -> onCreate$lambda$12
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:17:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):152:152 -> onCreate$lambda$12
-    18:20:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):153:153 -> onCreate$lambda$12
-    21:23:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):154:154 -> onCreate$lambda$12
-    0:4:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):164:164 -> onCreate$lambda$15$lambda$14
-    5:7:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):165:165 -> onCreate$lambda$15$lambda$14
+    10:17:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):154:154 -> onCreate$lambda$12
+    18:20:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):155:155 -> onCreate$lambda$12
+    21:23:kotlin.Unit onCreate$lambda$12(com.personal.nothingmusicwidget.MainActivity,android.view.View):156:156 -> onCreate$lambda$12
+    0:4:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):166:166 -> onCreate$lambda$15$lambda$14
+    5:7:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):167:167 -> onCreate$lambda$15$lambda$14
     8:11:void androidx.activity.result.ActivityResultLauncher.launch(java.lang.Object):47:47 -> onCreate$lambda$15$lambda$14
-    8:11:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):165 -> onCreate$lambda$15$lambda$14
+    8:11:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):167 -> onCreate$lambda$15$lambda$14
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    5:9:kotlin.Unit onCreate$lambda$5(com.personal.nothingmusicwidget.MainActivity,android.view.View):94:94 -> onCreate$lambda$5
+    5:9:kotlin.Unit onCreate$lambda$5(com.personal.nothingmusicwidget.MainActivity,android.view.View):96:96 -> onCreate$lambda$5
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:19:kotlin.Unit onCreate$lambda$5(com.personal.nothingmusicwidget.MainActivity,android.view.View):95:95 -> onCreate$lambda$5
-    20:22:kotlin.Unit onCreate$lambda$5(com.personal.nothingmusicwidget.MainActivity,android.view.View):96:96 -> onCreate$lambda$5
-    5:9:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):98:98 -> onCreate$lambda$6
+    10:19:kotlin.Unit onCreate$lambda$5(com.personal.nothingmusicwidget.MainActivity,android.view.View):97:97 -> onCreate$lambda$5
+    20:22:kotlin.Unit onCreate$lambda$5(com.personal.nothingmusicwidget.MainActivity,android.view.View):98:98 -> onCreate$lambda$5
+    5:9:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):100:100 -> onCreate$lambda$6
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:15:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):99:99 -> onCreate$lambda$6
+    10:15:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):101:101 -> onCreate$lambda$6
     16:26:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):118:118 -> onCreate$lambda$6
     16:26:java.util.List kotlin.collections.CollectionsKt__CollectionsKt.mutableListOf(java.lang.Object[]):118 -> onCreate$lambda$6
-    16:26:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):99 -> onCreate$lambda$6
-    27:32:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):100:100 -> onCreate$lambda$6
-    33:37:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):101:101 -> onCreate$lambda$6
-    38:43:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):102:102 -> onCreate$lambda$6
-    44:48:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):104:104 -> onCreate$lambda$6
-    49:51:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):106:106 -> onCreate$lambda$6
+    16:26:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):101 -> onCreate$lambda$6
+    27:32:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):102:102 -> onCreate$lambda$6
+    33:37:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):103:103 -> onCreate$lambda$6
+    38:43:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):104:104 -> onCreate$lambda$6
+    44:48:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):106:106 -> onCreate$lambda$6
+    49:51:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):108:108 -> onCreate$lambda$6
     52:57:java.lang.Object[] kotlin.collections.ArraysKt__ArraysJVMKt.toTypedArray(java.util.Collection):38:38 -> onCreate$lambda$6
-    52:57:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):106 -> onCreate$lambda$6
+    52:57:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):108 -> onCreate$lambda$6
     58:60:void androidx.activity.result.ActivityResultLauncher.launch(java.lang.Object):47:47 -> onCreate$lambda$6
-    58:60:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):106 -> onCreate$lambda$6
+    58:60:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):108 -> onCreate$lambda$6
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    61:63:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):107:107 -> onCreate$lambda$6
-    5:9:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):109:109 -> onCreate$lambda$7
+    61:63:kotlin.Unit onCreate$lambda$6(com.personal.nothingmusicwidget.MainActivity,android.view.View):109:109 -> onCreate$lambda$6
+    5:9:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):111:111 -> onCreate$lambda$7
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:17:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):110:110 -> onCreate$lambda$7
+    10:17:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):112:112 -> onCreate$lambda$7
     18:20:void androidx.activity.result.ActivityResultLauncher.launch(java.lang.Object):47:47 -> onCreate$lambda$7
-    18:20:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):110 -> onCreate$lambda$7
+    18:20:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):112 -> onCreate$lambda$7
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    21:23:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):111:111 -> onCreate$lambda$7
-    5:9:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):113:113 -> onCreate$lambda$8
+    21:23:kotlin.Unit onCreate$lambda$7(com.personal.nothingmusicwidget.MainActivity,android.view.View):113:113 -> onCreate$lambda$7
+    5:9:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):115:115 -> onCreate$lambda$8
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:19:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):114:114 -> onCreate$lambda$8
-    20:26:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):115:115 -> onCreate$lambda$8
-    27:29:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):116:116 -> onCreate$lambda$8
-    30:31:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):118:118 -> onCreate$lambda$8
-    32:53:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):120:120 -> onCreate$lambda$8
-    54:58:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):118:118 -> onCreate$lambda$8
-    59:62:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):117:117 -> onCreate$lambda$8
-    63:65:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):124:124 -> onCreate$lambda$8
-    66:68:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):126:126 -> onCreate$lambda$8
-    69:71:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):127:127 -> onCreate$lambda$8
-    5:9:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):129:129 -> onCreate$lambda$9
+    10:19:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):116:116 -> onCreate$lambda$8
+    20:26:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):117:117 -> onCreate$lambda$8
+    27:29:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):118:118 -> onCreate$lambda$8
+    30:31:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):120:120 -> onCreate$lambda$8
+    32:53:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):122:122 -> onCreate$lambda$8
+    54:58:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):120:120 -> onCreate$lambda$8
+    59:62:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):119:119 -> onCreate$lambda$8
+    63:65:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):126:126 -> onCreate$lambda$8
+    66:68:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):128:128 -> onCreate$lambda$8
+    69:71:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):129:129 -> onCreate$lambda$8
+    5:9:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):131:131 -> onCreate$lambda$9
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    10:14:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):130:130 -> onCreate$lambda$9
-    15:17:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):131:131 -> onCreate$lambda$9
-    18:20:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):132:132 -> onCreate$lambda$9
-    0:2:void onResume():171:171 -> onResume
-    3:5:void onResume():172:172 -> onResume
-    6:14:void onResume():173:173 -> onResume
-    0:5:void openSavedLyricsFolderDialog():412:412 -> openSavedLyricsFolderDialog
-    6:9:void openSavedLyricsFolderDialog():413:413 -> openSavedLyricsFolderDialog
-    10:19:void openSavedLyricsFolderDialog():414:414 -> openSavedLyricsFolderDialog
-    20:24:void openSavedLyricsFolderDialog():415:415 -> openSavedLyricsFolderDialog
-    25:30:void openSavedLyricsFolderDialog():416:416 -> openSavedLyricsFolderDialog
-    31:53:void openSavedLyricsFolderDialog():418:418 -> openSavedLyricsFolderDialog
-    54:57:void openSavedLyricsFolderDialog():417:417 -> openSavedLyricsFolderDialog
-    58:63:void openSavedLyricsFolderDialog():421:421 -> openSavedLyricsFolderDialog
-    64:67:void openSavedLyricsFolderDialog():422:422 -> openSavedLyricsFolderDialog
-    68:76:java.util.List kotlin.collections.CollectionsKt___CollectionsKt.map(java.lang.Iterable,kotlin.jvm.functions.Function1):1557:1557 -> openSavedLyricsFolderDialog
-    68:76:void openSavedLyricsFolderDialog():426 -> openSavedLyricsFolderDialog
-    77:92:java.util.Collection kotlin.collections.CollectionsKt___CollectionsKt.mapTo(java.lang.Iterable,java.util.Collection,kotlin.jvm.functions.Function1):1628:1628 -> openSavedLyricsFolderDialog
-    77:92:void openSavedLyricsFolderDialog():426 -> openSavedLyricsFolderDialog
-    93:94:java.util.Collection kotlin.collections.CollectionsKt___CollectionsKt.mapTo(java.lang.Iterable,java.util.Collection,kotlin.jvm.functions.Function1):1629:1629 -> openSavedLyricsFolderDialog
-    93:94:void openSavedLyricsFolderDialog():426 -> openSavedLyricsFolderDialog
-    95:125:void openSavedLyricsFolderDialog():426:426 -> openSavedLyricsFolderDialog
-    126:130:java.util.Collection kotlin.collections.CollectionsKt___CollectionsKt.mapTo(java.lang.Iterable,java.util.Collection,kotlin.jvm.functions.Function1):1629:1629 -> openSavedLyricsFolderDialog
-    126:130:void openSavedLyricsFolderDialog():426 -> openSavedLyricsFolderDialog
-    131:136:java.lang.Object[] kotlin.collections.ArraysKt__ArraysJVMKt.toTypedArray(java.util.Collection):38:38 -> openSavedLyricsFolderDialog
-    131:136:void openSavedLyricsFolderDialog():426 -> openSavedLyricsFolderDialog
-    137:138:void openSavedLyricsFolderDialog():426:426 -> openSavedLyricsFolderDialog
-    139:143:void openSavedLyricsFolderDialog():427:427 -> openSavedLyricsFolderDialog
-    144:168:void openSavedLyricsFolderDialog():428:428 -> openSavedLyricsFolderDialog
-    169:180:void openSavedLyricsFolderDialog():429:429 -> openSavedLyricsFolderDialog
-    181:192:void openSavedLyricsFolderDialog():432:432 -> openSavedLyricsFolderDialog
-    193:198:void openSavedLyricsFolderDialog():439:439 -> openSavedLyricsFolderDialog
-    199:202:void openSavedLyricsFolderDialog():440:440 -> openSavedLyricsFolderDialog
-    0:9:void openSavedLyricsFolderDialog$lambda$37(com.personal.nothingmusicwidget.MainActivity,java.util.List,android.content.DialogInterface,int):430:430 -> openSavedLyricsFolderDialog$lambda$37
-    0:7:void openSavedLyricsFolderDialog$lambda$38(com.personal.nothingmusicwidget.MainActivity,java.io.File,android.content.DialogInterface,int):433:433 -> openSavedLyricsFolderDialog$lambda$38
-    8:13:void openSavedLyricsFolderDialog$lambda$38(com.personal.nothingmusicwidget.MainActivity,java.io.File,android.content.DialogInterface,int):434:434 -> openSavedLyricsFolderDialog$lambda$38
-    14:35:void openSavedLyricsFolderDialog$lambda$38(com.personal.nothingmusicwidget.MainActivity,java.io.File,android.content.DialogInterface,int):435:435 -> openSavedLyricsFolderDialog$lambda$38
-    36:42:void openSavedLyricsFolderDialog$lambda$38(com.personal.nothingmusicwidget.MainActivity,java.io.File,android.content.DialogInterface,int):436:436 -> openSavedLyricsFolderDialog$lambda$38
-    43:46:void openSavedLyricsFolderDialog$lambda$38(com.personal.nothingmusicwidget.MainActivity,java.io.File,android.content.DialogInterface,int):437:437 -> openSavedLyricsFolderDialog$lambda$38
-    0:4:G0.Unit $r8$lambda$fIzItOZFfad22wfPrdcsCdOcjlY(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> p
+    10:14:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):132:132 -> onCreate$lambda$9
+    15:17:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):133:133 -> onCreate$lambda$9
+    18:20:kotlin.Unit onCreate$lambda$9(com.personal.nothingmusicwidget.MainActivity,android.view.View):134:134 -> onCreate$lambda$9
+    0:2:void onResume():173:173 -> onResume
+    3:5:void onResume():174:174 -> onResume
+    6:14:void onResume():175:175 -> onResume
+    2:7:void openSavedLyricsFolderDialog():477:477 -> openSavedLyricsFolderDialog
+    8:11:void openSavedLyricsFolderDialog():478:478 -> openSavedLyricsFolderDialog
+    12:17:void openSavedLyricsFolderDialog():479:479 -> openSavedLyricsFolderDialog
+    18:40:void openSavedLyricsFolderDialog():482:482 -> openSavedLyricsFolderDialog
+    41:51:void openSavedLyricsFolderDialog():480:480 -> openSavedLyricsFolderDialog
+    52:57:void openSavedLyricsFolderDialog():488:488 -> openSavedLyricsFolderDialog
+    58:60:void openSavedLyricsFolderDialog():489:489 -> openSavedLyricsFolderDialog
+    61:65:void openSavedLyricsFolderDialog():491:491 -> openSavedLyricsFolderDialog
+    66:68:void openSavedLyricsFolderDialog():492:492 -> openSavedLyricsFolderDialog
+    69:74:void openSavedLyricsFolderDialog():493:493 -> openSavedLyricsFolderDialog
+    75:79:void openSavedLyricsFolderDialog():494:494 -> openSavedLyricsFolderDialog
+    80:90:void openSavedLyricsFolderDialog():495:495 -> openSavedLyricsFolderDialog
+    91:93:void openSavedLyricsFolderDialog():496:496 -> openSavedLyricsFolderDialog
+    94:103:void openSavedLyricsFolderDialog():497:497 -> openSavedLyricsFolderDialog
+    104:108:void openSavedLyricsFolderDialog():493:493 -> openSavedLyricsFolderDialog
+    109:129:void openSavedLyricsFolderDialog():499:499 -> openSavedLyricsFolderDialog
+    130:134:void openSavedLyricsFolderDialog():502:502 -> openSavedLyricsFolderDialog
+    135:162:void openSavedLyricsFolderDialog():503:503 -> openSavedLyricsFolderDialog
+    163:165:void openSavedLyricsFolderDialog():504:504 -> openSavedLyricsFolderDialog
+    166:177:void openSavedLyricsFolderDialog():505:505 -> openSavedLyricsFolderDialog
+    178:181:void openSavedLyricsFolderDialog():506:506 -> openSavedLyricsFolderDialog
+    182:184:void openSavedLyricsFolderDialog():507:507 -> openSavedLyricsFolderDialog
+    185:192:void openSavedLyricsFolderDialog():508:508 -> openSavedLyricsFolderDialog
+    193:198:void openSavedLyricsFolderDialog():511:511 -> openSavedLyricsFolderDialog
+    199:201:void openSavedLyricsFolderDialog():508:508 -> openSavedLyricsFolderDialog
+    202:204:void openSavedLyricsFolderDialog():502:502 -> openSavedLyricsFolderDialog
+    205:209:void openSavedLyricsFolderDialog():514:514 -> openSavedLyricsFolderDialog
+    210:211:void openSavedLyricsFolderDialog():515:515 -> openSavedLyricsFolderDialog
+    212:227:void openSavedLyricsFolderDialog():517:517 -> openSavedLyricsFolderDialog
+    228:232:void openSavedLyricsFolderDialog():515:515 -> openSavedLyricsFolderDialog
+    233:238:void openSavedLyricsFolderDialog():518:518 -> openSavedLyricsFolderDialog
+    239:241:void openSavedLyricsFolderDialog():515:515 -> openSavedLyricsFolderDialog
+    242:249:void openSavedLyricsFolderDialog():520:520 -> openSavedLyricsFolderDialog
+    250:265:void kotlin.collections.CollectionsKt___CollectionsKt.forEach(java.lang.Iterable,kotlin.jvm.functions.Function1):1863:1863 -> openSavedLyricsFolderDialog
+    250:265:void openSavedLyricsFolderDialog():521 -> openSavedLyricsFolderDialog
+    266:270:void openSavedLyricsFolderDialog():522:522 -> openSavedLyricsFolderDialog
+    271:317:void openSavedLyricsFolderDialog():523:523 -> openSavedLyricsFolderDialog
+    318:320:void openSavedLyricsFolderDialog():524:524 -> openSavedLyricsFolderDialog
+    321:332:void openSavedLyricsFolderDialog():525:525 -> openSavedLyricsFolderDialog
+    333:335:void openSavedLyricsFolderDialog():526:526 -> openSavedLyricsFolderDialog
+    336:340:void openSavedLyricsFolderDialog():527:527 -> openSavedLyricsFolderDialog
+    341:343:void openSavedLyricsFolderDialog():528:528 -> openSavedLyricsFolderDialog
+    344:354:void openSavedLyricsFolderDialog():529:529 -> openSavedLyricsFolderDialog
+    355:357:void openSavedLyricsFolderDialog():530:530 -> openSavedLyricsFolderDialog
+    358:367:void openSavedLyricsFolderDialog():531:531 -> openSavedLyricsFolderDialog
+    368:370:void openSavedLyricsFolderDialog():527:527 -> openSavedLyricsFolderDialog
+    371:391:void openSavedLyricsFolderDialog():533:533 -> openSavedLyricsFolderDialog
+    392:400:void openSavedLyricsFolderDialog():534:534 -> openSavedLyricsFolderDialog
+    401:406:void openSavedLyricsFolderDialog():537:537 -> openSavedLyricsFolderDialog
+    407:409:void openSavedLyricsFolderDialog():534:534 -> openSavedLyricsFolderDialog
+    410:418:void openSavedLyricsFolderDialog():538:538 -> openSavedLyricsFolderDialog
+    419:427:void openSavedLyricsFolderDialog():522:522 -> openSavedLyricsFolderDialog
+    428:430:void openSavedLyricsFolderDialog():545:545 -> openSavedLyricsFolderDialog
+    431:433:void openSavedLyricsFolderDialog():546:546 -> openSavedLyricsFolderDialog
+    434:438:void openSavedLyricsFolderDialog():548:548 -> openSavedLyricsFolderDialog
+    439:441:void openSavedLyricsFolderDialog():549:549 -> openSavedLyricsFolderDialog
+    442:451:void openSavedLyricsFolderDialog():550:550 -> openSavedLyricsFolderDialog
+    452:456:void openSavedLyricsFolderDialog():555:555 -> openSavedLyricsFolderDialog
+    457:463:void openSavedLyricsFolderDialog():556:556 -> openSavedLyricsFolderDialog
+    464:466:void openSavedLyricsFolderDialog():557:557 -> openSavedLyricsFolderDialog
+    467:478:void openSavedLyricsFolderDialog():558:558 -> openSavedLyricsFolderDialog
+    479:483:void openSavedLyricsFolderDialog():559:559 -> openSavedLyricsFolderDialog
+    484:489:void openSavedLyricsFolderDialog():560:560 -> openSavedLyricsFolderDialog
+    490:492:void openSavedLyricsFolderDialog():561:561 -> openSavedLyricsFolderDialog
+    493:497:void openSavedLyricsFolderDialog():562:562 -> openSavedLyricsFolderDialog
+    498:503:void openSavedLyricsFolderDialog():563:563 -> openSavedLyricsFolderDialog
+    504:509:void openSavedLyricsFolderDialog():564:564 -> openSavedLyricsFolderDialog
+    510:512:void openSavedLyricsFolderDialog():565:565 -> openSavedLyricsFolderDialog
+    513:522:void openSavedLyricsFolderDialog():566:566 -> openSavedLyricsFolderDialog
+    523:527:void openSavedLyricsFolderDialog():562:562 -> openSavedLyricsFolderDialog
+    528:548:void openSavedLyricsFolderDialog():568:568 -> openSavedLyricsFolderDialog
+    549:558:void openSavedLyricsFolderDialog():569:569 -> openSavedLyricsFolderDialog
+    559:565:void openSavedLyricsFolderDialog():570:570 -> openSavedLyricsFolderDialog
+    566:568:void openSavedLyricsFolderDialog():569:569 -> openSavedLyricsFolderDialog
+    569:577:void openSavedLyricsFolderDialog():572:572 -> openSavedLyricsFolderDialog
+    578:580:void openSavedLyricsFolderDialog():555:555 -> openSavedLyricsFolderDialog
+    581:585:void openSavedLyricsFolderDialog():581:581 -> openSavedLyricsFolderDialog
+    586:590:void openSavedLyricsFolderDialog():582:582 -> openSavedLyricsFolderDialog
+    591:593:void openSavedLyricsFolderDialog():583:583 -> openSavedLyricsFolderDialog
+    594:600:void openSavedLyricsFolderDialog():584:584 -> openSavedLyricsFolderDialog
+    601:605:void openSavedLyricsFolderDialog():585:585 -> openSavedLyricsFolderDialog
+    606:610:void openSavedLyricsFolderDialog():586:586 -> openSavedLyricsFolderDialog
+    611:613:void openSavedLyricsFolderDialog():587:587 -> openSavedLyricsFolderDialog
+    614:618:void openSavedLyricsFolderDialog():588:588 -> openSavedLyricsFolderDialog
+    619:624:void openSavedLyricsFolderDialog():589:589 -> openSavedLyricsFolderDialog
+    625:628:void openSavedLyricsFolderDialog():590:590 -> openSavedLyricsFolderDialog
+    629:631:void openSavedLyricsFolderDialog():591:591 -> openSavedLyricsFolderDialog
+    632:636:void openSavedLyricsFolderDialog():588:588 -> openSavedLyricsFolderDialog
+    637:657:void openSavedLyricsFolderDialog():593:593 -> openSavedLyricsFolderDialog
+    658:666:void openSavedLyricsFolderDialog():594:594 -> openSavedLyricsFolderDialog
+    667:675:void openSavedLyricsFolderDialog():595:595 -> openSavedLyricsFolderDialog
+    676:678:void openSavedLyricsFolderDialog():581:581 -> openSavedLyricsFolderDialog
+    679:681:void openSavedLyricsFolderDialog():600:600 -> openSavedLyricsFolderDialog
+    682:684:void openSavedLyricsFolderDialog():602:602 -> openSavedLyricsFolderDialog
+    685:693:void openSavedLyricsFolderDialog():603:603 -> openSavedLyricsFolderDialog
+    694:696:void openSavedLyricsFolderDialog():604:604 -> openSavedLyricsFolderDialog
+    697:716:void openSavedLyricsFolderDialog():605:605 -> openSavedLyricsFolderDialog
+    717:720:void openSavedLyricsFolderDialog():607:607 -> openSavedLyricsFolderDialog
+    0:4:void openSavedLyricsFolderDialog$lambda$57$lambda$56$lambda$55(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):539:539 -> openSavedLyricsFolderDialog$lambda$57$lambda$56$lambda$55
+    5:7:void openSavedLyricsFolderDialog$lambda$57$lambda$56$lambda$55(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):540:540 -> openSavedLyricsFolderDialog$lambda$57$lambda$56$lambda$55
+    8:11:void openSavedLyricsFolderDialog$lambda$57$lambda$56$lambda$55(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):541:541 -> openSavedLyricsFolderDialog$lambda$57$lambda$56$lambda$55
+    0:4:void openSavedLyricsFolderDialog$lambda$62$lambda$61(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):573:573 -> openSavedLyricsFolderDialog$lambda$62$lambda$61
+    5:7:void openSavedLyricsFolderDialog$lambda$62$lambda$61(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):574:574 -> openSavedLyricsFolderDialog$lambda$62$lambda$61
+    8:27:void openSavedLyricsFolderDialog$lambda$62$lambda$61(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):577:577 -> openSavedLyricsFolderDialog$lambda$62$lambda$61
+    28:35:void openSavedLyricsFolderDialog$lambda$62$lambda$61(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):575:575 -> openSavedLyricsFolderDialog$lambda$62$lambda$61
+    0:4:void openSavedLyricsFolderDialog$lambda$65$lambda$64(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):596:596 -> openSavedLyricsFolderDialog$lambda$65$lambda$64
+    5:8:void openSavedLyricsFolderDialog$lambda$65$lambda$64(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):597:597 -> openSavedLyricsFolderDialog$lambda$65$lambda$64
+    0:3:void $r8$lambda$f1NpxiUtlIPtsPB3wE1xE_c3SVM(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):0:0 -> p
+      # {"id":"com.android.tools.r8.synthesized"}
+    0:2:void permissionLauncher$lambda$0(com.personal.nothingmusicwidget.MainActivity,java.util.Map):57:57 -> permissionLauncher$lambda$0
+    3:11:void permissionLauncher$lambda$0(com.personal.nothingmusicwidget.MainActivity,java.util.Map):58:58 -> permissionLauncher$lambda$0
+    0:4:G0.Unit $r8$lambda$fIzItOZFfad22wfPrdcsCdOcjlY(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> q
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    0:2:void permissionLauncher$lambda$0(com.personal.nothingmusicwidget.MainActivity,java.util.Map):55:55 -> permissionLauncher$lambda$0
-    3:11:void permissionLauncher$lambda$0(com.personal.nothingmusicwidget.MainActivity,java.util.Map):56:56 -> permissionLauncher$lambda$0
-    0:4:G0.Unit $r8$lambda$fnMwVDtSjQqy7EB57sH4kPZoMTw(android.content.Context,com.personal.nothingmusicwidget.MainActivity):0:0 -> q
+    0:4:G0.Unit $r8$lambda$fnMwVDtSjQqy7EB57sH4kPZoMTw(android.content.Context,com.personal.nothingmusicwidget.MainActivity):0:0 -> r
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Lcom/personal/nothingmusicwidget/MainActivity;)LG0/f;"}
-    0:4:G0.Unit $r8$lambda$hhBhf0-pLxGHchvm_0W_fG9z6VY(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> r
-      # {"id":"com.android.tools.r8.synthesized"}
-      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    2:10:void refreshStatus():326:326 -> refreshStatus
-    11:12:void refreshStatus():329:329 -> refreshStatus
-    13:22:void refreshStatus():327:327 -> refreshStatus
-    23:24:void refreshStatus():333:333 -> refreshStatus
-    25:33:void refreshStatus():331:331 -> refreshStatus
-    34:39:void refreshStatus():335:335 -> refreshStatus
-    40:43:void refreshStatus():336:336 -> refreshStatus
-    44:49:void refreshStatus():337:337 -> refreshStatus
-    50:53:void refreshStatus():338:338 -> refreshStatus
-    54:57:void refreshStatus():339:339 -> refreshStatus
-    58:70:void refreshStatus():340:340 -> refreshStatus
+    2:10:void refreshStatus():328:328 -> refreshStatus
+    11:12:void refreshStatus():331:331 -> refreshStatus
+    13:22:void refreshStatus():329:329 -> refreshStatus
+    23:24:void refreshStatus():335:335 -> refreshStatus
+    25:33:void refreshStatus():333:333 -> refreshStatus
+    34:39:void refreshStatus():337:337 -> refreshStatus
+    40:43:void refreshStatus():338:338 -> refreshStatus
+    44:49:void refreshStatus():339:339 -> refreshStatus
+    50:53:void refreshStatus():340:340 -> refreshStatus
+    54:57:void refreshStatus():341:341 -> refreshStatus
+    58:70:void refreshStatus():342:342 -> refreshStatus
     71:78:int kotlin.collections.CollectionsKt___CollectionsKt.count(java.lang.Iterable,kotlin.jvm.functions.Function1):1782:1782 -> refreshStatus
-    71:78:void refreshStatus():340 -> refreshStatus
+    71:78:void refreshStatus():342 -> refreshStatus
     79:95:int kotlin.collections.CollectionsKt___CollectionsKt.count(java.lang.Iterable,kotlin.jvm.functions.Function1):1784:1784 -> refreshStatus
-    79:95:void refreshStatus():340 -> refreshStatus
-    96:106:void refreshStatus():340:340 -> refreshStatus
+    79:95:void refreshStatus():342 -> refreshStatus
+    96:106:void refreshStatus():342:342 -> refreshStatus
     107:114:void kotlin.collections.CollectionsKt__CollectionsKt.throwCountOverflow():484:484 -> refreshStatus
-    107:114:void refreshStatus():469 -> refreshStatus
-    115:119:void refreshStatus():343:343 -> refreshStatus
-    120:129:void refreshStatus():344:344 -> refreshStatus
-    130:132:void refreshStatus():342:342 -> refreshStatus
-    133:140:void refreshStatus():349:349 -> refreshStatus
-    141:159:void refreshStatus():350:350 -> refreshStatus
-    160:162:void refreshStatus():348:348 -> refreshStatus
-    163:168:void refreshStatus():355:355 -> refreshStatus
-    169:172:void refreshStatus():356:356 -> refreshStatus
-    173:175:void refreshStatus():354:354 -> refreshStatus
-    176:183:void refreshStatus():361:361 -> refreshStatus
-    184:188:void refreshStatus():363:363 -> refreshStatus
-    189:191:void refreshStatus():364:364 -> refreshStatus
-    192:207:void refreshStatus():365:365 -> refreshStatus
-    208:210:void refreshStatus():360:360 -> refreshStatus
-    211:216:void refreshStatus():371:371 -> refreshStatus
-    217:230:void refreshStatus():372:372 -> refreshStatus
-    231:233:void refreshStatus():370:370 -> refreshStatus
-    234:237:void refreshStatus():376:376 -> refreshStatus
-    238:252:void refreshStatus():377:377 -> refreshStatus
-    253:264:void refreshStatus():378:378 -> refreshStatus
-    265:267:void refreshStatus():375:375 -> refreshStatus
-    268:271:void refreshStatus():381:381 -> refreshStatus
-    272:292:void refreshStatus():382:382 -> refreshStatus
-    293:304:void refreshStatus():383:383 -> refreshStatus
-    305:307:void refreshStatus():380:380 -> refreshStatus
-    308:313:void refreshStatus():386:386 -> refreshStatus
-    314:323:void refreshStatus():385:385 -> refreshStatus
-    324:332:void refreshStatus():391:391 -> refreshStatus
-    333:372:void refreshStatus():392:392 -> refreshStatus
-    373:406:void refreshStatus():393:393 -> refreshStatus
-    407:433:void refreshStatus():394:394 -> refreshStatus
-    434:452:void refreshStatus():391:391 -> refreshStatus
-    453:458:void refreshStatus():386:386 -> refreshStatus
-    459:464:void refreshStatus():381:381 -> refreshStatus
-    465:470:void refreshStatus():376:376 -> refreshStatus
-    471:476:void refreshStatus():371:371 -> refreshStatus
-    477:482:void refreshStatus():361:361 -> refreshStatus
-    483:488:void refreshStatus():355:355 -> refreshStatus
-    489:494:void refreshStatus():349:349 -> refreshStatus
-    495:500:void refreshStatus():343:343 -> refreshStatus
-    0:4:G0.Unit $r8$lambda$kNlUNuaICnpdp_CQCkvIlqKi7tk(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> s
+    107:114:void refreshStatus():684 -> refreshStatus
+    115:119:void refreshStatus():345:345 -> refreshStatus
+    120:129:void refreshStatus():346:346 -> refreshStatus
+    130:132:void refreshStatus():344:344 -> refreshStatus
+    133:140:void refreshStatus():351:351 -> refreshStatus
+    141:159:void refreshStatus():352:352 -> refreshStatus
+    160:162:void refreshStatus():350:350 -> refreshStatus
+    163:168:void refreshStatus():357:357 -> refreshStatus
+    169:172:void refreshStatus():358:358 -> refreshStatus
+    173:175:void refreshStatus():356:356 -> refreshStatus
+    176:183:void refreshStatus():363:363 -> refreshStatus
+    184:188:void refreshStatus():365:365 -> refreshStatus
+    189:191:void refreshStatus():366:366 -> refreshStatus
+    192:207:void refreshStatus():367:367 -> refreshStatus
+    208:210:void refreshStatus():362:362 -> refreshStatus
+    211:216:void refreshStatus():373:373 -> refreshStatus
+    217:230:void refreshStatus():374:374 -> refreshStatus
+    231:233:void refreshStatus():372:372 -> refreshStatus
+    234:237:void refreshStatus():378:378 -> refreshStatus
+    238:252:void refreshStatus():379:379 -> refreshStatus
+    253:264:void refreshStatus():380:380 -> refreshStatus
+    265:267:void refreshStatus():377:377 -> refreshStatus
+    268:271:void refreshStatus():383:383 -> refreshStatus
+    272:292:void refreshStatus():384:384 -> refreshStatus
+    293:304:void refreshStatus():385:385 -> refreshStatus
+    305:307:void refreshStatus():382:382 -> refreshStatus
+    308:313:void refreshStatus():388:388 -> refreshStatus
+    314:323:void refreshStatus():387:387 -> refreshStatus
+    324:332:void refreshStatus():393:393 -> refreshStatus
+    333:372:void refreshStatus():394:394 -> refreshStatus
+    373:406:void refreshStatus():395:395 -> refreshStatus
+    407:433:void refreshStatus():396:396 -> refreshStatus
+    434:452:void refreshStatus():393:393 -> refreshStatus
+    453:458:void refreshStatus():388:388 -> refreshStatus
+    459:464:void refreshStatus():383:383 -> refreshStatus
+    465:470:void refreshStatus():378:378 -> refreshStatus
+    471:476:void refreshStatus():373:373 -> refreshStatus
+    477:482:void refreshStatus():363:363 -> refreshStatus
+    483:488:void refreshStatus():357:357 -> refreshStatus
+    489:494:void refreshStatus():351:351 -> refreshStatus
+    495:500:void refreshStatus():345:345 -> refreshStatus
+    0:4:G0.Unit $r8$lambda$hhBhf0-pLxGHchvm_0W_fG9z6VY(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> s
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-    0:7:void showLyricFilePreview(java.io.File):444:444 -> showLyricFilePreview
-    8:13:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> showLyricFilePreview
-    8:13:void showLyricFilePreview(java.io.File):444 -> showLyricFilePreview
-    14:28:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):64:64 -> showLyricFilePreview
-    14:28:java.lang.Throwable kotlin.Result.exceptionOrNull-impl(java.lang.Object):64 -> showLyricFilePreview
-    14:28:void showLyricFilePreview(java.io.File):444 -> showLyricFilePreview
-    29:32:void showLyricFilePreview(java.io.File):444:444 -> showLyricFilePreview
-    33:39:void showLyricFilePreview(java.io.File):445:445 -> showLyricFilePreview
-    40:44:void showLyricFilePreview(java.io.File):446:446 -> showLyricFilePreview
-    45:65:void showLyricFilePreview(java.io.File):447:447 -> showLyricFilePreview
-    66:70:void showLyricFilePreview(java.io.File):449:449 -> showLyricFilePreview
-    71:75:void showLyricFilePreview(java.io.File):450:450 -> showLyricFilePreview
-    76:78:void showLyricFilePreview(java.io.File):451:451 -> showLyricFilePreview
-    79:89:void showLyricFilePreview(java.io.File):452:452 -> showLyricFilePreview
-    90:96:void showLyricFilePreview(java.io.File):453:453 -> showLyricFilePreview
-    97:99:void showLyricFilePreview(java.io.File):454:454 -> showLyricFilePreview
-    100:102:void showLyricFilePreview(java.io.File):456:456 -> showLyricFilePreview
-    103:110:void showLyricFilePreview(java.io.File):457:457 -> showLyricFilePreview
-    111:129:void showLyricFilePreview(java.io.File):458:458 -> showLyricFilePreview
-    130:133:void showLyricFilePreview(java.io.File):459:459 -> showLyricFilePreview
-    134:139:void showLyricFilePreview(java.io.File):460:460 -> showLyricFilePreview
-    140:143:void showLyricFilePreview(java.io.File):461:461 -> showLyricFilePreview
-    0:1:android.widget.TextView com.personal.nothingmusicwidget.MainActivity$TileRefs.getSubtitle():37:37 -> styleTile
-    0:1:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):275 -> styleTile
+    0:7:void showLyricFilePreview(java.io.File):611:611 -> showLyricFilePreview
+    8:13:kotlin.Unit onCreate$lambda$8(com.personal.nothingmusicwidget.MainActivity,android.view.View):122:122 -> showLyricFilePreview
+    8:13:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122 -> showLyricFilePreview
+    8:13:void showLyricFilePreview(java.io.File):611 -> showLyricFilePreview
+    14:27:void folderPickerLauncher$lambda$2(com.personal.nothingmusicwidget.MainActivity,android.net.Uri):64:64 -> showLyricFilePreview
+    14:27:java.lang.Throwable kotlin.Result.exceptionOrNull-impl(java.lang.Object):64 -> showLyricFilePreview
+    14:27:void showLyricFilePreview(java.io.File):611 -> showLyricFilePreview
+    28:31:void showLyricFilePreview(java.io.File):611:611 -> showLyricFilePreview
+    32:37:void showLyricFilePreview(java.io.File):612:612 -> showLyricFilePreview
+    38:40:void showLyricFilePreview(java.io.File):613:613 -> showLyricFilePreview
+    41:45:void showLyricFilePreview(java.io.File):615:615 -> showLyricFilePreview
+    46:48:void showLyricFilePreview(java.io.File):616:616 -> showLyricFilePreview
+    49:54:void showLyricFilePreview(java.io.File):617:617 -> showLyricFilePreview
+    55:59:void showLyricFilePreview(java.io.File):618:618 -> showLyricFilePreview
+    60:70:void showLyricFilePreview(java.io.File):619:619 -> showLyricFilePreview
+    71:73:void showLyricFilePreview(java.io.File):620:620 -> showLyricFilePreview
+    74:83:void showLyricFilePreview(java.io.File):621:621 -> showLyricFilePreview
+    84:88:void showLyricFilePreview(java.io.File):617:617 -> showLyricFilePreview
+    89:109:void showLyricFilePreview(java.io.File):623:623 -> showLyricFilePreview
+    110:114:void showLyricFilePreview(java.io.File):625:625 -> showLyricFilePreview
+    115:134:void showLyricFilePreview(java.io.File):626:626 -> showLyricFilePreview
+    135:137:void showLyricFilePreview(java.io.File):627:627 -> showLyricFilePreview
+    138:149:void showLyricFilePreview(java.io.File):628:628 -> showLyricFilePreview
+    150:153:void showLyricFilePreview(java.io.File):629:629 -> showLyricFilePreview
+    154:157:void showLyricFilePreview(java.io.File):630:630 -> showLyricFilePreview
+    158:160:void showLyricFilePreview(java.io.File):631:631 -> showLyricFilePreview
+    161:165:void showLyricFilePreview(java.io.File):632:632 -> showLyricFilePreview
+    166:173:void showLyricFilePreview(java.io.File):633:633 -> showLyricFilePreview
+    174:179:void showLyricFilePreview(java.io.File):636:636 -> showLyricFilePreview
+    180:182:void showLyricFilePreview(java.io.File):633:633 -> showLyricFilePreview
+    183:185:void showLyricFilePreview(java.io.File):625:625 -> showLyricFilePreview
+    186:190:void showLyricFilePreview(java.io.File):638:638 -> showLyricFilePreview
+    191:192:void showLyricFilePreview(java.io.File):639:639 -> showLyricFilePreview
+    193:208:void showLyricFilePreview(java.io.File):641:641 -> showLyricFilePreview
+    209:213:void showLyricFilePreview(java.io.File):639:639 -> showLyricFilePreview
+    214:219:void showLyricFilePreview(java.io.File):642:642 -> showLyricFilePreview
+    220:222:void showLyricFilePreview(java.io.File):639:639 -> showLyricFilePreview
+    223:227:void showLyricFilePreview(java.io.File):644:644 -> showLyricFilePreview
+    228:230:void showLyricFilePreview(java.io.File):645:645 -> showLyricFilePreview
+    231:233:void showLyricFilePreview(java.io.File):646:646 -> showLyricFilePreview
+    234:243:void showLyricFilePreview(java.io.File):647:647 -> showLyricFilePreview
+    244:250:void showLyricFilePreview(java.io.File):648:648 -> showLyricFilePreview
+    251:253:void showLyricFilePreview(java.io.File):649:649 -> showLyricFilePreview
+    254:256:void showLyricFilePreview(java.io.File):644:644 -> showLyricFilePreview
+    257:259:void showLyricFilePreview(java.io.File):651:651 -> showLyricFilePreview
+    260:264:void showLyricFilePreview(java.io.File):652:652 -> showLyricFilePreview
+    265:271:void showLyricFilePreview(java.io.File):653:653 -> showLyricFilePreview
+    272:274:void showLyricFilePreview(java.io.File):654:654 -> showLyricFilePreview
+    275:284:void showLyricFilePreview(java.io.File):655:655 -> showLyricFilePreview
+    285:289:void showLyricFilePreview(java.io.File):656:656 -> showLyricFilePreview
+    290:294:void showLyricFilePreview(java.io.File):657:657 -> showLyricFilePreview
+    295:297:void showLyricFilePreview(java.io.File):658:658 -> showLyricFilePreview
+    298:302:void showLyricFilePreview(java.io.File):659:659 -> showLyricFilePreview
+    303:308:void showLyricFilePreview(java.io.File):660:660 -> showLyricFilePreview
+    309:311:void showLyricFilePreview(java.io.File):661:661 -> showLyricFilePreview
+    312:314:void showLyricFilePreview(java.io.File):662:662 -> showLyricFilePreview
+    315:317:void showLyricFilePreview(java.io.File):659:659 -> showLyricFilePreview
+    318:338:void showLyricFilePreview(java.io.File):664:664 -> showLyricFilePreview
+    339:347:void showLyricFilePreview(java.io.File):665:665 -> showLyricFilePreview
+    348:350:void showLyricFilePreview(java.io.File):652:652 -> showLyricFilePreview
+    351:353:void showLyricFilePreview(java.io.File):671:671 -> showLyricFilePreview
+    354:362:void showLyricFilePreview(java.io.File):672:672 -> showLyricFilePreview
+    363:365:void showLyricFilePreview(java.io.File):673:673 -> showLyricFilePreview
+    366:384:void showLyricFilePreview(java.io.File):674:674 -> showLyricFilePreview
+    385:388:void showLyricFilePreview(java.io.File):676:676 -> showLyricFilePreview
+    0:4:void showLyricFilePreview$lambda$78$lambda$77(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):666:666 -> showLyricFilePreview$lambda$78$lambda$77
+    5:8:void showLyricFilePreview$lambda$78$lambda$77(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):667:667 -> showLyricFilePreview$lambda$78$lambda$77
+    0:5:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):414:414 -> showMonochromeMessageDialog
+    6:8:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):415:415 -> showMonochromeMessageDialog
+    9:13:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):417:417 -> showMonochromeMessageDialog
+    14:16:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):418:418 -> showMonochromeMessageDialog
+    17:22:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):419:419 -> showMonochromeMessageDialog
+    23:27:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):420:420 -> showMonochromeMessageDialog
+    28:38:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):421:421 -> showMonochromeMessageDialog
+    39:41:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):422:422 -> showMonochromeMessageDialog
+    42:51:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):423:423 -> showMonochromeMessageDialog
+    52:56:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):419:419 -> showMonochromeMessageDialog
+    57:77:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):425:425 -> showMonochromeMessageDialog
+    78:82:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):427:427 -> showMonochromeMessageDialog
+    83:98:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):428:428 -> showMonochromeMessageDialog
+    99:101:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):429:429 -> showMonochromeMessageDialog
+    102:113:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):430:430 -> showMonochromeMessageDialog
+    114:117:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):431:431 -> showMonochromeMessageDialog
+    118:120:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):432:432 -> showMonochromeMessageDialog
+    121:128:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):433:433 -> showMonochromeMessageDialog
+    129:134:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):436:436 -> showMonochromeMessageDialog
+    135:137:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):433:433 -> showMonochromeMessageDialog
+    138:140:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):427:427 -> showMonochromeMessageDialog
+    141:145:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):438:438 -> showMonochromeMessageDialog
+    146:148:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):439:439 -> showMonochromeMessageDialog
+    149:151:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):440:440 -> showMonochromeMessageDialog
+    152:161:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):441:441 -> showMonochromeMessageDialog
+    162:169:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):442:442 -> showMonochromeMessageDialog
+    170:172:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):443:443 -> showMonochromeMessageDialog
+    173:179:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):444:444 -> showMonochromeMessageDialog
+    180:185:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):447:447 -> showMonochromeMessageDialog
+    186:188:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):444:444 -> showMonochromeMessageDialog
+    189:191:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):438:438 -> showMonochromeMessageDialog
+    192:196:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):449:449 -> showMonochromeMessageDialog
+    197:208:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):450:450 -> showMonochromeMessageDialog
+    209:211:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):451:451 -> showMonochromeMessageDialog
+    212:221:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):452:452 -> showMonochromeMessageDialog
+    222:226:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):453:453 -> showMonochromeMessageDialog
+    227:231:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):454:454 -> showMonochromeMessageDialog
+    232:234:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):455:455 -> showMonochromeMessageDialog
+    235:239:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):456:456 -> showMonochromeMessageDialog
+    240:245:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):457:457 -> showMonochromeMessageDialog
+    246:248:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):458:458 -> showMonochromeMessageDialog
+    249:251:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):459:459 -> showMonochromeMessageDialog
+    252:256:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):456:456 -> showMonochromeMessageDialog
+    257:277:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):461:461 -> showMonochromeMessageDialog
+    278:286:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):462:462 -> showMonochromeMessageDialog
+    287:289:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):449:449 -> showMonochromeMessageDialog
+    290:292:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):468:468 -> showMonochromeMessageDialog
+    293:301:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):469:469 -> showMonochromeMessageDialog
+    302:304:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):470:470 -> showMonochromeMessageDialog
+    305:323:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):471:471 -> showMonochromeMessageDialog
+    324:327:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):473:473 -> showMonochromeMessageDialog
+    4:9:void showMonochromeMessageDialog$default(com.personal.nothingmusicwidget.MainActivity,java.lang.String,java.lang.String,java.lang.String,int,java.lang.Object):413:413 -> showMonochromeMessageDialog$default
+    0:4:void showMonochromeMessageDialog$lambda$44$lambda$43(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):463:463 -> showMonochromeMessageDialog$lambda$44$lambda$43
+    5:8:void showMonochromeMessageDialog$lambda$44$lambda$43(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):464:464 -> showMonochromeMessageDialog$lambda$44$lambda$43
+    0:1:android.widget.TextView com.personal.nothingmusicwidget.MainActivity$TileRefs.getSubtitle():39:39 -> styleTile
+    0:1:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):277 -> styleTile
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(LF0/P;Ljava/lang/String;ZZ)V"}
-    2:15:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):275:275 -> styleTile
-    16:21:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):276:276 -> styleTile
-    22:26:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):277:277 -> styleTile
-    27:49:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):278:278 -> styleTile
-    50:53:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):279:279 -> styleTile
-    54:72:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):287:287 -> styleTile
-    73:75:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):286:286 -> styleTile
-    76:80:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):276:276 -> styleTile
-    81:85:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):295:295 -> styleTile
-    86:91:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):296:296 -> styleTile
-    92:97:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):298:298 -> styleTile
-    98:101:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):300:300 -> styleTile
-    102:112:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):301:301 -> styleTile
-    113:115:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):303:303 -> styleTile
-    116:120:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):295:295 -> styleTile
-    121:125:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):306:306 -> styleTile
-    126:130:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):307:307 -> styleTile
-    131:137:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):309:309 -> styleTile
-    138:142:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):311:311 -> styleTile
-    143:152:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):312:312 -> styleTile
-    153:163:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):306:306 -> styleTile
-    164:180:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):315:315 -> styleTile
-    181:186:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):316:316 -> styleTile
-    5:8:void styleTile$default(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean,int,java.lang.Object):274:274 -> styleTile$default
+    2:15:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):277:277 -> styleTile
+    16:21:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):278:278 -> styleTile
+    22:26:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):279:279 -> styleTile
+    27:49:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):280:280 -> styleTile
+    50:53:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):281:281 -> styleTile
+    54:72:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):289:289 -> styleTile
+    73:75:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):288:288 -> styleTile
+    76:80:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):278:278 -> styleTile
+    81:85:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):297:297 -> styleTile
+    86:91:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):298:298 -> styleTile
+    92:97:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):300:300 -> styleTile
+    98:101:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):302:302 -> styleTile
+    102:112:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):303:303 -> styleTile
+    113:115:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):305:305 -> styleTile
+    116:120:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):297:297 -> styleTile
+    121:125:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):308:308 -> styleTile
+    126:130:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):309:309 -> styleTile
+    131:137:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):311:311 -> styleTile
+    138:142:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):313:313 -> styleTile
+    143:152:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):314:314 -> styleTile
+    153:163:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):308:308 -> styleTile
+    164:180:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):317:317 -> styleTile
+    181:186:void styleTile(com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean):318:318 -> styleTile
+    5:8:void styleTile$default(com.personal.nothingmusicwidget.MainActivity,com.personal.nothingmusicwidget.MainActivity$TileRefs,java.lang.String,boolean,boolean,int,java.lang.Object):276:276 -> styleTile$default
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;LF0/P;Ljava/lang/String;ZZILjava/lang/Object;)V"}
-    0:4:G0.Unit $r8$lambda$rSncxQi5S-HrV0SReXnEnfjiBVI(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> t
+    0:4:G0.Unit $r8$lambda$kNlUNuaICnpdp_CQCkvIlqKi7tk(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> t
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
-com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda0 -> F0.M:
+    0:4:G0.Unit $r8$lambda$rSncxQi5S-HrV0SReXnEnfjiBVI(com.personal.nothingmusicwidget.MainActivity,android.view.View):0:0 -> u
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lcom/personal/nothingmusicwidget/MainActivity;Landroid/view/View;)LG0/f;"}
+    0:3:void $r8$lambda$vSjWYu-vk3lmSsmwFnxVWNixg84(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,android.view.View):0:0 -> v
+      # {"id":"com.android.tools.r8.synthesized"}
+    0:3:void $r8$lambda$vp7s5Rx3zCU2eV5ohXPuCDK4dzk(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,android.view.View):0:0 -> w
+      # {"id":"com.android.tools.r8.synthesized"}
+com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda0 -> F0.L:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     int F0.MainActivity$$ExternalSyntheticLambda0.$r8$classId -> f
@@ -97690,30 +97856,46 @@ com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda0 -> F0.M:
       # {"id":"com.android.tools.r8.synthesized"}
     0:51:java.lang.Object F0.MainActivity$$ExternalSyntheticLambda0.invoke(java.lang.Object):0:0 -> c
       # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda10 -> F0.N:
+com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda10 -> F0.M:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     int F0.MainActivity$$ExternalSyntheticLambda10.$r8$classId -> a
       # {"id":"com.android.tools.r8.synthesized"}
+    com.personal.nothingmusicwidget.MainActivity com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$55e317102ff01f28e8a8e4855171ea446dd1ef5d01f9304752b1831594a473fb$0.f$0 -> b
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Le/j;"}
+      # {"id":"com.android.tools.r8.synthesized"}
+    android.app.Dialog com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$55e317102ff01f28e8a8e4855171ea446dd1ef5d01f9304752b1831594a473fb$0.f$1 -> c
+      # {"id":"com.android.tools.r8.synthesized"}
+    0:9:void F0.MainActivity$$ExternalSyntheticLambda10.<init>(e.AppCompatActivity,android.app.Dialog,int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Le/j;Landroid/app/Dialog;I)V"}
+    0:45:void F0.MainActivity$$ExternalSyntheticLambda10.onClick(android.view.View):0:0 -> onClick
+      # {"id":"com.android.tools.r8.synthesized"}
+com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda11 -> F0.N:
+# {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
+# {"id":"com.android.tools.r8.synthesized"}
+    int F0.MainActivity$$ExternalSyntheticLambda11.$r8$classId -> a
+      # {"id":"com.android.tools.r8.synthesized"}
     com.personal.nothingmusicwidget.MainActivity com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$615e12c050b846b076de7afbe66cd3b11831d4101933bf09e303f6df6f4ce6c2$0.f$0 -> b
       # {"id":"com.android.tools.r8.synthesized"}
-    java.util.List com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$615e12c050b846b076de7afbe66cd3b11831d4101933bf09e303f6df6f4ce6c2$0.f$1 -> c
-      # {"id":"com.android.tools.r8.residualsignature","signature":"Ljava/lang/Object;"}
+    android.app.Dialog com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$615e12c050b846b076de7afbe66cd3b11831d4101933bf09e303f6df6f4ce6c2$0.f$1 -> c
       # {"id":"com.android.tools.r8.synthesized"}
-    0:9:void F0.MainActivity$$ExternalSyntheticLambda10.<init>(com.personal.nothingmusicwidget.MainActivity,java.lang.Object,int):0:0 -> <init>
+    java.io.File com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$615e12c050b846b076de7afbe66cd3b11831d4101933bf09e303f6df6f4ce6c2$0.f$2 -> d
       # {"id":"com.android.tools.r8.synthesized"}
-    0:25:void F0.MainActivity$$ExternalSyntheticLambda10.onClick(android.content.DialogInterface,int):0:0 -> onClick
+    0:11:void F0.MainActivity$$ExternalSyntheticLambda11.<init>(com.personal.nothingmusicwidget.MainActivity,android.app.Dialog,java.io.File,int):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
-com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda12 -> F0.O:
+    0:25:void F0.MainActivity$$ExternalSyntheticLambda11.onClick(android.view.View):0:0 -> onClick
+      # {"id":"com.android.tools.r8.synthesized"}
+com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda14 -> F0.O:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
     android.content.Context com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$ab885fa2557fa37439315fddd493089bd9588913b69143205ef67543ac5a0b70$0.f$0 -> f
       # {"id":"com.android.tools.r8.synthesized"}
     com.personal.nothingmusicwidget.MainActivity com.personal.nothingmusicwidget.MainActivity$$InternalSyntheticLambda$1$ab885fa2557fa37439315fddd493089bd9588913b69143205ef67543ac5a0b70$0.f$1 -> g
       # {"id":"com.android.tools.r8.synthesized"}
-    0:7:void F0.MainActivity$$ExternalSyntheticLambda12.<init>(android.content.Context,com.personal.nothingmusicwidget.MainActivity):0:0 -> <init>
+    0:7:void F0.MainActivity$$ExternalSyntheticLambda14.<init>(android.content.Context,com.personal.nothingmusicwidget.MainActivity):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
-    0:8:java.lang.Object F0.MainActivity$$ExternalSyntheticLambda12.invoke():0:0 -> a
+    0:8:java.lang.Object F0.MainActivity$$ExternalSyntheticLambda14.invoke():0:0 -> a
       # {"id":"com.android.tools.r8.synthesized"}
 com.personal.nothingmusicwidget.MainActivity$TileRefs -> F0.P:
 # {"id":"sourceFile","fileName":"MainActivity.kt"}
@@ -97723,13 +97905,13 @@ com.personal.nothingmusicwidget.MainActivity$TileRefs -> F0.P:
     android.view.View dot -> d
     android.widget.TextView title -> e
     android.widget.TextView subtitle -> f
-    0:2:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):31:31 -> <init>
-    3:4:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):32:32 -> <init>
-    5:6:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):33:33 -> <init>
-    7:8:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):34:34 -> <init>
-    9:10:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):35:35 -> <init>
-    11:12:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):36:36 -> <init>
-    13:15:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):37:37 -> <init>
+    0:2:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):33:33 -> <init>
+    3:4:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):34:34 -> <init>
+    5:6:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):35:35 -> <init>
+    7:8:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):36:36 -> <init>
+    9:10:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):37:37 -> <init>
+    11:12:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):38:38 -> <init>
+    13:15:void <init>(com.personal.nothingmusicwidget.SquareTileView,android.widget.FrameLayout,android.widget.ImageView,android.view.View,android.widget.TextView,android.widget.TextView):39:39 -> <init>
     4:78:boolean equals(java.lang.Object):0:0 -> equals
     0:51:int hashCode():0:0 -> hashCode
     0:71:java.lang.String toString():0:0 -> toString

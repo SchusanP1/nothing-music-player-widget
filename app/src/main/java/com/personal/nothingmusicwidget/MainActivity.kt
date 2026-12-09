@@ -1,7 +1,7 @@
 package com.personal.nothingmusicwidget
 
 import android.Manifest
-import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -14,6 +14,8 @@ import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.Window
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -408,57 +410,270 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showMonochromeMessageDialog(title: String, message: String, buttonText: String = "OK") {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+        }
+        card.addView(TextView(this).apply {
+            text = title.uppercase()
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+        })
+        card.addView(TextView(this).apply {
+            text = message
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextColor(0xFFD0D0D8.toInt())
+            setLineSpacing(5f, 1.2f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(16) }
+        })
+        card.addView(TextView(this).apply {
+            text = buttonText.uppercase()
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.WHITE)
+            }
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            setOnClickListener {
+                HapticHelper.click(this@MainActivity, it)
+                dialog.dismiss()
+            }
+        })
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
     private fun openSavedLyricsFolderDialog() {
         val folder = LocalLyricsFinder.getLyricsFolder(this)
         val files = LocalLyricsFinder.listSavedLyricFiles(this)
         if (files.isEmpty()) {
-            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("NOTHING MUSIC LYRICS")
-                .setMessage(
-                    "Folder location:\n${folder.absolutePath}\n\n" +
-                        "No saved lyrics files yet. Play any song (online or with local lyrics) or tap 'Extract Lyrics' to populate this folder automatically."
-                )
-                .setPositiveButton("OK", null)
-                .show()
+            showMonochromeMessageDialog(
+                "Nothing Music Lyrics",
+                "Folder location:\n${folder.absolutePath}\n\n" +
+                    "No saved lyrics files yet. Play any song (online or with local lyrics) or tap 'EXTRACT LYRICS' to populate this folder automatically."
+            )
             return
         }
 
-        val labels = files.map { f -> "${f.nameWithoutExtension} (.${f.extension})" }.toTypedArray()
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("SAVED LYRICS (${files.size})")
-            .setItems(labels) { _, which ->
-                showLyricFilePreview(files[which])
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
             }
-            .setNeutralButton("FOLDER PATH") { _, _ ->
-                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("NOTHING MUSIC LYRICS")
-                    .setMessage("All downloaded & extracted lyrics are stored here:\n\n${folder.absolutePath}")
-                    .setPositiveButton("OK", null)
-                    .show()
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+        }
+
+        card.addView(TextView(this).apply {
+            text = "SAVED LYRICS (${files.size})"
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
+        })
+
+        val listScroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.42f).toInt()
+            ).apply { bottomMargin = dp(14) }
+        }
+        val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        files.forEach { file ->
+            listCol.addView(TextView(this).apply {
+                text = "${file.nameWithoutExtension}  [.${file.extension.uppercase()}]"
+                textSize = 12f
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                setTextColor(0xFFE8E8EE.toInt())
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
+                    setColor(0xFF131317.toInt())
+                    setStroke(dp(1), 0xFF26262E.toInt())
+                }
+                setPadding(dp(12), dp(11), dp(12), dp(11))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    HapticHelper.click(this@MainActivity, it)
+                    dialog.dismiss()
+                    showLyricFilePreview(file)
+                }
+            })
+        }
+        listScroll.addView(listCol)
+        card.addView(listScroll)
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        btnRow.addView(TextView(this).apply {
+            text = "FOLDER PATH"
+            textSize = 11f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.10f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFD0D0D8.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF141418.toInt())
+                setStroke(dp(1), 0xFF32323A.toInt())
             }
-            .setPositiveButton("CLOSE", null)
-            .show()
+            setPadding(dp(10), dp(11), dp(10), dp(11))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(8)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@MainActivity, it)
+                dialog.dismiss()
+                showMonochromeMessageDialog(
+                    "Nothing Music Lyrics",
+                    "All downloaded & extracted lyrics are stored here:\n\n${folder.absolutePath}"
+                )
+            }
+        })
+        btnRow.addView(TextView(this).apply {
+            text = "CLOSE"
+            textSize = 11f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.10f
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.WHITE)
+            }
+            setPadding(dp(10), dp(11), dp(10), dp(11))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener {
+                HapticHelper.tick(this@MainActivity, it)
+                dialog.dismiss()
+            }
+        })
+        card.addView(btnRow)
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
     }
 
     private fun showLyricFilePreview(file: File) {
         val content = runCatching { file.readText(Charsets.UTF_8) }.getOrElse { "Could not read file" }
-        val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.BLACK)
-            setPadding(dp(20), dp(14), dp(20), dp(14))
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(20), dp(18), dp(20), dp(18))
         }
-        val tv = TextView(this).apply {
-            text = content
-            textSize = 12.5f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        card.addView(TextView(this).apply {
+            text = file.nameWithoutExtension.uppercase()
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.10f
             setTextColor(Color.WHITE)
-            setLineSpacing(6f, 1.25f)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+        })
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.48f).toInt()
+            ).apply { bottomMargin = dp(14) }
         }
-        scroll.addView(tv)
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(file.nameWithoutExtension.uppercase())
-            .setView(scroll)
-            .setPositiveButton("CLOSE", null)
-            .show()
+        scroll.addView(TextView(this).apply {
+            text = content
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextColor(0xFFE0E0E8.toInt())
+            setLineSpacing(6f, 1.25f)
+        })
+        card.addView(scroll)
+        card.addView(TextView(this).apply {
+            text = "CLOSE"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.WHITE)
+            }
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            setOnClickListener {
+                HapticHelper.tick(this@MainActivity, it)
+                dialog.dismiss()
+            }
+        })
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
     }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
