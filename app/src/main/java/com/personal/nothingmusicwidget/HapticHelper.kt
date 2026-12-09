@@ -18,6 +18,10 @@ object HapticHelper {
         trigger(context, view, Style.TICK)
     }
 
+    fun wheelTick(context: Context) {
+        vibrateDirect(context, Style.TICK)
+    }
+
     fun click(context: Context, view: View? = null) {
         trigger(context, view, Style.CLICK)
     }

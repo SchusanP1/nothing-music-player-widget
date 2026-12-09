@@ -24,6 +24,7 @@ import android.media.MediaMetadata
 import android.media.MediaRoute2Info
 import android.media.MediaRouter2
 import android.media.session.PlaybackState
+import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -128,12 +129,14 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var lastAppliedCardEco: Boolean? = null
     private var lastAppliedCardTimer: Boolean? = null
     private var btnUnlockRef: View? = null
+    private var txtBottomBattery: TextView? = null
 
     private var isLyricMode = false
     private var isLandscape = false
-    private var isLandscapeAlwaysOn = false
+    private var isAlwaysOn = false
+    private var clockTouchActive = false
     private var landscapeContentGroup: View? = null
-    private var btnLandscapeAlwaysOn: TextView? = null
+    private var btnAlwaysOn: TextView? = null
     private var amoledShiftStep = 0
     private var isUserSeeking = false
     private var trackDurationMs = 0L
@@ -176,7 +179,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private val amoledShiftRunnable = object : Runnable {
         override fun run() {
-            if (!isLandscape || !isLandscapeAlwaysOn) return
+            if (!isAlwaysOn) return
             val shifts = arrayOf(
                 Pair(0f, 0f),
                 Pair(5f, -3f),
@@ -191,11 +194,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val (dxDp, dyDp) = shifts[amoledShiftStep]
             val dx = dxDp * resources.displayMetrics.density
             val dy = dyDp * resources.displayMetrics.density
-            landscapeContentGroup?.animate()
-                ?.translationX(dx)
-                ?.translationY(dy)
-                ?.setDuration(1100L)
-                ?.start()
+            if (isLandscape) {
+                landscapeContentGroup?.animate()
+                    ?.translationX(dx)
+                    ?.translationY(dy)
+                    ?.setDuration(1100L)
+                    ?.start()
+            } else {
+                listOfNotNull(clockBox, cardContainer, btnUnlockRef, txtBottomBattery).forEach { target ->
+                    target.animate()
+                        .translationX(dx)
+                        .translationY(dy)
+                        .setDuration(1100L)
+                        .start()
+                }
+            }
             handler.postDelayed(this, 15_000L)
         }
     }
@@ -267,32 +280,36 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         isRunning = true
         activeInstance = java.lang.ref.WeakReference(this)
         setupStrictHorizontalListener()
+        applyImmersiveSystemBars()
         if (isLandscape) {
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            window.attributes = window.attributes.apply {
-                layoutInDisplayCutoutMode =
-                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
-            window.statusBarColor = Color.TRANSPARENT
-            window.navigationBarColor = Color.TRANSPARENT
-            WindowInsetsControllerCompat(window, window.decorView).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
-                systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                hide(WindowInsetsCompat.Type.systemBars())
-            }
             buildLandscapeLayout()
             maybeFetchLyrics()
         } else {
-            WindowCompat.setDecorFitsSystemWindows(window, true)
-            window.statusBarColor = Color.BLACK
-            window.navigationBarColor = Color.BLACK
-            WindowInsetsControllerCompat(window, window.decorView).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
-            }
             buildPortraitLayout()
+        }
+    }
+
+    private fun applyImmersiveSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            applyImmersiveSystemBars()
         }
     }
 
@@ -441,62 +458,58 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 topMargin = dp(18)
             }
             setOnClickListener {
-                toggleLandscapeAlwaysOn(it)
+                toggleAlwaysOn(it)
             }
         }
-        btnLandscapeAlwaysOn = alwaysOnBtn
+        btnAlwaysOn = alwaysOnBtn
         outer.addView(alwaysOnBtn)
-        applyLandscapeAlwaysOnUi(animate = false)
+        applyAlwaysOnUi(animate = false)
 
         setContentView(outer)
     }
 
-    private fun toggleLandscapeAlwaysOn(anchor: View) {
-        isLandscapeAlwaysOn = !isLandscapeAlwaysOn
-        if (isLandscapeAlwaysOn) {
+    private fun toggleAlwaysOn(anchor: View) {
+        isAlwaysOn = !isAlwaysOn
+        if (isAlwaysOn) {
             HapticHelper.click(this, anchor)
         } else {
             HapticHelper.tick(this, anchor)
         }
-        applyLandscapeAlwaysOnUi(animate = true)
+        applyAlwaysOnUi(animate = true)
         applyScreenTimeoutForMode()
     }
 
-    private fun applyLandscapeAlwaysOnUi(animate: Boolean) {
-        if (!isLandscape) {
-            isLandscapeAlwaysOn = false
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            handler.removeCallbacks(amoledShiftRunnable)
-            return
-        }
-        val btn = btnLandscapeAlwaysOn ?: return
-        if (isLandscapeAlwaysOn) {
+    private fun applyAlwaysOnUi(animate: Boolean) {
+        val btn = btnAlwaysOn
+        if (isAlwaysOn) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            btn.text = "ALWAYS ON"
-            btn.setTextColor(0x889E9EA4.toInt())
-            btn.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 999f
-                setColor(0xFF101012.toInt())
-                setStroke(dp(1), 0x33FFFFFF)
-            }
-            val tx = -dp(12).toFloat()
-            val ty = -dp(10).toFloat()
-            if (animate) {
-                btn.animate()
-                    .translationX(tx)
-                    .translationY(ty)
-                    .scaleX(0.80f)
-                    .scaleY(0.80f)
-                    .alpha(0.32f)
-                    .setDuration(260L)
-                    .start()
-            } else {
-                btn.translationX = tx
-                btn.translationY = ty
-                btn.scaleX = 0.80f
-                btn.scaleY = 0.80f
-                btn.alpha = 0.32f
+            btn?.let {
+                it.text = "ALWAYS ON"
+                it.setTextColor(0x889E9EA4.toInt())
+                it.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f
+                    setColor(0xFF101012.toInt())
+                    setStroke(dp(1), 0x33FFFFFF)
+                }
+                val tx = if (isLandscape) -dp(12).toFloat() else -dp(6).toFloat()
+                val ty = if (isLandscape) -dp(10).toFloat() else -dp(6).toFloat()
+                if (animate) {
+                    it.animate()
+                        .translationX(tx)
+                        .translationY(ty)
+                        .scaleX(0.80f)
+                        .scaleY(0.80f)
+                        .alpha(0.32f)
+                        .setDuration(260L)
+                        .start()
+                } else {
+                    it.translationX = tx
+                    it.translationY = ty
+                    it.scaleX = 0.80f
+                    it.scaleY = 0.80f
+                    it.alpha = 0.32f
+                }
             }
             handler.removeCallbacks(amoledShiftRunnable)
             handler.postDelayed(amoledShiftRunnable, 3000L)
@@ -504,36 +517,48 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             handler.removeCallbacks(amoledShiftRunnable)
             amoledShiftStep = 0
-            btn.text = "STAY ON"
-            btn.setTextColor(Color.WHITE)
-            btn.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 999f
-                setColor(0x33FFFFFF)
-                setStroke(dp(1), 0x66FFFFFF)
+            btn?.let {
+                it.text = "STAY ON"
+                it.setTextColor(Color.WHITE)
+                it.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f
+                    setColor(0x33FFFFFF)
+                    setStroke(dp(1), 0x66FFFFFF)
+                }
+                if (animate) {
+                    it.animate()
+                        .translationX(0f)
+                        .translationY(0f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .alpha(0.92f)
+                        .setDuration(240L)
+                        .start()
+                } else {
+                    it.translationX = 0f
+                    it.translationY = 0f
+                    it.scaleX = 1f
+                    it.scaleY = 1f
+                    it.alpha = 0.92f
+                }
             }
-            if (animate) {
-                btn.animate()
-                    .translationX(0f)
-                    .translationY(0f)
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .alpha(0.92f)
-                    .setDuration(240L)
-                    .start()
-                landscapeContentGroup?.animate()
-                    ?.translationX(0f)
-                    ?.translationY(0f)
-                    ?.setDuration(300L)
-                    ?.start()
+            val resetViews = if (isLandscape) {
+                listOfNotNull(landscapeContentGroup)
             } else {
-                btn.translationX = 0f
-                btn.translationY = 0f
-                btn.scaleX = 1f
-                btn.scaleY = 1f
-                btn.alpha = 0.92f
-                landscapeContentGroup?.translationX = 0f
-                landscapeContentGroup?.translationY = 0f
+                listOfNotNull(clockBox, cardContainer, btnUnlockRef, txtBottomBattery)
+            }
+            resetViews.forEach { target ->
+                if (animate) {
+                    target.animate()
+                        .translationX(0f)
+                        .translationY(0f)
+                        .setDuration(300L)
+                        .start()
+                } else {
+                    target.translationX = 0f
+                    target.translationY = 0f
+                }
             }
         }
     }
@@ -547,11 +572,23 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         val outer = object : FrameLayout(this) {
             override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-                if (ev.actionMasked == MotionEvent.ACTION_DOWN && isClockThemeEdit) {
-                    val box = clockBox
-                    if (box != null && (ev.y < box.top || ev.y > box.bottom)) {
+                val box = clockBox
+                if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+                    val inClock = box != null &&
+                        ev.x >= box.left - dp(12) && ev.x <= box.right + dp(12) &&
+                        ev.y >= box.top - dp(12) && ev.y <= box.bottom + dp(28)
+                    clockTouchActive = inClock
+                    if (isClockThemeEdit && !inClock && box != null &&
+                        (ev.y > box.bottom + dp(48) || ev.y < box.top - dp(24))
+                    ) {
                         exitClockThemeEdit()
                     }
+                }
+                if (clockTouchActive) {
+                    if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+                        clockTouchActive = false
+                    }
+                    return false
                 }
                 if (swipeDetector.onTouchEvent(ev)) return true
                 return super.onInterceptTouchEvent(ev)
@@ -565,17 +602,45 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             setBackgroundColor(Color.BLACK)
         }
 
+        // Top-left Always-On toggle for vertical lock screen + AMOLED burn-in protection
+        val alwaysOnBtn = TextView(this).apply {
+            text = "STAY ON"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            minHeight = dp(30)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            pivotX = 0f
+            pivotY = 0f
+            isClickable = true
+            isFocusable = true
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            ).apply {
+                leftMargin = dp(16)
+                topMargin = dp(18)
+            }
+            setOnClickListener {
+                toggleAlwaysOn(it)
+            }
+        }
+        btnAlwaysOn = alwaysOnBtn
+
         // Lock screen clock + date/day at the top (touch-and-hold + swipe left/right for themes)
         val cBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
+            minimumWidth = dp(240)
             setPadding(dp(20), dp(10), dp(20), dp(10))
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.CENTER_HORIZONTAL
             ).apply {
-                topMargin = dp(34)
+                topMargin = dp(52)
             }
         }
         clockBox = cBox
@@ -635,6 +700,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         cBox.addView(txtClockThemeHint)
         attachClockTouchGestures(cBox)
         outer.addView(cBox)
+        outer.addView(alwaysOnBtn)
+        applyAlwaysOnUi(animate = false)
 
         val card = FrameLayout(this).apply {
             background = cardDrawable()
@@ -696,13 +763,13 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
         }
         val timerTopBtn = createSleepTimerButton().apply {
-            layoutParams = LinearLayout.LayoutParams(dp(34), dp(26)).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(30)).apply {
                 marginEnd = dp(8)
             }
         }
         btnPowerSaver = FrameLayout(this).apply {
             background = pillDrawable(0x2EFFFFFF)
-            layoutParams = LinearLayout.LayoutParams(dp(34), dp(26))
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(30))
             setOnClickListener {
                 HapticHelper.heavy(this@LockScreenPlayerActivity, it)
                 togglePowerSaver()
@@ -710,7 +777,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         imgPowerSaver = ImageView(this).apply {
             setImageResource(R.drawable.ic_power_saver)
-            layoutParams = FrameLayout.LayoutParams(dp(15), dp(15), Gravity.CENTER)
+            layoutParams = FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER)
         }
         btnPowerSaver?.addView(imgPowerSaver)
 
@@ -873,7 +940,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 dp(52),
                 Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             ).apply {
-                bottomMargin = dp(22)
+                bottomMargin = dp(40)
             }
             setOnClickListener {
                 HapticHelper.click(this@LockScreenPlayerActivity, it)
@@ -882,6 +949,23 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         btnUnlockRef = btnUnlock
         outer.addView(btnUnlock)
+
+        val batteryLabel = TextView(this).apply {
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            setTextColor(0xFFA4A4AC.toInt())
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = dp(12)
+            }
+        }
+        txtBottomBattery = batteryLabel
+        outer.addView(batteryLabel)
 
         unlockGlowAnimator = ObjectAnimator.ofFloat(btnUnlock, View.ALPHA, 0.20f, 0.90f).apply {
             duration = 1100L
@@ -990,8 +1074,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         imgTimerCenter = ImageView(this).apply {
             setImageResource(R.drawable.ic_sleep_timer)
             layoutParams = FrameLayout.LayoutParams(
-                dp(14),
-                dp(14),
+                dp(17),
+                dp(17),
                 Gravity.CENTER
             )
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -1076,7 +1160,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         rootCard.addView(topDivider)
 
-        val itemH = dp(42)
+        val itemH = dp(46)
         val wheelH = itemH * 5
         val wheelFrame = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -1137,7 +1221,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val active = ((curScrollY + itemH / 2) / itemH).coerceIn(0, labels.lastIndex)
             if (active != selectedIdx) {
                 selectedIdx = active
-                HapticHelper.tick(this@LockScreenPlayerActivity, scrollView)
+                HapticHelper.wheelTick(this@LockScreenPlayerActivity)
             }
             txtLiveBadge.text = labels[selectedIdx]
             txtLiveBadge.setTextColor(if (selectedIdx == 0) 0xFF909098.toInt() else Color.WHITE)
@@ -1148,17 +1232,17 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 when {
                     dist < 0.45f -> {
                         tv.setTextColor(Color.WHITE)
-                        tv.textSize = 18f
+                        tv.textSize = 21f
                         tv.alpha = 1.0f
                     }
                     dist < 1.45f -> {
                         tv.setTextColor(0xFF9A9AA2.toInt())
-                        tv.textSize = 14f
+                        tv.textSize = 15.5f
                         tv.alpha = 0.72f
                     }
                     else -> {
                         tv.setTextColor(0xFF4C4C54.toInt())
-                        tv.textSize = 12f
+                        tv.textSize = 12.5f
                         tv.alpha = 0.34f
                     }
                 }
@@ -1238,6 +1322,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         btnSet.setOnClickListener {
             HapticHelper.heavy(this@LockScreenPlayerActivity, btnTimerToggle)
+            HapticHelper.wheelTick(this@LockScreenPlayerActivity)
             val chosenMins = optionsMinutes[selectedIdx]
             if (chosenMins == 0) {
                 WidgetState.setTimerState(this, false, WidgetState.getTimerMinutes(this), 0L)
@@ -1311,6 +1396,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyImmersiveSystemBars()
         if (!isPowerSaverActive() || isLandscape) {
             orientationListener?.enable()
         }
@@ -1328,10 +1414,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         orientationListener?.disable()
         handler.removeCallbacks(refreshRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
-        if (isLandscapeAlwaysOn) {
-            isLandscapeAlwaysOn = false
+        if (isAlwaysOn) {
+            isAlwaysOn = false
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            applyLandscapeAlwaysOnUi(animate = false)
+            applyAlwaysOnUi(animate = false)
         }
         restoreOriginalScreenTimeout()
         super.onPause()
@@ -1371,7 +1457,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         fun closeIfRunning() {
             activeInstance?.get()?.let { act ->
                 act.runOnUiThread {
-                    act.isLandscapeAlwaysOn = false
+                    act.isAlwaysOn = false
                     act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     act.restoreOriginalScreenTimeout()
                     act.finish()
@@ -1383,7 +1469,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun applyScreenTimeoutForMode() {
         if (!Settings.System.canWrite(this)) return
         try {
-        if (!isLyricMode && !(isLandscape && isLandscapeAlwaysOn)) {
+        if (!isLyricMode && !isAlwaysOn) {
             val timeoutMs = if (WidgetState.isEcoMode(this)) 5000 else 10000
             if (WidgetState.getSavedOriginalTimeout(this) < 0) {
                 val cur = Settings.System.getInt(contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 30000)
@@ -1712,10 +1798,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     )
 
     private fun attachClockTouchGestures(target: LinearLayout) {
-        var downX = 0f
-        var downY = 0f
-        var lastStepX = 0f
+        var downRawX = 0f
+        var downRawY = 0f
+        var lastStepRawX = 0f
         var longPressed = false
+        var steppedDuringDrag = false
         val longPressRunnable = Runnable {
             longPressed = true
             HapticHelper.heavy(this@LockScreenPlayerActivity, target)
@@ -1725,31 +1812,41 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         target.setOnTouchListener { v, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    clockTouchActive = true
                     v.parent?.requestDisallowInterceptTouchEvent(true)
-                    downX = ev.x
-                    downY = ev.y
-                    lastStepX = ev.x
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    lastStepRawX = ev.rawX
                     longPressed = false
+                    steppedDuringDrag = false
                     handler.removeCallbacks(longPressRunnable)
                     handler.postDelayed(longPressRunnable, 380L)
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val moveDist = abs(ev.x - downX) + abs(ev.y - downY)
-                    if (!longPressed && moveDist > dp(12)) {
+                    val moveDist = abs(ev.rawX - downRawX) + abs(ev.rawY - downRawY)
+                    if (!longPressed && moveDist > dp(14)) {
                         handler.removeCallbacks(longPressRunnable)
                     }
                     if (longPressed || isClockThemeEdit) {
-                        val dxStep = ev.x - lastStepX
-                        if (abs(dxStep) >= dp(44)) {
+                        val dxStep = ev.rawX - lastStepRawX
+                        if (abs(dxStep) >= dp(52)) {
                             cycleClockTheme(if (dxStep < 0) 1 else -1)
-                            lastStepX = ev.x
+                            lastStepRawX = ev.rawX
+                            steppedDuringDrag = true
                         }
                     }
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(longPressRunnable)
+                    if (ev.actionMasked == MotionEvent.ACTION_UP && isClockThemeEdit && !steppedDuringDrag) {
+                        val totalDx = ev.rawX - downRawX
+                        if (abs(totalDx) >= dp(26)) {
+                            cycleClockTheme(if (totalDx < 0) 1 else -1)
+                        }
+                    }
+                    clockTouchActive = false
                     v.parent?.requestDisallowInterceptTouchEvent(false)
                     true
                 }
@@ -2005,6 +2102,27 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         txtTimeCur?.text = formatTime(pos)
         txtTimeTotal?.text = formatTime(duration)
+
+        txtBottomBattery?.let { batView ->
+            val batIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = batIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = batIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+            val status = batIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+            val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else -1
+            val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+            batView.text = when {
+                pct < 0 -> ""
+                charging -> "⚡ BAT $pct% • CHARGING"
+                else -> "BAT $pct%"
+            }
+            batView.setTextColor(
+                when {
+                    ecoOn -> 0xFF6E6E74.toInt()
+                    charging -> Color.WHITE
+                    else -> 0xFFA4A4AC.toInt()
+                }
+            )
+        }
 
         if (!ecoOn && (isLyricMode || isLandscape)) {
             maybeFetchLyrics()
