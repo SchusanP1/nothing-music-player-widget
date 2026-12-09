@@ -138,8 +138,7 @@ class MediaListenerService : NotificationListenerService() {
         val i = Intent(this, LockScreenPlayerActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_NO_ANIMATION
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
         }
         startActivity(i)

@@ -137,7 +137,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var isLyricMode = false
     private var isLandscape = false
     private var isAlwaysOn = false
-    private var isExiting = false
     private var clockTouchActive = false
     private val nothingEaseOut = PathInterpolator(0.22f, 1f, 0.36f, 1f)
     private var outerRoot: FrameLayout? = null
@@ -164,7 +163,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action ?: return
             if (action == Intent.ACTION_USER_PRESENT) {
-                smoothExitAndFinish(swipeDirection = 0)
+                PocketMistouchController.syncState(this@LockScreenPlayerActivity)
+                restoreOriginalScreenTimeout()
+                finish()
             } else if (action == LocalLyricsFinder.ACTION_LYRICS_UPDATED) {
                 if (parsedLyrics.isEmpty() && !isPowerSaverActive() && (isLyricMode || isLandscape)) {
                     lastLyricsKey = ""
@@ -329,9 +330,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                         return true
                     }
                 } else if (abs(dy) > 120 && abs(dy) > abs(dx) && abs(velocityY) > 200) {
-                    // Swipe up or down smoothly dismisses the lock screen player
+                    // Swipe up or down dismisses using native Nothing OS transition
                     HapticHelper.click(this@LockScreenPlayerActivity, window.decorView)
-                    smoothExitAndFinish(swipeDirection = if (dy < 0) -1 else 1)
+                    PocketMistouchController.syncState(this@LockScreenPlayerActivity)
+                    restoreOriginalScreenTimeout()
+                    finish()
                     return true
                 }
                 return false
@@ -528,65 +531,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         applyAlwaysOnUi(animate = false)
 
         setContentView(outer)
-        playEnterAnimation(outer)
-    }
-
-    private fun playEnterAnimation(root: View) {
-        if (isPowerSaverActive()) {
-            root.alpha = 1f
-            root.scaleX = 1f
-            root.scaleY = 1f
-            root.translationY = 0f
-            return
-        }
-        root.alpha = 0f
-        root.scaleX = 0.955f
-        root.scaleY = 0.955f
-        root.translationY = dp(18).toFloat()
-        root.animate().cancel()
-        root.animate()
-            .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .translationY(0f)
-            .setDuration(420L)
-            .setInterpolator(nothingEaseOut)
-            .start()
-    }
-
-    private fun smoothExitAndFinish(swipeDirection: Int = 0) {
-        if (isExiting || isFinishing || isDestroyed) return
-        isExiting = true
-        PocketMistouchController.syncState(this)
-        restoreOriginalScreenTimeout()
-        val root = outerRoot
-        if (root == null || isPowerSaverActive()) {
-            finish()
-            @Suppress("DEPRECATION")
-            overridePendingTransition(0, 0)
-            return
-        }
-        val targetTransY = when {
-            swipeDirection < 0 -> -dp(76).toFloat()
-            swipeDirection > 0 -> dp(76).toFloat()
-            else -> 0f
-        }
-        val targetScale = if (swipeDirection == 0) 1.055f else 0.94f
-        val durationMs = if (swipeDirection == 0) 380L else 420L
-        root.animate().cancel()
-        root.animate()
-            .alpha(0f)
-            .translationY(targetTransY)
-            .scaleX(targetScale)
-            .scaleY(targetScale)
-            .setDuration(durationMs)
-            .setInterpolator(nothingEaseOut)
-            .withEndAction {
-                finish()
-                @Suppress("DEPRECATION")
-                overridePendingTransition(0, 0)
-            }
-            .start()
     }
 
     private fun toggleAlwaysOn(anchor: View) {
@@ -1103,14 +1047,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         setContentView(outer)
         updateSwipePages()
-        playEnterAnimation(outer)
     }
 
     private fun triggerDirectUnlock() {
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return
         km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() {
-                smoothExitAndFinish(swipeDirection = 0)
+                PocketMistouchController.syncState(this@LockScreenPlayerActivity)
+                restoreOriginalScreenTimeout()
+                finish()
             }
         })
     }
