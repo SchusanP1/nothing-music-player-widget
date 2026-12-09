@@ -116,6 +116,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private var isLyricMode = false
     private var isLandscape = false
+    private var isLandscapeAlwaysOn = false
+    private var landscapeContentGroup: View? = null
+    private var btnLandscapeAlwaysOn: TextView? = null
+    private var amoledShiftStep = 0
     private var isUserSeeking = false
     private var trackDurationMs = 0L
     private var lastArtRef: Bitmap? = null
@@ -146,6 +150,32 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             renderUi()
             val delay = if (WidgetState.isEcoMode(this@LockScreenPlayerActivity)) 3000L else 240L
             handler.postDelayed(this, delay)
+        }
+    }
+
+    private val amoledShiftRunnable = object : Runnable {
+        override fun run() {
+            if (!isLandscape || !isLandscapeAlwaysOn) return
+            val shifts = arrayOf(
+                Pair(0f, 0f),
+                Pair(5f, -3f),
+                Pair(7f, 2f),
+                Pair(3f, 6f),
+                Pair(-4f, 6f),
+                Pair(-7f, 1f),
+                Pair(-5f, -4f),
+                Pair(0f, -6f)
+            )
+            amoledShiftStep = (amoledShiftStep + 1) % shifts.size
+            val (dxDp, dyDp) = shifts[amoledShiftStep]
+            val dx = dxDp * resources.displayMetrics.density
+            val dy = dyDp * resources.displayMetrics.density
+            landscapeContentGroup?.animate()
+                ?.translationX(dx)
+                ?.translationY(dy)
+                ?.setDuration(1100L)
+                ?.start()
+            handler.postDelayed(this, 15_000L)
         }
     }
 
@@ -350,8 +380,125 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         lyricContainer?.addView(txtLyrics)
         splitRow.addView(lyricContainer)
 
+        landscapeContentGroup = splitRow
         outer.addView(splitRow)
+
+        val alwaysOnBtn = TextView(this).apply {
+            text = "STAY ON"
+            textSize = 11f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            minHeight = dp(34)
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            pivotX = 0f
+            pivotY = 0f
+            isClickable = true
+            isFocusable = true
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            ).apply {
+                leftMargin = dp(20)
+                topMargin = dp(18)
+            }
+            setOnClickListener {
+                toggleLandscapeAlwaysOn(it)
+            }
+        }
+        btnLandscapeAlwaysOn = alwaysOnBtn
+        outer.addView(alwaysOnBtn)
+        applyLandscapeAlwaysOnUi(animate = false)
+
         setContentView(outer)
+    }
+
+    private fun toggleLandscapeAlwaysOn(anchor: View) {
+        isLandscapeAlwaysOn = !isLandscapeAlwaysOn
+        if (isLandscapeAlwaysOn) {
+            HapticHelper.click(this, anchor)
+        } else {
+            HapticHelper.tick(this, anchor)
+        }
+        applyLandscapeAlwaysOnUi(animate = true)
+        applyScreenTimeoutForMode()
+    }
+
+    private fun applyLandscapeAlwaysOnUi(animate: Boolean) {
+        if (!isLandscape) {
+            isLandscapeAlwaysOn = false
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            handler.removeCallbacks(amoledShiftRunnable)
+            return
+        }
+        val btn = btnLandscapeAlwaysOn ?: return
+        if (isLandscapeAlwaysOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            btn.text = "ALWAYS ON"
+            btn.setTextColor(0x889E9EA4.toInt())
+            btn.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF101012.toInt())
+                setStroke(dp(1), 0x33FFFFFF)
+            }
+            val tx = -dp(12).toFloat()
+            val ty = -dp(10).toFloat()
+            if (animate) {
+                btn.animate()
+                    .translationX(tx)
+                    .translationY(ty)
+                    .scaleX(0.80f)
+                    .scaleY(0.80f)
+                    .alpha(0.32f)
+                    .setDuration(260L)
+                    .start()
+            } else {
+                btn.translationX = tx
+                btn.translationY = ty
+                btn.scaleX = 0.80f
+                btn.scaleY = 0.80f
+                btn.alpha = 0.32f
+            }
+            handler.removeCallbacks(amoledShiftRunnable)
+            handler.postDelayed(amoledShiftRunnable, 3000L)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            handler.removeCallbacks(amoledShiftRunnable)
+            amoledShiftStep = 0
+            btn.text = "STAY ON"
+            btn.setTextColor(Color.WHITE)
+            btn.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0x33FFFFFF)
+                setStroke(dp(1), 0x66FFFFFF)
+            }
+            if (animate) {
+                btn.animate()
+                    .translationX(0f)
+                    .translationY(0f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .alpha(0.92f)
+                    .setDuration(240L)
+                    .start()
+                landscapeContentGroup?.animate()
+                    ?.translationX(0f)
+                    ?.translationY(0f)
+                    ?.setDuration(300L)
+                    ?.start()
+            } else {
+                btn.translationX = 0f
+                btn.translationY = 0f
+                btn.scaleX = 1f
+                btn.scaleY = 1f
+                btn.alpha = 0.92f
+                landscapeContentGroup?.translationX = 0f
+                landscapeContentGroup?.translationY = 0f
+            }
+        }
     }
 
     /**
@@ -890,6 +1037,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     override fun onPause() {
         orientationListener?.disable()
         handler.removeCallbacks(refreshRunnable)
+        handler.removeCallbacks(amoledShiftRunnable)
+        if (isLandscapeAlwaysOn) {
+            isLandscapeAlwaysOn = false
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            applyLandscapeAlwaysOnUi(animate = false)
+        }
         restoreOriginalScreenTimeout()
         super.onPause()
     }
@@ -908,6 +1061,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         orientationListener?.disable()
         unlockGlowAnimator?.cancel()
         handler.removeCallbacks(clockThemeAutoHideRunnable)
+        handler.removeCallbacks(amoledShiftRunnable)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
         try {
             unregisterReceiver(unlockReceiver)
@@ -926,6 +1081,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         fun closeIfRunning() {
             activeInstance?.get()?.let { act ->
                 act.runOnUiThread {
+                    act.isLandscapeAlwaysOn = false
+                    act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     act.restoreOriginalScreenTimeout()
                     act.finish()
                 }
@@ -936,7 +1093,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun applyScreenTimeoutForMode() {
         if (!Settings.System.canWrite(this)) return
         try {
-        if (!isLyricMode) {
+        if (!isLyricMode && !(isLandscape && isLandscapeAlwaysOn)) {
             val timeoutMs = if (WidgetState.isEcoMode(this)) 5000 else 10000
             if (WidgetState.getSavedOriginalTimeout(this) < 0) {
                 val cur = Settings.System.getInt(contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 30000)
