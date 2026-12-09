@@ -312,15 +312,16 @@ object DotMatrixRenderer {
         lineGapPx: Int = 0
     ): Bitmap {
         val cleanLines = lines.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("00:00") }
-        val gridRows = if (rowHeightPx >= 80) 15 else 9
+        val gridRows = if (rowHeightPx >= 110) 17 else 9
         val cell = (rowHeightPx.toFloat() / gridRows).coerceAtLeast(2.2f)
-        val dotRadius = (cell * 0.365f).coerceAtLeast(1.1f)
+        val dotRadius = (cell * 0.395f).coerceAtLeast(1.1f)
 
         val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             setColor(Color.WHITE)
-            textSize = rowHeightPx * 0.96f
+            textSize = rowHeightPx * 0.98f
             typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
-            letterSpacing = 0.06f
+            letterSpacing = 0.08f
+            textScaleX = 1.10f
         }
         val fm = maskPaint.fontMetrics
         val textBoundsList = cleanLines.map { line ->

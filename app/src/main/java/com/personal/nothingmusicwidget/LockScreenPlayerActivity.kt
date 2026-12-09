@@ -53,6 +53,7 @@ import android.view.Window
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -142,7 +143,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var isLyricMode = false
     private var isLandscape = false
     private var isAlwaysOn = false
+    private var isExiting = false
     private var clockTouchActive = false
+    private val nothingEaseOut = PathInterpolator(0.22f, 1f, 0.36f, 1f)
     private var outerRoot: FrameLayout? = null
     private var landscapeContentGroup: View? = null
     private var btnAlwaysOn: TextView? = null
@@ -221,8 +224,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action ?: return
             if (action == Intent.ACTION_USER_PRESENT) {
-                restoreOriginalScreenTimeout()
-                finish()
+                smoothExitAndFinish(swipeDirection = 0)
             } else if (action == LocalLyricsFinder.ACTION_LYRICS_UPDATED) {
                 if (parsedLyrics.isEmpty() && !isPowerSaverActive() && (isLyricMode || isLandscape)) {
                     lastLyricsKey = ""
@@ -375,22 +377,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     if (dx < 0 && !isLyricMode) {
                         HapticHelper.tick(this@LockScreenPlayerActivity, window.decorView)
                         isLyricMode = true
-                        updateSwipePages()
+                        updateSwipePages(animated = true)
                         applyScreenTimeoutForMode()
                         maybeFetchLyrics()
                         return true
                     } else if (dx > 0 && isLyricMode) {
                         HapticHelper.tick(this@LockScreenPlayerActivity, window.decorView)
                         isLyricMode = false
-                        updateSwipePages()
+                        updateSwipePages(animated = true)
                         applyScreenTimeoutForMode()
                         return true
                     }
                 } else if (abs(dy) > 120 && abs(dy) > abs(dx) && abs(velocityY) > 200) {
-                    // Swipe up or down dismisses the lock screen player
+                    // Swipe up or down smoothly dismisses the lock screen player
                     HapticHelper.click(this@LockScreenPlayerActivity, window.decorView)
-                    restoreOriginalScreenTimeout()
-                    finish()
+                    smoothExitAndFinish(swipeDirection = if (dy < 0) -1 else 1)
                     return true
                 }
                 return false
@@ -587,6 +588,65 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         applyAlwaysOnUi(animate = false)
 
         setContentView(outer)
+        playEnterAnimation(outer)
+    }
+
+    private fun playEnterAnimation(root: View) {
+        if (isPowerSaverActive()) {
+            root.alpha = 1f
+            root.scaleX = 1f
+            root.scaleY = 1f
+            root.translationY = 0f
+            return
+        }
+        root.alpha = 0f
+        root.scaleX = 0.955f
+        root.scaleY = 0.955f
+        root.translationY = dp(18).toFloat()
+        root.animate().cancel()
+        root.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .translationY(0f)
+            .setDuration(420L)
+            .setInterpolator(nothingEaseOut)
+            .start()
+    }
+
+    private fun smoothExitAndFinish(swipeDirection: Int = 0) {
+        if (isExiting || isFinishing || isDestroyed) return
+        isExiting = true
+        stopPocketMistouchGuard(restoreBaseline = true)
+        restoreOriginalScreenTimeout()
+        val root = outerRoot
+        if (root == null || isPowerSaverActive()) {
+            finish()
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+            return
+        }
+        val targetTransY = when {
+            swipeDirection < 0 -> -dp(76).toFloat()
+            swipeDirection > 0 -> dp(76).toFloat()
+            else -> 0f
+        }
+        val targetScale = if (swipeDirection == 0) 1.055f else 0.94f
+        val durationMs = if (swipeDirection == 0) 380L else 420L
+        root.animate().cancel()
+        root.animate()
+            .alpha(0f)
+            .translationY(targetTransY)
+            .scaleX(targetScale)
+            .scaleY(targetScale)
+            .setDuration(durationMs)
+            .setInterpolator(nothingEaseOut)
+            .withEndAction {
+                finish()
+                @Suppress("DEPRECATION")
+                overridePendingTransition(0, 0)
+            }
+            .start()
     }
 
     private fun toggleAlwaysOn(anchor: View) {
@@ -765,7 +825,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.CENTER_HORIZONTAL
             ).apply {
-                topMargin = dp(52)
+                topMargin = dp(46)
             }
         }
         clockBox = cBox
@@ -775,9 +835,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                dp(15)
+                dp(19)
             ).apply {
-                bottomMargin = dp(6)
+                bottomMargin = dp(8)
             }
         }
         txtClockDate = TextView(this).apply {
@@ -792,7 +852,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                dp(58)
+                dp(86)
             ).apply {
                 topMargin = dp(2)
             }
@@ -1103,14 +1163,14 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         setContentView(outer)
         updateSwipePages()
+        playEnterAnimation(outer)
     }
 
     private fun triggerDirectUnlock() {
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return
         km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() {
-                restoreOriginalScreenTimeout()
-                finish()
+                smoothExitAndFinish(swipeDirection = 0)
             }
         })
     }
@@ -1422,6 +1482,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
+        fun dismissSmooth() {
+            rootCard.animate().cancel()
+            rootCard.animate()
+                .alpha(0f)
+                .scaleX(0.93f)
+                .scaleY(0.93f)
+                .translationY(dp(14).toFloat())
+                .setDuration(240L)
+                .setInterpolator(nothingEaseOut)
+                .withEndAction {
+                    if (dialog.isShowing) dialog.dismiss()
+                }
+                .start()
+        }
+
         val btnCancel = TextView(this).apply {
             text = "CANCEL"
             textSize = 11.5f
@@ -1441,7 +1516,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
             setOnClickListener {
                 HapticHelper.tick(this@LockScreenPlayerActivity, it)
-                dialog.dismiss()
+                dismissSmooth()
             }
         }
 
@@ -1467,7 +1542,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
             MusicWidgetProvider.updateAllWidgets(this)
             renderUi()
-            dialog.dismiss()
+            dismissSmooth()
         }
 
         actionRow.addView(btnCancel)
@@ -1480,7 +1555,19 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             setLayout(dp(312), WindowManager.LayoutParams.WRAP_CONTENT)
         }
         dialog.setOnDismissListener { handler.removeCallbacks(snapRunnable) }
+        rootCard.alpha = 0f
+        rootCard.scaleX = 0.92f
+        rootCard.scaleY = 0.92f
+        rootCard.translationY = dp(18).toFloat()
         dialog.show()
+        rootCard.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .translationY(0f)
+            .setDuration(340L)
+            .setInterpolator(nothingEaseOut)
+            .start()
         scrollView.post {
             scrollView.scrollTo(0, selectedIdx * itemH)
             updateWheelVisuals(selectedIdx * itemH)
@@ -1700,14 +1787,50 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateSwipePages() {
-        if (isLyricMode) {
-            normalContainer?.visibility = View.GONE
-            lyricContainer?.visibility = View.VISIBLE
-        } else {
-            normalContainer?.visibility = View.VISIBLE
-            lyricContainer?.visibility = View.GONE
+    private fun updateSwipePages(animated: Boolean = false) {
+        val norm = normalContainer
+        val lyr = lyricContainer
+        if (!animated || norm == null || lyr == null) {
+            if (isLyricMode) {
+                norm?.visibility = View.GONE
+                lyr?.visibility = View.VISIBLE
+                lyr?.alpha = 1f
+                lyr?.translationX = 0f
+            } else {
+                norm?.visibility = View.VISIBLE
+                norm?.alpha = 1f
+                norm?.translationX = 0f
+                lyr?.visibility = View.GONE
+            }
+            return
         }
+        val incoming: View = if (isLyricMode) lyr else norm
+        val outgoing: View = if (isLyricMode) norm else lyr
+        val dir = if (isLyricMode) 1f else -1f
+
+        outgoing.animate().cancel()
+        outgoing.animate()
+            .alpha(0f)
+            .translationX(-dir * dp(28))
+            .setDuration(240L)
+            .setInterpolator(nothingEaseOut)
+            .withEndAction {
+                outgoing.visibility = View.GONE
+                outgoing.alpha = 1f
+                outgoing.translationX = 0f
+            }
+            .start()
+
+        incoming.animate().cancel()
+        incoming.visibility = View.VISIBLE
+        incoming.alpha = 0f
+        incoming.translationX = dir * dp(28)
+        incoming.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(340L)
+            .setInterpolator(nothingEaseOut)
+            .start()
     }
 
     private fun clockThemes(): List<ClockTheme> = listOf(
@@ -2121,11 +2244,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             lastClockKey = clockKey
             if (theme.dotTime) {
                 val lines = if (theme.stackedTime) listOf(hourText, minText) else listOf(timeSingle)
-                val rowH = if (theme.stackedTime) dp(42) else dp(56)
-                val gap = if (theme.stackedTime) dp(7) else 0
+                val rowH = if (theme.stackedTime) dp(62) else dp(86)
+                val gap = if (theme.stackedTime) dp(8) else 0
                 imgClockTimeDots?.layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    if (theme.stackedTime) dp(91) else dp(56)
+                    if (theme.stackedTime) dp(132) else dp(86)
                 ).apply { topMargin = dp(2) }
                 imgClockTimeDots?.setImageBitmap(
                     DotMatrixRenderer.renderDotMatrixClockLines(
@@ -2142,7 +2265,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 imgClockDateDots?.setImageBitmap(
                     DotMatrixRenderer.renderDotMatrixClockLines(
                         lines = listOf(formattedDate),
-                        rowHeightPx = dp(13),
+                        rowHeightPx = dp(19),
                         color = theme.dateColor,
                         squareDots = theme.squareDots,
                         hollowRing = false
