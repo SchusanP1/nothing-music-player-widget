@@ -46,6 +46,7 @@ import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -135,6 +136,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var isLandscape = false
     private var isAlwaysOn = false
     private var clockTouchActive = false
+    private var outerRoot: FrameLayout? = null
     private var landscapeContentGroup: View? = null
     private var btnAlwaysOn: TextView? = null
     private var amoledShiftStep = 0
@@ -180,36 +182,94 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private val amoledShiftRunnable = object : Runnable {
         override fun run() {
             if (!isAlwaysOn) return
-            val shifts = arrayOf(
-                Pair(0f, 0f),
-                Pair(5f, -3f),
-                Pair(7f, 2f),
-                Pair(3f, 6f),
-                Pair(-4f, 6f),
-                Pair(-7f, 1f),
-                Pair(-5f, -4f),
-                Pair(0f, -6f)
-            )
-            amoledShiftStep = (amoledShiftStep + 1) % shifts.size
-            val (dxDp, dyDp) = shifts[amoledShiftStep]
-            val dx = dxDp * resources.displayMetrics.density
-            val dy = dyDp * resources.displayMetrics.density
+            if (clockTouchActive || isClockThemeEdit) {
+                handler.postDelayed(this, 5_000L)
+                return
+            }
+            val root = outerRoot ?: return
+            if (root.width <= 0 || root.height <= 0) {
+                handler.postDelayed(this, 2_000L)
+                return
+            }
+
+            amoledShiftStep++
+            val nx = kotlin.math.sin(amoledShiftStep * 0.67).toFloat()
+            val ny = kotlin.math.sin(amoledShiftStep * 1.13 + 0.9).toFloat()
+            val durationMs = 22_000L
+            val lin = LinearInterpolator()
+
             if (isLandscape) {
-                landscapeContentGroup?.animate()
-                    ?.translationX(dx)
-                    ?.translationY(dy)
-                    ?.setDuration(1100L)
-                    ?.start()
+                val grp = landscapeContentGroup ?: return
+                val padX = dp(10)
+                val padY = dp(12)
+                val minTx = (padX - grp.left).toFloat().coerceAtMost(0f)
+                val maxTx = (root.width - padX - grp.right).toFloat().coerceAtLeast(0f)
+                val minTy = (padY - grp.top).toFloat().coerceAtMost(0f)
+                val maxTy = (root.height - padY - grp.bottom).toFloat().coerceAtLeast(0f)
+                val tx = ((nx + 1f) * 0.5f) * (maxTx - minTx) + minTx
+                val ty = ((ny + 1f) * 0.5f) * (maxTy - minTy) + minTy
+                grp.animate().cancel()
+                grp.animate()
+                    .translationX(tx)
+                    .translationY(ty)
+                    .setDuration(durationMs)
+                    .setInterpolator(lin)
+                    .start()
             } else {
-                listOfNotNull(clockBox, cardContainer, btnUnlockRef, txtBottomBattery).forEach { target ->
+                // Keep lower portrait group (card + unlock glow + battery %) strictly inside screen bounds
+                val groupViews = listOfNotNull(cardContainer, btnUnlockRef, txtBottomBattery)
+                var grpMinTx = -dp(8).toFloat()
+                var grpMaxTx = dp(8).toFloat()
+                var grpMinTy = -dp(14).toFloat()
+                var grpMaxTy = dp(6).toFloat()
+                for (v in groupViews) {
+                    if (v.width <= 0 || v.height <= 0) continue
+                    grpMinTx = maxOf(grpMinTx, (dp(6) - v.left).toFloat())
+                    grpMaxTx = minOf(grpMaxTx, (root.width - dp(6) - v.right).toFloat())
+                    grpMinTy = maxOf(grpMinTy, (dp(16) - v.top).toFloat())
+                    grpMaxTy = minOf(grpMaxTy, (root.height - dp(6) - v.bottom).toFloat())
+                }
+                if (grpMinTx > grpMaxTx) {
+                    grpMinTx = 0f; grpMaxTx = 0f
+                }
+                if (grpMinTy > grpMaxTy) {
+                    grpMinTy = 0f; grpMaxTy = 0f
+                }
+                val cardTx = ((nx + 1f) * 0.5f) * (grpMaxTx - grpMinTx) + grpMinTx
+                val cardTy = ((ny + 1f) * 0.5f) * (grpMaxTy - grpMinTy) + grpMinTy
+                groupViews.forEach { target ->
+                    target.animate().cancel()
                     target.animate()
-                        .translationX(dx)
-                        .translationY(dy)
-                        .setDuration(1100L)
+                        .translationX(cardTx)
+                        .translationY(cardTy)
+                        .setDuration(durationMs)
+                        .setInterpolator(lin)
                         .start()
                 }
+
+                // Roam top clock softly across upper screen bounds (top <-> near card, left <-> right) without leaving screen
+                clockBox?.let { clk ->
+                    if (clk.width > 0 && clk.height > 0) {
+                        val clkMinTx = (dp(12) - clk.left).toFloat().coerceAtMost(0f)
+                        val clkMaxTx = (root.width - dp(12) - clk.right).toFloat().coerceAtLeast(0f)
+                        val cardTopNow = (cardContainer?.top?.toFloat() ?: (root.height * 0.34f)) + cardTy
+                        val clkMinTy = (dp(48) - clk.top).toFloat().coerceAtMost(0f)
+                        val clkMaxTy = (cardTopNow - dp(12) - clk.bottom).coerceAtLeast(clk.top.toFloat()) - clk.top
+                        val clkNx = kotlin.math.sin(amoledShiftStep * 0.91 + 0.5).toFloat()
+                        val clkNy = kotlin.math.cos(amoledShiftStep * 0.73).toFloat()
+                        val cTx = ((clkNx + 1f) * 0.5f) * (clkMaxTx - clkMinTx) + clkMinTx
+                        val cTy = ((clkNy + 1f) * 0.5f) * (maxOf(clkMinTy, clkMaxTy) - clkMinTy) + clkMinTy
+                        clk.animate().cancel()
+                        clk.animate()
+                            .translationX(cTx)
+                            .translationY(cTy)
+                            .setDuration(durationMs)
+                            .setInterpolator(lin)
+                            .start()
+                    }
+                }
             }
-            handler.postDelayed(this, 15_000L)
+            handler.postDelayed(this, durationMs)
         }
     }
 
@@ -347,6 +407,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }.apply {
             setBackgroundColor(Color.BLACK)
         }
+        outerRoot = outer
 
         imgCardBackdrop = ImageView(this).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -495,12 +556,13 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 val tx = if (isLandscape) -dp(12).toFloat() else -dp(6).toFloat()
                 val ty = if (isLandscape) -dp(10).toFloat() else -dp(6).toFloat()
                 if (animate) {
+                    it.animate().cancel()
                     it.animate()
                         .translationX(tx)
                         .translationY(ty)
                         .scaleX(0.80f)
                         .scaleY(0.80f)
-                        .alpha(0.32f)
+                        .alpha(0.28f)
                         .setDuration(260L)
                         .start()
                 } else {
@@ -508,31 +570,32 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     it.translationY = ty
                     it.scaleX = 0.80f
                     it.scaleY = 0.80f
-                    it.alpha = 0.32f
+                    it.alpha = 0.28f
                 }
             }
             handler.removeCallbacks(amoledShiftRunnable)
-            handler.postDelayed(amoledShiftRunnable, 3000L)
+            handler.postDelayed(amoledShiftRunnable, 1500L)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             handler.removeCallbacks(amoledShiftRunnable)
             amoledShiftStep = 0
             btn?.let {
                 it.text = "STAY ON"
-                it.setTextColor(Color.WHITE)
+                it.setTextColor(0xFF787880.toInt())
                 it.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 999f
-                    setColor(0x33FFFFFF)
-                    setStroke(dp(1), 0x66FFFFFF)
+                    setColor(0xFF0E0E11.toInt())
+                    setStroke(dp(1), 0x22FFFFFF)
                 }
                 if (animate) {
+                    it.animate().cancel()
                     it.animate()
                         .translationX(0f)
                         .translationY(0f)
                         .scaleX(1f)
                         .scaleY(1f)
-                        .alpha(0.92f)
+                        .alpha(0.52f)
                         .setDuration(240L)
                         .start()
                 } else {
@@ -540,7 +603,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     it.translationY = 0f
                     it.scaleX = 1f
                     it.scaleY = 1f
-                    it.alpha = 0.92f
+                    it.alpha = 0.52f
                 }
             }
             val resetViews = if (isLandscape) {
@@ -549,6 +612,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 listOfNotNull(clockBox, cardContainer, btnUnlockRef, txtBottomBattery)
             }
             resetViews.forEach { target ->
+                target.animate().cancel()
                 if (animate) {
                     target.animate()
                         .translationX(0f)
@@ -601,6 +665,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }.apply {
             setBackgroundColor(Color.BLACK)
         }
+        outerRoot = outer
 
         // Top-left Always-On toggle for vertical lock screen + AMOLED burn-in protection
         val alwaysOnBtn = TextView(this).apply {
@@ -2110,16 +2175,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val status = batIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
             val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else -1
             val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
-            batView.text = when {
-                pct < 0 -> ""
-                charging -> "⚡ BAT $pct% • CHARGING"
-                else -> "BAT $pct%"
-            }
+            batView.text = if (pct >= 0) "$pct%" else ""
             batView.setTextColor(
                 when {
                     ecoOn -> 0xFF6E6E74.toInt()
-                    charging -> Color.WHITE
-                    else -> 0xFFA4A4AC.toInt()
+                    charging -> 0xFFD8D8E0.toInt()
+                    else -> 0xFFA0A0A8.toInt()
                 }
             )
         }
