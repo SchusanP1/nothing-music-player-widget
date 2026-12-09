@@ -3,7 +3,7 @@ package com.personal.nothingmusicwidget
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.AlarmManager
-import android.app.AlertDialog
+import android.app.Dialog
 import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -42,12 +42,12 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.OrientationEventListener
 import android.view.View
+import android.view.Window
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.NumberPicker
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -81,16 +81,25 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val datePrefix: String,
         val dateSuffix: String,
         val datePillBg: Boolean,
-        val boxOutline: Boolean
+        val boxOutline: Boolean,
+        val stackedTime: Boolean = false,
+        val dotTime: Boolean = false,
+        val dotDate: Boolean = false,
+        val squareDots: Boolean = false,
+        val hollowDots: Boolean = false,
+        val dateInvertedPill: Boolean = false
     )
 
     private val handler = Handler(Looper.getMainLooper())
     private var imgCardBackdrop: ImageView? = null
     private var cardContainer: FrameLayout? = null
     private var clockBox: LinearLayout? = null
+    private var imgClockDateDots: ImageView? = null
+    private var imgClockTimeDots: ImageView? = null
     private var txtClockDate: TextView? = null
     private var txtClockTime: TextView? = null
     private var txtClockThemeHint: TextView? = null
+    private var lastClockKey: String = ""
     private var normalContainer: LinearLayout? = null
     private var lyricContainer: ScrollView? = null
     private var lyricLinesLayout: LinearLayout? = null
@@ -570,11 +579,33 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         }
         clockBox = cBox
+        imgClockDateDots = ImageView(this).apply {
+            visibility = View.GONE
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                dp(15)
+            ).apply {
+                bottomMargin = dp(6)
+            }
+        }
         txtClockDate = TextView(this).apply {
             textSize = 15f
             setTextColor(0xCCFFFFFF.toInt())
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
+        }
+        imgClockTimeDots = ImageView(this).apply {
+            visibility = View.GONE
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                dp(58)
+            ).apply {
+                topMargin = dp(2)
+            }
         }
         txtClockTime = TextView(this).apply {
             textSize = 74f
@@ -597,7 +628,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 topMargin = dp(6)
             }
         }
+        cBox.addView(imgClockDateDots)
         cBox.addView(txtClockDate)
+        cBox.addView(imgClockTimeDots)
         cBox.addView(txtClockTime)
         cBox.addView(txtClockThemeHint)
         attachClockTouchGestures(cBox)
@@ -662,6 +695,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val topSpacer = View(this).apply {
             layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
         }
+        val timerTopBtn = createSleepTimerButton().apply {
+            layoutParams = LinearLayout.LayoutParams(dp(34), dp(26)).apply {
+                marginEnd = dp(8)
+            }
+        }
         btnPowerSaver = FrameLayout(this).apply {
             background = pillDrawable(0x2EFFFFFF)
             layoutParams = LinearLayout.LayoutParams(dp(34), dp(26))
@@ -678,6 +716,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         topRow.addView(txtOutputPill)
         topRow.addView(topSpacer)
+        topRow.addView(timerTopBtn)
         topRow.addView(btnPowerSaver)
         content.addView(topRow)
 
@@ -807,23 +846,14 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         timeRow.addView(txtTimeTotal)
         content.addView(timeRow)
 
-        // Bottom Controls row inside card: Prev | Play/Pause | Next + Sleep Timer
-        val bottomRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        // Bottom Controls row inside card: Centered Prev | Play/Pause | Next (aligned vertically with fingerprint disc)
+        val controls = createPlaybackRow().apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
-        val controls = createPlaybackRow()
-        controls.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        val timerBtn = createSleepTimerButton()
-        timerBtn.layoutParams = LinearLayout.LayoutParams(dp(42), dp(38))
-
-        bottomRow.addView(controls)
-        bottomRow.addView(timerBtn)
-        content.addView(bottomRow)
+        content.addView(controls)
 
         card.addView(content)
         outer.addView(card)
@@ -960,11 +990,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         imgTimerCenter = ImageView(this).apply {
             setImageResource(R.drawable.ic_sleep_timer)
             layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
+                dp(14),
+                dp(14),
                 Gravity.CENTER
             )
-            setPadding(dp(8), dp(8), dp(8), dp(8))
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         btnTimerToggle?.addView(imgTimerCenter)
@@ -975,56 +1004,277 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val optionsMinutes = (0..120 step 5).toList()
         val labels = optionsMinutes.map { m ->
             when {
-                m == 0 -> "Off"
-                m < 60 -> "$m min"
-                m == 60 -> "1 hr"
-                m == 120 -> "2 hr"
-                else -> "1 hr ${m - 60} min"
-            }
-        }.toTypedArray()
-
-        val currentMins = if (WidgetState.isTimerEnabled(this)) WidgetState.getTimerMinutes(this) else 0
-        val currentIdx = optionsMinutes.indexOf(currentMins).coerceAtLeast(0)
-
-        val picker = NumberPicker(this).apply {
-            minValue = 0
-            maxValue = labels.size - 1
-            displayedValues = labels
-            value = currentIdx
-            wrapSelectorWheel = false
-            isHapticFeedbackEnabled = true
-            setOnValueChangedListener { view, _, _ ->
-                HapticHelper.tick(this@LockScreenPlayerActivity, view)
+                m == 0 -> "OFF"
+                m < 60 -> "${m.toString().padStart(2, '0')} MIN"
+                m == 60 -> "1 HR"
+                m == 120 -> "2 HR"
+                else -> "1 HR ${m - 60} MIN"
             }
         }
 
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Sleep Timer")
-            .setView(picker)
-            .setPositiveButton("Set") { _, _ ->
-                HapticHelper.click(this@LockScreenPlayerActivity, btnTimerToggle)
-                val chosenMins = optionsMinutes[picker.value]
-                if (chosenMins == 0) {
-                    WidgetState.setTimerState(this, false, WidgetState.getTimerMinutes(this), 0L)
-                } else {
-                    val endMs = System.currentTimeMillis() + chosenMins * 60_000L
-                    WidgetState.setTimerState(this, true, chosenMins, endMs)
-                    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                    val pi = PendingIntent.getBroadcast(
-                        this,
-                        99,
-                        Intent(this, MusicWidgetProvider::class.java).apply {
-                            action = MusicWidgetProvider.ACTION_TIMER_EXPIRED
-                        },
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    alarmManager.set(AlarmManager.RTC_WAKEUP, endMs, pi)
-                }
-                MusicWidgetProvider.updateAllWidgets(this)
-                renderUi()
+        val currentMins = if (WidgetState.isTimerEnabled(this)) WidgetState.getTimerMinutes(this) else 0
+        var selectedIdx = optionsMinutes.indexOf(currentMins).coerceAtLeast(0)
+
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val rootCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+        }
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = dp(12)
+            }
+        }
+        val titleView = TextView(this).apply {
+            text = "SLEEP TIMER"
+            textSize = 12f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.16f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val txtLiveBadge = TextView(this).apply {
+            text = labels[selectedIdx]
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.10f
+            setTextColor(if (selectedIdx == 0) 0xFF909098.toInt() else Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF16161B.toInt())
+                setStroke(dp(1), 0xFF32323A.toInt())
+            }
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+        }
+        headerRow.addView(titleView)
+        headerRow.addView(txtLiveBadge)
+        rootCard.addView(headerRow)
+
+        val topDivider = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(1)
+            ).apply {
+                bottomMargin = dp(10)
+            }
+            setBackgroundColor(0xFF202026.toInt())
+        }
+        rootCard.addView(topDivider)
+
+        val itemH = dp(42)
+        val wheelH = itemH * 5
+        val wheelFrame = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                wheelH
+            ).apply {
+                bottomMargin = dp(14)
+            }
+        }
+
+        // Pure B&W center selection highlight band
+        val centerBand = View(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                itemH,
+                Gravity.CENTER
+            )
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(14).toFloat()
+                setColor(0x16FFFFFF)
+                setStroke(dp(1), 0x80FFFFFF.toInt())
+            }
+        }
+        wheelFrame.addView(centerBand)
+
+        val btnSet = TextView(this).apply {
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setTextColor(Color.BLACK)
+            background = pillDrawable(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f)
+        }
+
+        val itemViews = mutableListOf<TextView>()
+        val wheelList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        wheelList.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(1, itemH * 2) })
+
+        val scrollView = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        fun updateWheelVisuals(curScrollY: Int) {
+            val active = ((curScrollY + itemH / 2) / itemH).coerceIn(0, labels.lastIndex)
+            if (active != selectedIdx) {
+                selectedIdx = active
+                HapticHelper.tick(this@LockScreenPlayerActivity, scrollView)
+            }
+            txtLiveBadge.text = labels[selectedIdx]
+            txtLiveBadge.setTextColor(if (selectedIdx == 0) 0xFF909098.toInt() else Color.WHITE)
+            btnSet.text = if (selectedIdx == 0) "TURN OFF" else "SET ${labels[selectedIdx]}"
+
+            itemViews.forEachIndexed { idx, tv ->
+                val dist = abs(idx * itemH - curScrollY) / itemH.toFloat()
+                when {
+                    dist < 0.45f -> {
+                        tv.setTextColor(Color.WHITE)
+                        tv.textSize = 18f
+                        tv.alpha = 1.0f
+                    }
+                    dist < 1.45f -> {
+                        tv.setTextColor(0xFF9A9AA2.toInt())
+                        tv.textSize = 14f
+                        tv.alpha = 0.72f
+                    }
+                    else -> {
+                        tv.setTextColor(0xFF4C4C54.toInt())
+                        tv.textSize = 12f
+                        tv.alpha = 0.34f
+                    }
+                }
+            }
+        }
+
+        labels.forEachIndexed { idx, label ->
+            val rowTv = TextView(this).apply {
+                text = label
+                gravity = Gravity.CENTER
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                letterSpacing = 0.10f
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    itemH
+                )
+                setOnClickListener {
+                    scrollView.smoothScrollTo(0, idx * itemH)
+                }
+            }
+            itemViews.add(rowTv)
+            wheelList.addView(rowTv)
+        }
+        wheelList.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(1, itemH * 2) })
+        scrollView.addView(wheelList)
+
+        val snapRunnable = Runnable {
+            val targetIdx = ((scrollView.scrollY + itemH / 2) / itemH).coerceIn(0, labels.lastIndex)
+            scrollView.smoothScrollTo(0, targetIdx * itemH)
+        }
+        scrollView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            updateWheelVisuals(scrollY)
+            handler.removeCallbacks(snapRunnable)
+            handler.postDelayed(snapRunnable, 95L)
+        }
+        scrollView.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+                handler.removeCallbacks(snapRunnable)
+                handler.postDelayed(snapRunnable, 90L)
+            }
+            false
+        }
+
+        wheelFrame.addView(scrollView)
+        rootCard.addView(wheelFrame)
+
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val btnCancel = TextView(this).apply {
+            text = "CANCEL"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setTextColor(0xFFC4C4CC.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF141418.toInt())
+                setStroke(dp(1), 0xFF303038.toInt())
+            }
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(10)
+            }
+            setOnClickListener {
+                HapticHelper.tick(this@LockScreenPlayerActivity, it)
+                dialog.dismiss()
+            }
+        }
+
+        btnSet.setOnClickListener {
+            HapticHelper.heavy(this@LockScreenPlayerActivity, btnTimerToggle)
+            val chosenMins = optionsMinutes[selectedIdx]
+            if (chosenMins == 0) {
+                WidgetState.setTimerState(this, false, WidgetState.getTimerMinutes(this), 0L)
+            } else {
+                val endMs = System.currentTimeMillis() + chosenMins * 60_000L
+                WidgetState.setTimerState(this, true, chosenMins, endMs)
+                val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                val pi = PendingIntent.getBroadcast(
+                    this,
+                    99,
+                    Intent(this, MusicWidgetProvider::class.java).apply {
+                        action = MusicWidgetProvider.ACTION_TIMER_EXPIRED
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                alarmManager.set(AlarmManager.RTC_WAKEUP, endMs, pi)
+            }
+            MusicWidgetProvider.updateAllWidgets(this)
+            renderUi()
+            dialog.dismiss()
+        }
+
+        actionRow.addView(btnCancel)
+        actionRow.addView(btnSet)
+        rootCard.addView(actionRow)
+
+        dialog.setContentView(rootCard)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(dp(312), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.setOnDismissListener { handler.removeCallbacks(snapRunnable) }
+        dialog.show()
+        scrollView.post {
+            scrollView.scrollTo(0, selectedIdx * itemH)
+            updateWheelVisuals(selectedIdx * itemH)
+        }
     }
 
     private fun setupStrictHorizontalListener() {
@@ -1271,6 +1521,193 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             dateSuffix = " ]",
             datePillBg = false,
             boxOutline = true
+        ),
+        ClockTheme(
+            name = "N-Dot 5x7",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 66f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = Color.WHITE,
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.14f,
+            datePattern = "EEE · dd MMM",
+            uppercaseDate = true,
+            datePrefix = "[ ",
+            dateSuffix = " ]",
+            datePillBg = false,
+            boxOutline = false,
+            dotTime = true
+        ),
+        ClockTheme(
+            name = "N-Dot Pixel",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 66f,
+            dateSizeSp = 11f,
+            timeColor = Color.WHITE,
+            dateColor = Color.WHITE,
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.14f,
+            datePattern = "EEEE // dd MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = true,
+            boxOutline = false,
+            dotTime = true,
+            squareDots = true
+        ),
+        ClockTheme(
+            name = "N-Dot Stacked",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 64f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = 0xD9FFFFFF.toInt(),
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.14f,
+            datePattern = "EEE dd MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = false,
+            boxOutline = false,
+            stackedTime = true,
+            dotTime = true
+        ),
+        ClockTheme(
+            name = "N-Dot Halo",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
+            timeSizeSp = 66f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = Color.WHITE,
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.12f,
+            datePattern = "EEE · dd.MM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = true,
+            boxOutline = false,
+            dotTime = true,
+            hollowDots = true
+        ),
+        ClockTheme(
+            name = "N-Dot Full",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 64f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = 0xE6FFFFFF.toInt(),
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.12f,
+            datePattern = "EEE dd MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = false,
+            boxOutline = false,
+            dotTime = true,
+            dotDate = true
+        ),
+        ClockTheme(
+            name = "N-Dot Ledger",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 64f,
+            dateSizeSp = 11f,
+            timeColor = Color.WHITE,
+            dateColor = Color.BLACK,
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.14f,
+            datePattern = "EEE · dd MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = true,
+            boxOutline = true,
+            dotTime = true,
+            squareDots = true,
+            dateInvertedPill = true
+        ),
+        ClockTheme(
+            name = "N-Dot Matrix Stack",
+            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 64f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = 0xE6FFFFFF.toInt(),
+            timeLetterSpacing = 0.04f,
+            dateLetterSpacing = 0.12f,
+            datePattern = "EEEE dd MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = false,
+            boxOutline = false,
+            stackedTime = true,
+            dotTime = true,
+            dotDate = true,
+            squareDots = true
+        ),
+        ClockTheme(
+            name = "Nothing Tall",
+            timeFont = Typeface.create("sans-serif-condensed", Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 82f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = 0xE0FFFFFF.toInt(),
+            timeLetterSpacing = -0.04f,
+            dateLetterSpacing = 0.16f,
+            datePattern = "EEE · dd.MM",
+            uppercaseDate = true,
+            datePrefix = "[ ",
+            dateSuffix = " ]",
+            datePillBg = false,
+            boxOutline = false
+        ),
+        ClockTheme(
+            name = "Nothing Stacked",
+            timeFont = Typeface.create("sans-serif-thin", Typeface.NORMAL),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
+            timeSizeSp = 54f,
+            dateSizeSp = 11.5f,
+            timeColor = Color.WHITE,
+            dateColor = 0xCCFFFFFF.toInt(),
+            timeLetterSpacing = 0.08f,
+            dateLetterSpacing = 0.12f,
+            datePattern = "EEEE · d MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = true,
+            boxOutline = false,
+            stackedTime = true
+        ),
+        ClockTheme(
+            name = "Minimal Swiss",
+            timeFont = Typeface.create("sans-serif-light", Typeface.NORMAL),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            timeSizeSp = 72f,
+            dateSizeSp = 11f,
+            timeColor = Color.WHITE,
+            dateColor = 0xD9FFFFFF.toInt(),
+            timeLetterSpacing = 0.10f,
+            dateLetterSpacing = 0.15f,
+            datePattern = "EEE / d MMM",
+            uppercaseDate = true,
+            datePrefix = "",
+            dateSuffix = "",
+            datePillBg = false,
+            boxOutline = true
         )
     )
 
@@ -1357,8 +1794,63 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val base = if (theme.uppercaseDate) it.uppercase(Locale.getDefault()) else it
             "${theme.datePrefix}$base${theme.dateSuffix}"
         }
-        txtClockDate?.text = formattedDate
-        txtClockTime?.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
+        val hourText = SimpleDateFormat("HH", Locale.getDefault()).format(now)
+        val minText = SimpleDateFormat("mm", Locale.getDefault()).format(now)
+        val timeSingle = "$hourText:$minText"
+
+        if (theme.dotDate) {
+            imgClockDateDots?.visibility = View.VISIBLE
+            txtClockDate?.visibility = View.GONE
+        } else {
+            imgClockDateDots?.visibility = View.GONE
+            txtClockDate?.visibility = View.VISIBLE
+            txtClockDate?.text = formattedDate
+        }
+
+        if (theme.dotTime) {
+            imgClockTimeDots?.visibility = View.VISIBLE
+            txtClockTime?.visibility = View.GONE
+        } else {
+            imgClockTimeDots?.visibility = View.GONE
+            txtClockTime?.visibility = View.VISIBLE
+            txtClockTime?.text = if (theme.stackedTime) "$hourText\n$minText" else timeSingle
+            txtClockTime?.setLineSpacing(0f, if (theme.stackedTime) 0.84f else 1.0f)
+        }
+
+        val clockKey = "$idx|$timeSingle|$formattedDate"
+        if (lastClockKey != clockKey) {
+            lastClockKey = clockKey
+            if (theme.dotTime) {
+                val lines = if (theme.stackedTime) listOf(hourText, minText) else listOf(timeSingle)
+                val rowH = if (theme.stackedTime) dp(42) else dp(56)
+                val gap = if (theme.stackedTime) dp(7) else 0
+                imgClockTimeDots?.layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    if (theme.stackedTime) dp(91) else dp(56)
+                ).apply { topMargin = dp(2) }
+                imgClockTimeDots?.setImageBitmap(
+                    DotMatrixRenderer.renderDotMatrixClockLines(
+                        lines = lines,
+                        rowHeightPx = rowH,
+                        color = theme.timeColor,
+                        squareDots = theme.squareDots,
+                        hollowRing = theme.hollowDots,
+                        lineGapPx = gap
+                    )
+                )
+            }
+            if (theme.dotDate) {
+                imgClockDateDots?.setImageBitmap(
+                    DotMatrixRenderer.renderDotMatrixClockLines(
+                        lines = listOf(formattedDate),
+                        rowHeightPx = dp(13),
+                        color = theme.dateColor,
+                        squareDots = theme.squareDots,
+                        hollowRing = false
+                    )
+                )
+            }
+        }
 
         if (lastAppliedClockTheme != idx) {
             lastAppliedClockTheme = idx
@@ -1373,12 +1865,19 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 textSize = theme.dateSizeSp
                 setTextColor(theme.dateColor)
                 letterSpacing = theme.dateLetterSpacing
-                if (theme.datePillBg) {
-                    background = pillDrawable(0x26FFFFFF)
-                    setPadding(dp(12), dp(4), dp(12), dp(4))
-                } else {
-                    background = null
-                    setPadding(0, 0, 0, 0)
+                when {
+                    theme.dateInvertedPill -> {
+                        background = pillDrawable(Color.WHITE)
+                        setPadding(dp(12), dp(4), dp(12), dp(4))
+                    }
+                    theme.datePillBg -> {
+                        background = pillDrawable(0x26FFFFFF)
+                        setPadding(dp(12), dp(4), dp(12), dp(4))
+                    }
+                    else -> {
+                        background = null
+                        setPadding(0, 0, 0, 0)
+                    }
                 }
             }
             clockBox?.background = when {
@@ -1465,6 +1964,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         imgCardBackdrop?.visibility = if (ecoOn) View.GONE else View.VISIBLE
         imgAlbum.visibility = if (ecoOn) View.GONE else View.VISIBLE
+        imgClockTimeDots?.alpha = if (ecoOn) 0.65f else 1f
+        imgClockDateDots?.alpha = if (ecoOn) 0.58f else 1f
         txtClockTime?.alpha = if (ecoOn) 0.65f else 1f
         txtClockDate?.alpha = if (ecoOn) 0.58f else 1f
         txtSong?.alpha = if (ecoOn) 0.72f else 1f

@@ -59,6 +59,13 @@ object DotMatrixRenderer {
         ')' to intArrayOf(0b01000, 0b00100, 0b00010, 0b00010, 0b00010, 0b00100, 0b01000),
         '\'' to intArrayOf(0b00100, 0b00100, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000),
         '%' to intArrayOf(0b11001, 0b11010, 0b00010, 0b00100, 0b01000, 0b01011, 0b10011),
+        ':' to intArrayOf(0b00000, 0b00100, 0b00100, 0b00000, 0b00100, 0b00100, 0b00000),
+        '/' to intArrayOf(0b00001, 0b00010, 0b00010, 0b00100, 0b01000, 0b01000, 0b10000),
+        ',' to intArrayOf(0b00000, 0b00000, 0b00000, 0b00000, 0b00100, 0b00100, 0b01000),
+        '·' to intArrayOf(0b00000, 0b00000, 0b00000, 0b00100, 0b00000, 0b00000, 0b00000),
+        '•' to intArrayOf(0b00000, 0b00000, 0b01100, 0b01100, 0b00000, 0b00000, 0b00000),
+        '[' to intArrayOf(0b01110, 0b01000, 0b01000, 0b01000, 0b01000, 0b01000, 0b01110),
+        ']' to intArrayOf(0b01110, 0b00010, 0b00010, 0b00010, 0b00010, 0b00010, 0b01110),
         ' ' to intArrayOf(0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000)
     )
 
@@ -288,6 +295,93 @@ object DotMatrixRenderer {
             cursorX += charAdvance
         }
 
+        return out
+    }
+
+    /**
+     * Renders centered Nothing 5x7 dot-matrix text lines sized cleanly at 1:1 physical pixels
+     * for lock-screen dot-matrix clocks and dates (circle, square micro-LED, or hollow ring dots).
+     */
+    fun renderDotMatrixClockLines(
+        lines: List<String>,
+        rowHeightPx: Int,
+        color: Int = Color.WHITE,
+        squareDots: Boolean = false,
+        hollowRing: Boolean = false,
+        lineGapPx: Int = 0
+    ): Bitmap {
+        val cleanLines = lines.map { it.uppercase() }.ifEmpty { listOf("00:00") }
+        val cell = (rowHeightPx.toFloat() / 7f).coerceAtLeast(2f)
+        val radius = (cell * 0.40f).coerceAtLeast(1.2f)
+
+        fun linePixelWidth(s: String): Float {
+            if (s.isEmpty()) return cell
+            var w = 0f
+            for (i in s.indices) {
+                val cols = if (s[i] == ':' || s[i] == '·') 3f else 5f
+                w += cols * cell
+                if (i < s.lastIndex) w += cell * 1.4f
+            }
+            return w
+        }
+
+        val maxW = cleanLines.maxOf { linePixelWidth(it) }
+        val padX = cell * 1.2f
+        val bmpW = (maxW + padX * 2f).toInt().coerceAtLeast(rowHeightPx)
+        val bmpH = (cleanLines.size * rowHeightPx + (cleanLines.size - 1).coerceAtLeast(0) * lineGapPx)
+            .coerceAtLeast(rowHeightPx)
+
+        val out = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            if (hollowRing) {
+                style = Paint.Style.STROKE
+                strokeWidth = (radius * 0.48f).coerceAtLeast(1.4f)
+            } else {
+                style = Paint.Style.FILL
+            }
+        }
+
+        val drawR = if (hollowRing) radius * 0.88f else radius
+
+        cleanLines.forEachIndexed { lineIdx, s ->
+            val topY = lineIdx * (rowHeightPx + lineGapPx).toFloat()
+            val lw = linePixelWidth(s)
+            var cursorX = (bmpW - lw) * 0.5f
+
+            for (ch in s) {
+                val narrow = (ch == ':' || ch == '·')
+                val glyph = GLYPHS[ch] ?: GLYPHS[' ']!!
+                val startCol = if (narrow) 1 else 0
+                val endCol = if (narrow) 4 else 5
+
+                for (r in 0 until 7) {
+                    val rowBits = glyph[r]
+                    val cy = topY + (r + 0.5f) * cell
+                    for (col in startCol until endCol) {
+                        if ((rowBits shr (4 - col)) and 1 == 1) {
+                            val cx = cursorX + (col - startCol + 0.5f) * cell
+                            if (squareDots) {
+                                canvas.drawRoundRect(
+                                    cx - drawR,
+                                    cy - drawR,
+                                    cx + drawR,
+                                    cy + drawR,
+                                    drawR * 0.28f,
+                                    drawR * 0.28f,
+                                    paint
+                                )
+                            } else {
+                                canvas.drawCircle(cx, cy, drawR, paint)
+                            }
+                        }
+                    }
+                }
+                val cols = if (narrow) 3f else 5f
+                cursorX += cols * cell + cell * 1.4f
+            }
+        }
         return out
     }
 

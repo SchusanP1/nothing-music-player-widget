@@ -14,7 +14,6 @@ import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -23,6 +22,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -74,14 +74,20 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.BLACK
+        window.navigationBarColor = Color.BLACK
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
         setContentView(R.layout.activity_main)
 
         txtStatus = findViewById(R.id.txt_status)
         txtStatus.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(18).toFloat()
-            setColor(0xFF141418.toInt())
-            setStroke(dp(1), 0xFF282830.toInt())
+            setColor(0xFF0A0A0C.toInt())
+            setStroke(dp(1), 0xFF28282F.toInt())
         }
 
         tileNotif = initTile(R.id.tile_notification, R.drawable.ic_grid_notif, "Notification Access") {
@@ -147,9 +153,17 @@ class MainActivity : AppCompatActivity() {
             refreshStatus()
         }
 
-        findViewById<Button>(R.id.btn_pick_lyrics_folder).setOnClickListener {
-            HapticHelper.click(this, it)
-            folderPickerLauncher.launch(null)
+        findViewById<TextView>(R.id.btn_pick_lyrics_folder).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF0D0D10.toInt())
+                setStroke(dp(1), 0xFF3A3A42.toInt())
+            }
+            setOnClickListener {
+                HapticHelper.click(this@MainActivity, it)
+                folderPickerLauncher.launch(null)
+            }
         }
     }
 
@@ -223,18 +237,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         val txtTitle = TextView(this).apply {
-            text = titleText
-            textSize = 14f
+            text = titleText.uppercase()
+            textSize = 12.5f
             setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.05f
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
 
         val txtSub = TextView(this).apply {
             text = ""
-            textSize = 11.5f
-            setTextColor(0xFF9E9EA8.toInt())
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            letterSpacing = 0.03f
+            setTextColor(0xFF8C8C94.toInt())
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(
@@ -255,34 +272,54 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleTile(refs: TileRefs, subtitle: String, isActive: Boolean, isNeeded: Boolean = false) {
-        refs.subtitle.text = subtitle
+        refs.subtitle.text = subtitle.uppercase()
         refs.container.background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(20).toFloat()
-            setColor(if (isActive) 0xFF1A1A20.toInt() else 0xFF131317.toInt())
+            setColor(
+                when {
+                    isActive -> 0xFF141418.toInt()
+                    isNeeded -> 0xFF09090B.toInt()
+                    else -> 0xFF0B0B0E.toInt()
+                }
+            )
             setStroke(
                 dp(1),
                 when {
-                    isActive -> 0x99FFFFFF.toInt()
-                    isNeeded -> 0x66D71921.toInt()
-                    else -> 0xFF282830.toInt()
+                    isActive -> 0xCCFFFFFF.toInt()
+                    isNeeded -> 0x70FFFFFF.toInt()
+                    else -> 0xFF26262C.toInt()
                 }
             )
         }
         refs.dot.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(
-                when {
-                    isActive -> 0xFFFFFFFF.toInt()
-                    isNeeded -> 0xFFD71921.toInt()
-                    else -> 0xFF5A5A62.toInt()
-                }
-            )
+            if (isActive) {
+                setColor(0xFFFFFFFF.toInt())
+            } else if (isNeeded) {
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(2), 0xFFFFFFFF.toInt())
+            } else {
+                setColor(0xFF4C4C54.toInt())
+            }
         }
         refs.iconBg.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(if (isActive) 0xFF2E2E38.toInt() else 0xFF202026.toInt())
+            if (isActive) {
+                setColor(0xFFFFFFFF.toInt())
+            } else {
+                setColor(0xFF17171C.toInt())
+                if (isNeeded) setStroke(dp(1), 0x55FFFFFF.toInt())
+            }
         }
+        refs.icon.setColorFilter(if (isActive) Color.BLACK else Color.WHITE)
+        refs.subtitle.setTextColor(
+            when {
+                isActive -> 0xFFDADAE0.toInt()
+                isNeeded -> 0xFFFFFFFF.toInt()
+                else -> 0xFF7E7E86.toInt()
+            }
+        )
     }
 
     private fun refreshStatus() {
@@ -375,8 +412,8 @@ class MainActivity : AppCompatActivity() {
         val folder = LocalLyricsFinder.getLyricsFolder(this)
         val files = LocalLyricsFinder.listSavedLyricFiles(this)
         if (files.isEmpty()) {
-            AlertDialog.Builder(this)
-                .setTitle("NothingMusicLyrics Folder")
+            AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("NOTHING MUSIC LYRICS")
                 .setMessage(
                     "Folder location:\n${folder.absolutePath}\n\n" +
                         "No saved lyrics files yet. Play any song (online or with local lyrics) or tap 'Extract Lyrics' to populate this folder automatically."
@@ -387,38 +424,40 @@ class MainActivity : AppCompatActivity() {
         }
 
         val labels = files.map { f -> "${f.nameWithoutExtension} (.${f.extension})" }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Saved Lyrics (${files.size} songs)")
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("SAVED LYRICS (${files.size})")
             .setItems(labels) { _, which ->
                 showLyricFilePreview(files[which])
             }
-            .setNeutralButton("Folder Path") { _, _ ->
-                AlertDialog.Builder(this)
-                    .setTitle("NothingMusicLyrics Folder")
+            .setNeutralButton("FOLDER PATH") { _, _ ->
+                AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("NOTHING MUSIC LYRICS")
                     .setMessage("All downloaded & extracted lyrics are stored here:\n\n${folder.absolutePath}")
                     .setPositiveButton("OK", null)
                     .show()
             }
-            .setPositiveButton("Close", null)
+            .setPositiveButton("CLOSE", null)
             .show()
     }
 
     private fun showLyricFilePreview(file: File) {
         val content = runCatching { file.readText(Charsets.UTF_8) }.getOrElse { "Could not read file" }
         val scroll = ScrollView(this).apply {
-            setPadding(dp(20), dp(12), dp(20), dp(12))
+            setBackgroundColor(Color.BLACK)
+            setPadding(dp(20), dp(14), dp(20), dp(14))
         }
         val tv = TextView(this).apply {
             text = content
-            textSize = 13.5f
+            textSize = 12.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
             setTextColor(Color.WHITE)
-            setLineSpacing(6f, 1.2f)
+            setLineSpacing(6f, 1.25f)
         }
         scroll.addView(tv)
-        AlertDialog.Builder(this)
-            .setTitle(file.nameWithoutExtension)
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle(file.nameWithoutExtension.uppercase())
             .setView(scroll)
-            .setPositiveButton("Close", null)
+            .setPositiveButton("CLOSE", null)
             .show()
     }
 

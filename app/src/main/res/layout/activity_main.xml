@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#09090B"
+    android:background="#000000"
     android:clipToPadding="false"
     android:padding="16dp">
 
@@ -37,19 +37,22 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.12"
                     android:text="NOTHING MUSIC PLAYER"
                     android:textColor="#FFFFFF"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Dot Widget • Lock Overlay • Offline &amp; Synced Lyrics"
-                    android:textColor="#9898A0"
-                    android:textSize="11.5sp" />
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="monospace"
+                    android:letterSpacing="0.06"
+                    android:text="DOT WIDGET // LOCK OVERLAY // LYRICS"
+                    android:textColor="#8A8A92"
+                    android:textSize="10.5sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -59,12 +62,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            android:background="#141418"
-            android:lineSpacingExtra="3dp"
+            android:background="#0A0A0C"
+            android:fontFamily="monospace"
+            android:lineSpacingExtra="4dp"
             android:padding="14dp"
             android:text="Checking permissions..."
-            android:textColor="#D8D8DF"
-            android:textSize="12.5sp" />
+            android:textColor="#E2E2E8"
+            android:textSize="11.5sp" />
 
         <!-- Row 1: Top 2 Square Cards -->
         <LinearLayout
@@ -154,19 +158,33 @@
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <Button
+        <TextView
             android:id="@+id/btn_pick_lyrics_folder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Pick External .lrc Folder (Optional)" />
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:letterSpacing="0.09"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="PICK EXTERNAL .LRC FOLDER (OPTIONAL)"
+            android:textColor="#FFFFFF"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:layout_marginBottom="12dp"
-            android:text="How to add widget:\n1. Long-press your home or lock screen -> Widgets / Customize.\n2. Select 'Nothing Music Player' -> 'eQuilibrium Dot Player (4x2)'."
-            android:textColor="#8A8A94"
-            android:textSize="12sp" />
+            android:fontFamily="monospace"
+            android:lineSpacingExtra="3dp"
+            android:text="HOW TO ADD WIDGET:\n1. Long-press home or lock screen -> Widgets.\n2. Select 'Nothing Music Player' -> 'eQuilibrium Dot Player (4x2)'."
+            android:textColor="#7A7A82"
+            android:textSize="11sp" />
     </LinearLayout>
 </ScrollView>
