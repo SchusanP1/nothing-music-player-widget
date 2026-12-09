@@ -447,7 +447,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(24).toFloat()
             setColor(Color.parseColor("#141414"))
-            setStroke(dp(1), Color.parseColor("#2A2A2A"))
         }
     }
 
@@ -1732,18 +1731,18 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         ClockTheme(
             name = "Nothing Mono",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 66f,
             dateSizeSp = 12f,
             timeColor = Color.WHITE,
-            dateColor = Color.WHITE,
+            dateColor = 0xAAFFFFFF.toInt(),
             timeLetterSpacing = 0.06f,
             dateLetterSpacing = 0.12f,
             datePattern = "EEEE · dd MMM",
             uppercaseDate = true,
             datePrefix = "",
             dateSuffix = "",
-            datePillBg = true,
+            datePillBg = false,
             boxOutline = false
         ),
         ClockTheme(
@@ -1802,9 +1801,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             timeFont = Typeface.create("sans-serif-black", Typeface.BOLD),
             dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 70f,
-            dateSizeSp = 12.5f,
+            dateSizeSp = 12f,
             timeColor = Color.WHITE,
-            dateColor = 0xB8FFFFFF.toInt(),
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = -0.01f,
             dateLetterSpacing = 0.10f,
             datePattern = "EEE d MMM",
@@ -1812,16 +1811,16 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             datePrefix = "[ ",
             dateSuffix = " ]",
             datePillBg = false,
-            boxOutline = true
+            boxOutline = false
         ),
         ClockTheme(
             name = "N-Dot 5x7",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 66f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = Color.WHITE,
+            dateColor = 0xAAFFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.14f,
             datePattern = "EEE · dd MMM",
@@ -1835,30 +1834,29 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         ClockTheme(
             name = "N-Dot Pixel",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 66f,
-            dateSizeSp = 11f,
+            dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = Color.WHITE,
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.14f,
             datePattern = "EEEE // dd MMM",
             uppercaseDate = true,
             datePrefix = "",
             dateSuffix = "",
-            datePillBg = true,
+            datePillBg = false,
             boxOutline = false,
-            dotTime = true,
-            squareDots = true
+            dotTime = true
         ),
         ClockTheme(
             name = "N-Dot Stacked",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 64f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = 0xD9FFFFFF.toInt(),
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.14f,
             datePattern = "EEE dd MMM",
@@ -1877,14 +1875,14 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             timeSizeSp = 66f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = Color.WHITE,
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.12f,
             datePattern = "EEE · dd.MM",
             uppercaseDate = true,
             datePrefix = "",
             dateSuffix = "",
-            datePillBg = true,
+            datePillBg = false,
             boxOutline = false,
             dotTime = true,
             hollowDots = true
@@ -1892,11 +1890,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         ClockTheme(
             name = "N-Dot Full",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 64f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = 0xE6FFFFFF.toInt(),
+            dateColor = 0xB8FFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.12f,
             datePattern = "EEE dd MMM",
@@ -1911,31 +1909,30 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         ClockTheme(
             name = "N-Dot Ledger",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 64f,
-            dateSizeSp = 11f,
+            dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = Color.BLACK,
+            dateColor = 0xAAFFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.14f,
             datePattern = "EEE · dd MMM",
             uppercaseDate = true,
             datePrefix = "",
             dateSuffix = "",
-            datePillBg = true,
-            boxOutline = true,
+            datePillBg = false,
+            boxOutline = false,
             dotTime = true,
-            squareDots = true,
-            dateInvertedPill = true
+            hollowDots = true
         ),
         ClockTheme(
             name = "N-Dot Matrix Stack",
             timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 64f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = 0xE6FFFFFF.toInt(),
+            dateColor = 0xB8FFFFFF.toInt(),
             timeLetterSpacing = 0.04f,
             dateLetterSpacing = 0.12f,
             datePattern = "EEEE dd MMM",
@@ -1946,17 +1943,16 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             boxOutline = false,
             stackedTime = true,
             dotTime = true,
-            dotDate = true,
-            squareDots = true
+            dotDate = true
         ),
         ClockTheme(
             name = "Nothing Tall",
             timeFont = Typeface.create("sans-serif-condensed", Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 82f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = 0xE0FFFFFF.toInt(),
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = -0.04f,
             dateLetterSpacing = 0.16f,
             datePattern = "EEE · dd.MM",
@@ -1973,25 +1969,25 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             timeSizeSp = 54f,
             dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = 0xCCFFFFFF.toInt(),
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = 0.08f,
             dateLetterSpacing = 0.12f,
             datePattern = "EEEE · d MMM",
             uppercaseDate = true,
             datePrefix = "",
             dateSuffix = "",
-            datePillBg = true,
+            datePillBg = false,
             boxOutline = false,
             stackedTime = true
         ),
         ClockTheme(
             name = "Minimal Swiss",
             timeFont = Typeface.create("sans-serif-light", Typeface.NORMAL),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
+            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
             timeSizeSp = 72f,
-            dateSizeSp = 11f,
+            dateSizeSp = 11.5f,
             timeColor = Color.WHITE,
-            dateColor = 0xD9FFFFFF.toInt(),
+            dateColor = 0xA8FFFFFF.toInt(),
             timeLetterSpacing = 0.10f,
             dateLetterSpacing = 0.15f,
             datePattern = "EEE / d MMM",
@@ -1999,7 +1995,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             datePrefix = "",
             dateSuffix = "",
             datePillBg = false,
-            boxOutline = true
+            boxOutline = false
         )
     )
 
@@ -2168,36 +2164,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 textSize = theme.dateSizeSp
                 setTextColor(theme.dateColor)
                 letterSpacing = theme.dateLetterSpacing
-                when {
-                    theme.dateInvertedPill -> {
-                        background = pillDrawable(Color.WHITE)
-                        setPadding(dp(12), dp(4), dp(12), dp(4))
-                    }
-                    theme.datePillBg -> {
-                        background = pillDrawable(0x26FFFFFF)
-                        setPadding(dp(12), dp(4), dp(12), dp(4))
-                    }
-                    else -> {
-                        background = null
-                        setPadding(0, 0, 0, 0)
-                    }
-                }
+                background = null
+                setPadding(0, 0, 0, 0)
             }
-            clockBox?.background = when {
-                isClockThemeEdit -> GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(20).toFloat()
-                    setColor(0x18FFFFFF)
-                    setStroke(dp(1), 0x77FFFFFF)
-                }
-                theme.boxOutline -> GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(18).toFloat()
-                    setColor(Color.parseColor("#0D0D0D"))
-                    setStroke(dp(1), Color.parseColor("#2A2A2A"))
-                }
-                else -> null
-            }
+            clockBox?.background = null
         }
 
         if (isClockThemeEdit) {
@@ -2240,7 +2210,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
                 setColor(if (ecoOn) Color.BLACK else Color.parseColor("#141414"))
-                setStroke(dp(1), Color.parseColor(if (ecoOn) "#242424" else "#2A2A2A"))
             }
             txtOutputPill?.apply {
                 background = if (ecoOn) getDrawable(R.drawable.pill_eco_bg) else pillDrawable(0x33FFFFFF)

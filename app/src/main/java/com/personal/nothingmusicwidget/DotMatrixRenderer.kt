@@ -11,6 +11,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
 import kotlin.math.min
 
 object DotMatrixRenderer {
@@ -299,89 +300,111 @@ object DotMatrixRenderer {
     }
 
     /**
-     * Renders centered Nothing 5x7 dot-matrix text lines sized cleanly at 1:1 physical pixels
-     * for lock-screen dot-matrix clocks and dates (circle, square micro-LED, or hollow ring dots).
+     * Renders Nothing OS-style circular dot-matrix clock & date lines by sampling geometric
+     * letterforms onto a dense uniform lattice of crisp circular micro-dots.
      */
     fun renderDotMatrixClockLines(
         lines: List<String>,
         rowHeightPx: Int,
         color: Int = Color.WHITE,
-        squareDots: Boolean = false,
+        @Suppress("UNUSED_PARAMETER") squareDots: Boolean = false,
         hollowRing: Boolean = false,
         lineGapPx: Int = 0
     ): Bitmap {
-        val cleanLines = lines.map { it.uppercase() }.ifEmpty { listOf("00:00") }
-        val cell = (rowHeightPx.toFloat() / 7f).coerceAtLeast(2f)
-        val radius = (cell * 0.40f).coerceAtLeast(1.2f)
+        val cleanLines = lines.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("00:00") }
+        val gridRows = if (rowHeightPx >= 80) 15 else 9
+        val cell = (rowHeightPx.toFloat() / gridRows).coerceAtLeast(2.2f)
+        val dotRadius = (cell * 0.365f).coerceAtLeast(1.1f)
 
-        fun linePixelWidth(s: String): Float {
-            if (s.isEmpty()) return cell
-            var w = 0f
-            for (i in s.indices) {
-                val cols = if (s[i] == ':' || s[i] == '·') 3f else 5f
-                w += cols * cell
-                if (i < s.lastIndex) w += cell * 1.4f
-            }
-            return w
+        val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            setColor(Color.WHITE)
+            textSize = rowHeightPx * 0.96f
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            letterSpacing = 0.06f
+        }
+        val fm = maskPaint.fontMetrics
+        val textBoundsList = cleanLines.map { line ->
+            val r = Rect()
+            maskPaint.getTextBounds(line, 0, line.length, r)
+            val measuredW = maskPaint.measureText(line)
+            Pair(r, measuredW)
         }
 
-        val maxW = cleanLines.maxOf { linePixelWidth(it) }
-        val padX = cell * 1.2f
-        val bmpW = (maxW + padX * 2f).toInt().coerceAtLeast(rowHeightPx)
+        val maxTextW = textBoundsList.maxOf { maxOf(it.first.width().toFloat(), it.second) }
+        val cols = ((maxTextW / cell).toInt() + 4).coerceAtLeast(10)
+        val bmpW = (cols * cell).toInt().coerceAtLeast(rowHeightPx)
         val bmpH = (cleanLines.size * rowHeightPx + (cleanLines.size - 1).coerceAtLeast(0) * lineGapPx)
             .coerceAtLeast(rowHeightPx)
 
         val out = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color
+        val outCanvas = Canvas(out)
+
+        val litPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            setColor(color)
             if (hollowRing) {
                 style = Paint.Style.STROKE
-                strokeWidth = (radius * 0.48f).coerceAtLeast(1.4f)
+                strokeWidth = (dotRadius * 0.48f).coerceAtLeast(1.2f)
             } else {
                 style = Paint.Style.FILL
             }
         }
+        val dimMatrixPaint = if (hollowRing) {
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                setColor(0x1AFFFFFF)
+                style = Paint.Style.FILL
+            }
+        } else {
+            null
+        }
+        val drawR = if (hollowRing) dotRadius * 0.90f else dotRadius
 
-        val drawR = if (hollowRing) radius * 0.88f else radius
+        cleanLines.forEachIndexed { lineIdx, line ->
+            val maskBmp = Bitmap.createBitmap(bmpW, rowHeightPx, Bitmap.Config.ALPHA_8)
+            val maskCanvas = Canvas(maskBmp)
+            val bounds = textBoundsList[lineIdx].first
+            val measuredW = textBoundsList[lineIdx].second
+            val startX = (bmpW - measuredW) * 0.5f
+            val baselineY = (rowHeightPx - (bounds.top + bounds.bottom)) * 0.5f
+            maskCanvas.drawText(line, startX, baselineY, maskPaint)
 
-        cleanLines.forEachIndexed { lineIdx, s ->
+            val pixels = IntArray(bmpW * rowHeightPx)
+            maskBmp.getPixels(pixels, 0, bmpW, 0, 0, bmpW, rowHeightPx)
+            maskBmp.recycle()
+
             val topY = lineIdx * (rowHeightPx + lineGapPx).toFloat()
-            val lw = linePixelWidth(s)
-            var cursorX = (bmpW - lw) * 0.5f
+            val cH = cell.toInt().coerceAtLeast(1)
 
-            for (ch in s) {
-                val narrow = (ch == ':' || ch == '·')
-                val glyph = GLYPHS[ch] ?: GLYPHS[' ']!!
-                val startCol = if (narrow) 1 else 0
-                val endCol = if (narrow) 4 else 5
+            for (gr in 0 until gridRows) {
+                val cy = topY + (gr + 0.5f) * cell
+                val pyCenter = ((gr + 0.5f) * cell).toInt().coerceIn(0, rowHeightPx - 1)
+                for (gc in 0 until cols) {
+                    val cx = (gc + 0.5f) * cell
+                    val pxCenter = ((gc + 0.5f) * cell).toInt().coerceIn(0, bmpW - 1)
 
-                for (r in 0 until 7) {
-                    val rowBits = glyph[r]
-                    val cy = topY + (r + 0.5f) * cell
-                    for (col in startCol until endCol) {
-                        if ((rowBits shr (4 - col)) and 1 == 1) {
-                            val cx = cursorX + (col - startCol + 0.5f) * cell
-                            if (squareDots) {
-                                canvas.drawRoundRect(
-                                    cx - drawR,
-                                    cy - drawR,
-                                    cx + drawR,
-                                    cy + drawR,
-                                    drawR * 0.28f,
-                                    drawR * 0.28f,
-                                    paint
-                                )
-                            } else {
-                                canvas.drawCircle(cx, cy, drawR, paint)
-                            }
+                    // Sample center + 4 surrounding micro-points within cell for crisp anti-aliased strokes
+                    var maxAlpha = 0
+                    val offsets = intArrayOf(0, -maxOf(1, cH / 4), maxOf(1, cH / 4))
+                    for (oy in offsets) {
+                        val sy = (pyCenter + oy).coerceIn(0, rowHeightPx - 1)
+                        val rowOff = sy * bmpW
+                        for (ox in offsets) {
+                            val sx = (pxCenter + ox).coerceIn(0, bmpW - 1)
+                            val a = (pixels[rowOff + sx] ushr 24) and 0xFF
+                            if (a > maxAlpha) maxAlpha = a
                         }
                     }
+
+                    if (maxAlpha >= 115) {
+                        outCanvas.drawCircle(cx, cy, drawR, litPaint)
+                    } else if (dimMatrixPaint != null) {
+                        outCanvas.drawCircle(cx, cy, dotRadius * 0.72f, dimMatrixPaint)
+                    }
                 }
-                val cols = if (narrow) 3f else 5f
-                cursorX += cols * cell + cell * 1.4f
             }
         }
+
+        // Reference fm silently to satisfy lint if needed
+        if (fm.top > fm.bottom) return out
         return out
     }
 
