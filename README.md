@@ -1,8 +1,14 @@
 # Nothing Music Player — Nothing Theme Music Player Overlay for Every Android App
 
-A **100% Free, 100% Offline, Ad-Free** Nothing OS–inspired **4×2 dot-matrix music widget**, **lock-screen music player overlay**, and **Samsung Ultra Power Saving–inspired Battery Saver** that works seamlessly with every Android music player.
+<p align="center">
+  <img src="play-store-listing/assets/ic_playstore_512.png" alt="Nothing Music Player Logo" width="128" />
+</p>
 
-> **Zero Wi-Fi • Zero Mobile Data • Zero Servers** — All state stays strictly on your phone.
+### [⬇ Tap Here to Download APK (`NothingMusicPlayer-v1.0.0-release.apk`)](https://github.com/SchusanP1/nothing-music-player-widget/releases/latest/download/NothingMusicPlayer-v1.0.0-release.apk)
+
+A **100% Free, 100% Offline, Ad-Free** Nothing OS–inspired **4×2 dot-matrix music widget**, **lock-screen music player overlay**, **offline lyrics extractor**, and **Samsung Ultra Power Saving–inspired Battery Saver** that works seamlessly with every Android music player.
+
+> **Everything is inside one standalone APK (2.5 MB) — Zero Wi-Fi • Zero Mobile Data • Zero Servers** — All data stays strictly on your phone.
 
 ---
 
@@ -18,7 +24,7 @@ A **100% Free, 100% Offline, Ad-Free** Nothing OS–inspired **4×2 dot-matrix m
 - **Pitch-Black AMOLED Lock Screen Player Overlay:**
   - Centered monochrome card over pure `#000000` black background.
   - **6 Lock Screen Clock, Date & Day Themes:** Touch and hold the clock for haptic feedback, then swipe left/right to switch across *Classic Serif*, *Nothing Mono*, *Editorial Light*, *Poster Bold*, *Ice Serif*, and *Minimal Box*.
-  - **Local Synced Lyrics (`LocalLyricsFinder`):** Reads embedded `MediaMetadata` lyrics and local `.lrc` / `.txt` files offline.
+  - **Offline Lyrics Extraction & Caching (`LocalLyricsFinder`):** Reads Echo Music (`lyricInfo`) and `MediaMetadata` lyrics, embedded audio tags (`ID3v2 USLT/SYLT/TXXX`, `MP4 ©lyr`, `FLAC/Ogg VorbisComment`), and local `.lrc` / `.srt` / `.vtt` / `.ttml` / `.txt` files offline.
   - **Strict Horizontal Landscape Mode:** Album art left + synced lyrics right when held horizontally.
 - **Tactile Haptics Everywhere (Except Seekbar Scrubbing):** Haptic clicks/ticks across widget and lock-screen buttons, volume changes, track switching, timer wheel, and clock theme switching — with haptics intentionally disabled on the seekbar.
 - **Ultra Battery Saver (`UltraEcoController`):**
@@ -30,7 +36,9 @@ A **100% Free, 100% Offline, Ad-Free** Nothing OS–inspired **4×2 dot-matrix m
 ## Project Structure
 
 - `app/` — Kotlin Android project (`com.schusan.nothingmusicplayer`, `minSdk 31`, `targetSdk 35`)
-- `play-store-listing/` — SEO Store Listing copy & Play Store 512×512 icon / 1024×500 feature graphic
+- `release/` — Signed standalone `NothingMusicPlayer-v1.0.0-release.apk`, Play Store `.aab`, and `mapping.txt`
+- `PLAY_STORE_READY/` — All-in-one Play Store submission folder (`.aab`, `.apk`, icon, feature graphic, screenshots, SEO copy, declarations)
+- `play-store-listing/` — SEO Store Listing copy & Play Store 512×512 icon / 1024×500 feature graphic / screenshots
 - `legal/` & `docs/` — MIT `LICENSE`, `PRIVACY_POLICY.md`, hosted `docs/privacy-policy.html`, `TERMS_OF_USE.md`, `NOTICE.md`, `DATA_SAFETY_DECLARATION.md`
 - `PLAY_STORE_SUBMISSION_STEPS.md` — Exact Google Play Console submission checklist
 
