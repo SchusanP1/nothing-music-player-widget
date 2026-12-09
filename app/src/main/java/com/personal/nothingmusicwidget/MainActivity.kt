@@ -171,6 +171,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        PocketMistouchController.syncState(this)
         refreshStatus()
         MusicWidgetProvider.updateAllWidgets(this)
     }

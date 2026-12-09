@@ -13,7 +13,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -22,10 +21,6 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.media.MediaMetadata
 import android.media.MediaRoute2Info
 import android.media.MediaRouter2
@@ -70,7 +65,6 @@ import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
 import kotlin.math.abs
-import kotlin.math.sqrt
 
 class LockScreenPlayerActivity : AppCompatActivity() {
 
@@ -163,60 +157,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var orientationListener: OrientationEventListener? = null
     private var landscapePendingSinceMs: Long = 0L
     private var portraitPendingSinceMs: Long = 0L
-
-    private var pocketSensorManager: SensorManager? = null
-    private var gravX = 0f
-    private var gravY = 0f
-    private var gravZ = 0f
-    private var hasGravitySample = false
-    private var pocketMatchCount = 0
-    private var lastWrittenMistouch: Int = -1
-
-    private val pocketSensorListener = object : SensorEventListener {
-        override fun onSensorChanged(event: SensorEvent) {
-            if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
-            if (!hasGravitySample) {
-                gravX = event.values[0]
-                gravY = event.values[1]
-                gravZ = event.values[2]
-                hasGravitySample = true
-            } else {
-                val a = 0.25f
-                gravX += a * (event.values[0] - gravX)
-                gravY += a * (event.values[1] - gravY)
-                gravZ += a * (event.values[2] - gravZ)
-            }
-            val mag = sqrt(gravX * gravX + gravY * gravY + gravZ * gravZ).coerceAtLeast(1f)
-            val nx = gravX / mag
-            val ny = gravY / mag
-            val nz = gravZ / mag
-
-            // Strict pocket angle: never horizontal/landscape, never flat on desk,
-            // only inverted top-down in pocket (ny <= -0.64) or deeply vertical (ny >= 0.82)
-            val inPocketAngle = !isLandscape &&
-                abs(nx) <= 0.36f &&
-                abs(nz) <= 0.76f &&
-                (ny <= -0.64f || (ny >= 0.82f && abs(nz) <= 0.57f))
-
-            if (isLandscape) {
-                pocketMatchCount = 0
-                applyMistouchSetting(false)
-                return
-            }
-
-            if (inPocketAngle) {
-                if (pocketMatchCount < 2) pocketMatchCount++
-                if (pocketMatchCount >= 2) {
-                    applyMistouchSetting(true)
-                }
-            } else {
-                pocketMatchCount = 0
-                applyMistouchSetting(false)
-            }
-        }
-
-        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-    }
 
     private lateinit var swipeDetector: GestureDetector
 
@@ -617,7 +557,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun smoothExitAndFinish(swipeDirection: Int = 0) {
         if (isExiting || isFinishing || isDestroyed) return
         isExiting = true
-        stopPocketMistouchGuard(restoreBaseline = true)
+        PocketMistouchController.syncState(this)
         restoreOriginalScreenTimeout()
         val root = outerRoot
         if (root == null || isPowerSaverActive()) {
@@ -1606,77 +1546,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
-    private fun startPocketMistouchGuard() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
-        val prefs = getSharedPreferences("nothing_music_widget_prefs", MODE_PRIVATE)
-        if (!prefs.contains("orig_fullscreen_mistouch")) {
-            val orig = try {
-                Settings.Secure.getInt(contentResolver, "enable_fullscreen_mistouch_prevention", 1)
-            } catch (_: Exception) {
-                1
-            }
-            prefs.edit().putInt("orig_fullscreen_mistouch", orig).apply()
-        }
-        lastWrittenMistouch = -1
-        pocketMatchCount = 0
-        hasGravitySample = false
-        // Start with mistouch prevention off while open until strict pocket angle is confirmed
-        applyMistouchSetting(false)
-
-        if (!isLandscape) {
-            val sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-            pocketSensorManager = sm
-            val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-            if (accel != null) {
-                sm.registerListener(pocketSensorListener, accel, SensorManager.SENSOR_DELAY_NORMAL)
-            }
-        }
-    }
-
-    private fun applyMistouchSetting(allowMistouch: Boolean) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
-        val prefs = getSharedPreferences("nothing_music_widget_prefs", MODE_PRIVATE)
-        val baseline = prefs.getInt("orig_fullscreen_mistouch", 1)
-        val targetVal = if (allowMistouch) baseline else 0
-        if (lastWrittenMistouch == targetVal) return
-        try {
-            Settings.Secure.putInt(contentResolver, "enable_fullscreen_mistouch_prevention", targetVal)
-            lastWrittenMistouch = targetVal
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun stopPocketMistouchGuard(restoreBaseline: Boolean) {
-        try {
-            pocketSensorManager?.unregisterListener(pocketSensorListener)
-        } catch (_: Exception) {
-        }
-        if (!restoreBaseline) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
-        val prefs = getSharedPreferences("nothing_music_widget_prefs", MODE_PRIVATE)
-        if (prefs.contains("orig_fullscreen_mistouch")) {
-            val orig = prefs.getInt("orig_fullscreen_mistouch", 1)
-            try {
-                Settings.Secure.putInt(contentResolver, "enable_fullscreen_mistouch_prevention", orig)
-            } catch (_: Exception) {
-            }
-            prefs.edit().remove("orig_fullscreen_mistouch").apply()
-            lastWrittenMistouch = -1
-        }
-    }
-
     override fun onResume() {
         super.onResume()
         applyImmersiveSystemBars()
@@ -1685,19 +1554,19 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if ((km != null && !km.isKeyguardLocked) || !MediaListenerService.hasPlayableMedia(this)) {
-            stopPocketMistouchGuard(restoreBaseline = true)
+            PocketMistouchController.syncState(this)
             restoreOriginalScreenTimeout()
             finish()
             return
         }
-        startPocketMistouchGuard()
+        PocketMistouchController.syncState(this)
         applyScreenTimeoutForMode()
         handler.post(refreshRunnable)
     }
 
     override fun onPause() {
         orientationListener?.disable()
-        stopPocketMistouchGuard(restoreBaseline = !isChangingConfigurations)
+        PocketMistouchController.syncState(this)
         handler.removeCallbacks(refreshRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
         if (isAlwaysOn) {
@@ -1721,11 +1590,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             activeInstance = null
         }
         orientationListener?.disable()
-        if (!isChangingConfigurations) {
-            stopPocketMistouchGuard(restoreBaseline = true)
-        } else {
-            stopPocketMistouchGuard(restoreBaseline = false)
-        }
+        PocketMistouchController.syncState(this)
         unlockGlowAnimator?.cancel()
         handler.removeCallbacks(clockThemeAutoHideRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
@@ -1749,7 +1614,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             activeInstance?.get()?.let { act ->
                 act.runOnUiThread {
                     act.isAlwaysOn = false
-                    act.stopPocketMistouchGuard(restoreBaseline = true)
+                    PocketMistouchController.syncState(act)
                     act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     act.restoreOriginalScreenTimeout()
                     act.finish()

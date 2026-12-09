@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -87,6 +88,7 @@ class MediaListenerService : NotificationListenerService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action ?: return
+            PocketMistouchController.syncState(this@MediaListenerService)
             if (action == Intent.ACTION_USER_PRESENT) {
                 LockScreenPlayerActivity.closeIfRunning()
                 return
@@ -175,6 +177,7 @@ class MediaListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         instanceRef = java.lang.ref.WeakReference(this)
+        PocketMistouchController.syncState(this)
         try {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
@@ -389,6 +392,20 @@ class MediaListenerService : NotificationListenerService() {
         }
         visualizer = null
         hasLiveFft = false
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        PocketMistouchController.syncState(this)
+    }
+
+    override fun onDestroy() {
+        PocketMistouchController.stopAll()
+        try {
+            unregisterReceiver(screenReceiver)
+        } catch (_: Exception) {
+        }
+        super.onDestroy()
     }
 
     companion object {
