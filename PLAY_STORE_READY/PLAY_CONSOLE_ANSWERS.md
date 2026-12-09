@@ -3,9 +3,9 @@
 Use these exact answers when completing Google Play Console forms for **Nothing Music Player** (`com.schusan.nothingmusicplayer`):
 
 ## 1. Data Safety Form
-- **Does your app collect or share any of the required user data types?** -> **No**
-- **Is all of the user data collected by your app encrypted in transit?** -> **Not applicable** (Zero data collected; app has no `INTERNET` permission).
-- **Do you provide a way for users to request that their data is deleted?** -> **Not applicable** (No data leaves device).
+- **Does your app collect or share any of the required user data types?** -> **No** (All preferences and saved lyrics stay on-device; optional lyrics lookup sends only public song title/artist/duration to `lrclib.net` with zero user/device identifiers).
+- **Is all of the user data collected by your app encrypted in transit?** -> **Yes** (HTTPS `lrclib.net` lookups; zero personal user data collected).
+- **Do you provide a way for users to request that their data is deleted?** -> **Not applicable** (No personal data or accounts stored off-device).
 
 ## 2. Privacy Policy URL
 Enable GitHub Pages in your `SchusanP1/nothing-music-player-widget` repository settings:

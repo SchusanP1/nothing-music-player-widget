@@ -2,104 +2,171 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0E0E0E"
-    android:padding="20dp">
+    android:background="#09090B"
+    android:clipToPadding="false"
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- App Header with Flagship Icon -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="NOTHING MUSIC PLAYER"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="6dp"
+            android:paddingBottom="14dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Nothing Theme Music Player overlay for every Android app. 100% Free • 100% Offline • Every data stays on your phone."
-            android:textColor="#A0A0A0"
-            android:textSize="13sp" />
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="Nothing Music Player Icon"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_launcher_dot" />
 
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
+                    android:text="NOTHING MUSIC PLAYER"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Dot Widget • Lock Overlay • Offline &amp; Synced Lyrics"
+                    android:textColor="#9898A0"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Compact Now Playing & Status Banner -->
         <TextView
             android:id="@+id/txt_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="#1A1A1A"
+            android:layout_marginBottom="14dp"
+            android:background="#141418"
+            android:lineSpacingExtra="3dp"
             android:padding="14dp"
             android:text="Checking permissions..."
-            android:textColor="#E0E0E0"
-            android:textSize="13sp" />
+            android:textColor="#D8D8DF"
+            android:textSize="12.5sp" />
 
-        <Button
-            android:id="@+id/btn_grant_notification"
+        <!-- Row 1: Top 2 Square Cards -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="1. Grant Notification Access (eQuilibrium Music)" />
+            android:layout_marginBottom="10dp"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_grant_audio"
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_notification"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1" />
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_audio"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Row 2: Next 2 Square Cards -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="2. Grant Audio Visualizer Permission" />
+            android:layout_marginBottom="10dp"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_grant_bluetooth"
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_bluetooth"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1" />
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_lockscreen"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Row 3: Next 2 Square Cards -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="3. Grant Bluetooth Device Name Permission" />
+            android:layout_marginBottom="10dp"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_extract_lyrics"
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_eco"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1" />
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_extract_lyrics"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Row 4: Bottom 2 Square Cards -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="4. Extract Offline Lyrics Now" />
+            android:layout_marginBottom="14dp"
+            android:orientation="horizontal">
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_lyrics_folder"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1" />
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_refresh_widget"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btn_pick_lyrics_folder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="5. Pick .lrc Lyrics Folder (Optional)" />
-
-        <Button
-            android:id="@+id/btn_toggle_lockscreen"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Lock Screen Player Mode: OFF" />
-
-        <Button
-            android:id="@+id/btn_toggle_eco"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Ultra Battery Saver (ECO): OFF" />
-
-        <Button
-            android:id="@+id/btn_refresh_widget"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Refresh Widget Now" />
+            android:text="Pick External .lrc Folder (Optional)" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="How to add to Nothing Phone (1) Lock Screen:\n1. Long-press your lock screen -> Customize.\n2. Tap the 8 empty grid cells (4x2 area).\n3. Select 'Nothing Music Widget' -> 'eQuilibrium Dot Player (4x2)'."
-            android:textColor="#9A9A9A"
-            android:textSize="12.5sp" />
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="12dp"
+            android:text="How to add widget:\n1. Long-press your home or lock screen -> Widgets / Customize.\n2. Select 'Nothing Music Player' -> 'eQuilibrium Dot Player (4x2)'."
+            android:textColor="#8A8A94"
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

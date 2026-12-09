@@ -7,12 +7,12 @@
 
 ---
 
-## 1. 100% Free, 100% Offline, Zero Data Collection
+## 1. 100% Free, Offline-First, Zero Data Collection
 Nothing Music Player ("the App") is completely **100% free**, contains **zero advertisements**, **zero in-app purchases**, **zero analytics**, and **zero tracking SDKs**.
 
-- **No Internet Access:** The Play Store release of the App **does not request the `INTERNET` permission** and cannot transmit or receive any data over Wi-Fi or mobile cellular data.
-- **100% On-Device Storage:** All preferences (selected clock theme, sleep timer settings, lock-screen toggle state, Ultra Battery Saver baseline values, and active track display state) stay strictly inside your phone's local `SharedPreferences` and volatile memory (RAM).
-- **No Data Shared or Collected:** Nothing is ever uploaded, sold, logged, or shared with the developer or any third party.
+- **Offline-First & Optional Anonymous Lyrics Lookup:** All playback controls, equalizer, widget rendering, battery saver, and local lyrics extraction (`MediaMetadata`, embedded audio tags `ID3v2/MP4/FLAC/Ogg`, `.lrc` files, and the `NothingMusicLyrics` folder) work **100% offline**. When lyrics are not already saved on your phone and network is available (while Ultra ECO is OFF), the App sends only an anonymous query containing the track title, artist name, and duration to the public `lrclib.net` API and saves the exact lyrics into your device's `NothingMusicLyrics` folder so future plays stay offline.
+- **100% On-Device Personal Preferences:** Preferences, clock themes, sleep timer state, and cached lyrics files stay strictly inside your phone.
+- **No Personal Data Collected or Shared:** Zero accounts, zero device IDs, zero analytics, and zero data sold or shared.
 
 ---
 
@@ -31,8 +31,8 @@ Every permission requested by Nothing Music Player is processed strictly on-devi
    - Provides tactile haptic feedback on widget and lock-screen buttons (excluding seekbar scrubbing).
 6. **Modify System Settings & Sync (`WRITE_SETTINGS`, `WRITE_SYNC_SETTINGS`, optional `WRITE_SECURE_SETTINGS`)**
    - Used strictly when you toggle **Ultra Battery Saver (`ECO`)** or **Lock Screen timeout** to lower display timeout/brightness, pause auto-sync, or adjust supported power-saving settings, and automatically restores your exact previous settings when turned off.
-7. **Local Lyrics Lookup (Optional Local Storage Read)**
-   - The Play Store release checks only active `MediaMetadata` extras and readable `.lrc` / `.txt` files already stored on your device. No online lyrics servers are contacted.
+7. **Offline-First Lyrics Extraction & Optional Online Fallback (`READ_MEDIA_AUDIO`, `INTERNET`, `ACCESS_NETWORK_STATE`)**
+   - Reads active `MediaMetadata` extras, embedded audio tags (`ID3v2 USLT/SYLT`, `MP4 ©lyr`, `FLAC/Ogg Vorbis`), local `.lrc`/`.srt`/`.vtt`/`.ttml` files, and saves them to the app's `NothingMusicLyrics` folder. Only when lyrics are missing offline and internet is connected does the App query `lrclib.net` anonymously by track title/artist/duration.
 
 ---
 

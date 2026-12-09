@@ -34,17 +34,21 @@
   </style>
 </head>
 <body>
-  <div class="badge">100% Free &bull; 100% Offline &bull; Zero Wi-Fi / Data Usage</div>
+  <div class="badge">100% Free &bull; Offline-First &bull; Zero Ads / Zero Tracking</div>
   <h1>Privacy Policy — Nothing Music Player</h1>
   <div class="meta">
-    Effective Date: December 8, 2026 &bull; Package: <code>com.schusan.nothingmusicplayer</code> &bull; Developer: Schusan
+    Effective Date: December 9, 2026 &bull; Package: <code>com.schusan.nothingmusicplayer</code> &bull; Developer: Schusan
   </div>
 
-  <h2>1. Zero Data Collection &amp; Offline Operation</h2>
+  <h2>1. Zero Personal Data Collection &amp; Offline-First Operation</h2>
   <p>
     Nothing Music Player is completely <strong>100% free</strong> with no advertisements, no analytics,
-    no trackers, and no servers. The Google Play release <strong>does not declare the <code>INTERNET</code> permission</strong>,
-    uses <strong>zero Wi-Fi and zero mobile data</strong>, and keeps every preference and playback state strictly on your phone.
+    no trackers, and no user accounts. All widget rendering, lock-screen overlays, Ultra ECO battery saver,
+    and local lyrics extraction (<code>MediaMetadata</code>, embedded <code>ID3v2/MP4/FLAC/Ogg</code> tags, and
+    <code>.lrc</code> files saved in your device's <code>NothingMusicLyrics</code> folder) run <strong>offline on your phone</strong>.
+    Only when a track has no offline lyrics and internet is available (with Ultra ECO off) does the App perform
+    an anonymous track-title/artist/duration lookup against public <code>lrclib.net</code> and save the result
+    locally into <code>NothingMusicLyrics</code> for future offline playback.
   </p>
 
   <h2>2. On-Device Permissions</h2>

@@ -16,6 +16,8 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.MediaMetadata
@@ -41,6 +43,7 @@ import android.view.MotionEvent
 import android.view.OrientationEventListener
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -49,6 +52,7 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -89,6 +93,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var txtClockThemeHint: TextView? = null
     private var normalContainer: LinearLayout? = null
     private var lyricContainer: ScrollView? = null
+    private var lyricLinesLayout: LinearLayout? = null
+    private val lyricLineViews = mutableListOf<TextView>()
     private lateinit var txtLyrics: TextView
 
     private var isClockThemeEdit = false
@@ -138,9 +144,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == Intent.ACTION_USER_PRESENT) {
+            val action = intent?.action ?: return
+            if (action == Intent.ACTION_USER_PRESENT) {
                 restoreOriginalScreenTimeout()
                 finish()
+            } else if (action == LocalLyricsFinder.ACTION_LYRICS_UPDATED) {
+                if (parsedLyrics.isEmpty() && !isPowerSaverActive() && (isLyricMode || isLandscape)) {
+                    lastLyricsKey = ""
+                    maybeFetchLyrics()
+                }
             }
         }
     }
@@ -194,7 +206,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
 
         try {
-            registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_PRESENT))
+            val f = IntentFilter().apply {
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(LocalLyricsFinder.ACTION_LYRICS_UPDATED)
+            }
+            ContextCompat.registerReceiver(this, unlockReceiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
         } catch (_: Exception) {
         }
 
@@ -367,17 +383,29 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         lyricContainer = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.15f)
             isVerticalScrollBarEnabled = false
+            clipToPadding = false
+        }
+        lyricLinesLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
+            setPadding(dp(14), dp(54), dp(14), dp(54))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
         }
         txtLyrics = TextView(this).apply {
             text = "Loading lyrics..."
-            textSize = 19f
+            textSize = 18f
             gravity = Gravity.CENTER
             setTextColor(0x66FFFFFF)
-            setLineSpacing(14f, 1.25f)
-            setPadding(dp(12), dp(48), dp(12), dp(48))
+            setLineSpacing(12f, 1.25f)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
-        lyricContainer?.addView(txtLyrics)
+        lyricLinesLayout?.addView(txtLyrics)
+        lyricContainer?.addView(lyricLinesLayout)
         splitRow.addView(lyricContainer)
 
         landscapeContentGroup = splitRow
@@ -721,9 +749,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         lyricContainer = ScrollView(this).apply {
             visibility = View.GONE
             isVerticalScrollBarEnabled = false
+            clipToPadding = false
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        lyricLinesLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
+            setPadding(dp(8), dp(22), dp(8), dp(22))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
             )
         }
         txtLyrics = TextView(this).apply {
@@ -732,10 +772,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setTextColor(0x66FFFFFF)
             setLineSpacing(8f, 1.15f)
-            setPadding(dp(6), dp(16), dp(6), dp(16))
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
-        lyricContainer?.addView(txtLyrics)
+        lyricLinesLayout?.addView(txtLyrics)
+        lyricContainer?.addView(lyricLinesLayout)
         swipeFrame.addView(lyricContainer)
         content.addView(swipeFrame)
 
@@ -1520,32 +1560,106 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         lastHighlightedIndex = -1
         parsedLyrics = emptyList()
         plainLyricsText = ""
-        txtLyrics.text = "Searching offline lyrics..."
+        showPlainOrStatusLyrics("Loading lyrics...")
 
+        val durationSnapshot = trackDurationMs
         val appCtx = applicationContext
         thread {
             val local = LocalLyricsFinder.find(appCtx, controller, artist, title)
             if (local != null) {
-                val lines = parseLrc(local.syncedLrc)
-                val fallbackPlain = cleanPlainLyrics(local.plainText.ifBlank { local.syncedLrc })
-                handler.post {
-                    if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
-                        parsedLyrics = lines
-                        plainLyricsText = fallbackPlain.ifBlank { "No local lyrics found" }
-                        updateLyricsDisplay(0L)
+                applyResolvedLyrics(key, sessionToken, local)
+                return@thread
+            }
+
+            if (LocalLyricsFinder.isNetworkAvailable(appCtx)) {
+                val online = LocalLyricsFinder.fetchAndSaveOnline(appCtx, artist, title, durationSnapshot)
+                if (online != null) {
+                    applyResolvedLyrics(key, sessionToken, online)
+                } else {
+                    handler.post {
+                        if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
+                            showPlainOrStatusLyrics("No exact lyrics found for this track")
+                        }
                     }
                 }
             } else {
                 handler.post {
                     if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
-                        txtLyrics.text = if (!LocalLyricsFinder.hasAudioReadPermission(appCtx)) {
-                            "No offline lyrics found.\nGrant Audio Files permission in app to extract local lyrics."
+                        val msg = if (!LocalLyricsFinder.hasAudioReadPermission(appCtx)) {
+                            "Lyrics unavailable offline.\nGrant Audio Files permission in app to extract local lyrics."
                         } else {
-                            "No local lyrics found on device\n(100% offline — add a .lrc file or play track with embedded lyrics)"
+                            "Lyrics unavailable offline"
                         }
+                        showPlainOrStatusLyrics(msg)
                     }
                 }
             }
+        }
+    }
+
+    private fun applyResolvedLyrics(key: String, sessionToken: String, res: LocalLyricsFinder.Result) {
+        val lines = parseLrc(res.syncedLrc)
+        val fallbackPlain = cleanPlainLyrics(res.plainText.ifBlank { res.syncedLrc })
+        handler.post {
+            if (key == lastLyricsKey && sessionToken == lastSessionLyricToken) {
+                parsedLyrics = lines
+                plainLyricsText = fallbackPlain.ifBlank { "No lyrics found" }
+                if (lines.isNotEmpty()) {
+                    rebuildLyricLineViews(lines)
+                    updateLyricsDisplay(getCurrentPlaybackPositionMs())
+                } else {
+                    showPlainOrStatusLyrics(plainLyricsText)
+                }
+            }
+        }
+    }
+
+    private fun getCurrentPlaybackPositionMs(): Long {
+        val state = MediaListenerService.getActiveController(this)?.playbackState ?: return 0L
+        var pos = state.position
+        if (state.state == PlaybackState.STATE_PLAYING && state.lastPositionUpdateTime > 0L) {
+            pos += ((SystemClock.elapsedRealtime() - state.lastPositionUpdateTime) * state.playbackSpeed).toLong()
+        }
+        return pos.coerceAtLeast(0L)
+    }
+
+    private fun showPlainOrStatusLyrics(text: String) {
+        val container = lyricLinesLayout
+        lyricLineViews.clear()
+        if (container == null) {
+            txtLyrics.text = text
+            return
+        }
+        container.removeAllViews()
+        txtLyrics.text = text
+        container.addView(txtLyrics)
+    }
+
+    private fun rebuildLyricLineViews(lines: List<LyricLine>) {
+        val container = lyricLinesLayout ?: return
+        container.removeAllViews()
+        lyricLineViews.clear()
+        val baseSize = if (isLandscape) 17.5f else 13.5f
+        val vPad = if (isLandscape) dp(9) else dp(6)
+
+        for (line in lines) {
+            val tv = TextView(this).apply {
+                text = line.text
+                textSize = baseSize
+                gravity = Gravity.CENTER
+                setTextColor(0x55FFFFFF)
+                alpha = 0.35f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setPadding(dp(12), vPad, dp(12), vPad)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = if (isLandscape) dp(4) else dp(2)
+                }
+            }
+            lyricLineViews.add(tv)
+            container.addView(tv)
         }
     }
 
@@ -1592,6 +1706,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 .replace(Regex("\\s+"), " ")
                 .trim()
 
+            // Support stacked LRC timestamps like [00:15.00][01:20.00]Chorus line
             if (chunk.isNotEmpty()) {
                 for (stamp in pendingStamps) {
                     out.add(LyricLine(stamp, chunk))
@@ -1606,37 +1721,77 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     private fun updateLyricsDisplay(posMs: Long) {
-        if (parsedLyrics.isNotEmpty()) {
+        if (parsedLyrics.isNotEmpty() && lyricLineViews.size == parsedLyrics.size) {
             val idx = parsedLyrics.indexOfLast { it.timeMs <= posMs }.coerceAtLeast(0)
-            if (idx == lastHighlightedIndex) return
-            lastHighlightedIndex = idx
+            if (idx != lastHighlightedIndex) {
+                lastHighlightedIndex = idx
+                val interp = DecelerateInterpolator()
+                for (i in lyricLineViews.indices) {
+                    val tv = lyricLineViews[i]
+                    val dist = abs(i - idx)
+                    if (i == idx) {
+                        tv.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                        tv.setTextColor(Color.WHITE)
+                        tv.setShadowLayer(16f, 0f, 0f, 0x88FFFFFF.toInt())
+                        tv.animate().cancel()
+                        tv.animate()
+                            .scaleX(1.09f)
+                            .scaleY(1.09f)
+                            .alpha(1.0f)
+                            .setDuration(300L)
+                            .setInterpolator(interp)
+                            .start()
+                    } else {
+                        tv.paint.shader = null
+                        tv.setShadowLayer(0f, 0f, 0f, 0)
+                        tv.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                        val targetAlpha = if (dist == 1) 0.52f else 0.24f
+                        val targetScale = if (dist == 1) 1.0f else 0.95f
+                        tv.animate().cancel()
+                        tv.animate()
+                            .scaleX(targetScale)
+                            .scaleY(targetScale)
+                            .alpha(targetAlpha)
+                            .setDuration(260L)
+                            .setInterpolator(interp)
+                            .start()
+                    }
+                }
 
-            val ssb = SpannableStringBuilder()
-            for (i in parsedLyrics.indices) {
-                val start = ssb.length
-                val lineText = parsedLyrics[i].text
-                ssb.append(lineText).append("\n\n")
-                val end = ssb.length
-                if (i == idx) {
-                    ssb.setSpan(ForegroundColorSpan(Color.WHITE), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    ssb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    ssb.setSpan(RelativeSizeSpan(1.18f), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                } else {
-                    val alphaColor = if (abs(i - idx) <= 1) 0x77FFFFFF else 0x3AFFFFFF
-                    ssb.setSpan(ForegroundColorSpan(alphaColor), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val activeTv = lyricLineViews[idx]
+                activeTv.post {
+                    val containerH = lyricContainer?.height ?: 0
+                    val y = (activeTv.top - ((containerH - activeTv.height) * 0.42f).toInt()).coerceAtLeast(0)
+                    lyricContainer?.smoothScrollTo(0, y)
                 }
             }
-            txtLyrics.text = ssb
 
-            txtLyrics.post {
-                val layout = txtLyrics.layout ?: return@post
-                val lineNum = (idx * 2).coerceAtMost(layout.lineCount - 1).coerceAtLeast(0)
-                val y = layout.getLineTop(lineNum)
-                val containerH = lyricContainer?.height ?: 0
-                lyricContainer?.smoothScrollTo(0, (y - containerH / 3).coerceAtLeast(0))
+            // Live vocal sweep shimmer across the currently playing lyric sentence
+            val activeTv = lyricLineViews[idx]
+            val w = activeTv.width.toFloat()
+            if (w > 20f) {
+                val startMs = parsedLyrics[idx].timeMs
+                val endMs = if (idx + 1 < parsedLyrics.size) {
+                    parsedLyrics[idx + 1].timeMs
+                } else {
+                    trackDurationMs.coerceAtLeast(startMs + 4000L)
+                }
+                val dur = (endMs - startMs).coerceAtLeast(900L).toFloat()
+                val progress = ((posMs - startMs).toFloat() / dur).coerceIn(0.06f, 1.0f)
+                val edge = (progress + 0.14f).coerceAtMost(1.0f)
+                activeTv.paint.shader = LinearGradient(
+                    0f,
+                    0f,
+                    w,
+                    0f,
+                    intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), 0x85FFFFFF.toInt(), 0x70FFFFFF),
+                    floatArrayOf(0f, progress, edge, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                activeTv.invalidate()
             }
-        } else if (plainLyricsText.isNotEmpty()) {
-            txtLyrics.text = plainLyricsText
+        } else if (plainLyricsText.isNotEmpty() && txtLyrics.text != plainLyricsText) {
+            showPlainOrStatusLyrics(plainLyricsText)
         }
     }
 

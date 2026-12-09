@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,26 +16,34 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.ContextCompat
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 import java.nio.charset.Charset
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.Executors
+import kotlin.math.abs
 
 /**
- * Extracts and caches on-device lyrics without touching Wi-Fi or mobile data:
- * 1) Active MediaSession metadata, extras, queue items, and media notification bundles
- * 2) Persistent in-app offline lyrics cache (filesDir/lyrics_cache)
+ * Extracts, downloads (when online & missing offline), and persists lyrics into the app's
+ * dedicated `NothingMusicLyrics` folder:
+ * 1) Active MediaSession metadata (Echo Music `lyricInfo`, standard keys) & notifications
+ * 2) Dedicated `NothingMusicLyrics/` folder (.lrc / .txt) & persistent cache
  * 3) Embedded audio tags (ID3v2 USLT/SYLT/TXXX, MP4 ©lyr, FLAC/Ogg VorbisComment LYRICS) via MediaStore/MEDIA_URI
  * 4) Sidecar lyric/subtitle files (.lrc, .srt, .vtt, .ttml, .txt) in public folders and SAF document trees
+ * 5) Exact duration-matched LRCLIB online fallback when offline sources have no match and network is connected
  */
 object LocalLyricsFinder {
 
     private const val TAG = "NothingLyrics"
+    const val ACTION_LYRICS_UPDATED = "com.personal.nothingmusicwidget.ACTION_LYRICS_UPDATED"
     private val bgExecutor = Executors.newSingleThreadExecutor()
     @Volatile
     private var lastPrefetchKey: String = ""
@@ -51,15 +61,38 @@ object LocalLyricsFinder {
         val totalCached: Int
     )
 
+    fun getLyricsFolder(context: Context): File {
+        val base = context.getExternalFilesDir(null) ?: context.filesDir
+        return File(base, "NothingMusicLyrics").apply { mkdirs() }
+    }
+
+    fun listSavedLyricFiles(context: Context): List<File> {
+        val dir = getLyricsFolder(context)
+        return dir.listFiles { f -> f.isFile && (f.extension == "lrc" || f.extension == "txt") }
+            ?.sortedByDescending { it.lastModified() }
+            ?: emptyList()
+    }
+
+    fun isNetworkAvailable(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return false
+        val net = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(net) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
     /**
-     * Triggered asynchronously whenever active MediaSession metadata updates so Echo Music
-     * (`lyricInfo`) or local tracks get cached offline even before LockScreenPlayer opens.
+     * Checks offline sources first for every playing track; if already available offline,
+     * saves it into the dedicated `NothingMusicLyrics` folder. Only downloads exact lyrics
+     * from LRCLIB when missing offline and network is available.
      */
     fun prefetchOfflineAsync(
         context: Context,
         controller: MediaController?,
         artist: String,
-        title: String
+        title: String,
+        durationMs: Long = controller?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
     ) {
         if (controller == null || title.isBlank() || title == "Unknown Track") return
         val sessionToken = getSessionLyricToken(controller)
@@ -68,7 +101,19 @@ object LocalLyricsFinder {
         lastPrefetchKey = key
         val appCtx = context.applicationContext
         bgExecutor.execute {
-            runCatching { find(appCtx, controller, artist, title) }
+            val offlineHit = runCatching { find(appCtx, controller, artist, title) }.getOrNull()
+            if (offlineHit != null) {
+                appCtx.sendBroadcast(android.content.Intent(ACTION_LYRICS_UPDATED))
+                return@execute
+            }
+            if (!WidgetState.isEcoMode(appCtx) && isNetworkAvailable(appCtx)) {
+                val onlineHit = runCatching {
+                    fetchAndSaveOnline(appCtx, artist, title, durationMs)
+                }.getOrNull()
+                if (onlineHit != null) {
+                    appCtx.sendBroadcast(android.content.Intent(ACTION_LYRICS_UPDATED))
+                }
+            }
         }
     }
 
@@ -94,6 +139,8 @@ object LocalLyricsFinder {
     }
 
     fun getCachedTrackCount(context: Context): Int {
+        val folderFiles = listSavedLyricFiles(context)
+        if (folderFiles.isNotEmpty()) return folderFiles.size
         val dir = File(context.filesDir, "lyrics_cache")
         if (!dir.exists()) return 0
         return dir.listFiles { f -> f.isFile && f.extension == "json" }?.size ?: 0
@@ -111,10 +158,16 @@ object LocalLyricsFinder {
             return hit
         }
 
-        // 2. On-device persistent cache
+        // 2. Dedicated `NothingMusicLyrics` folder (.lrc / .txt)
+        findInLyricsFolder(context, artist, title)?.let { hit ->
+            saveToCache(context, artist, title, hit.syncedLrc, hit.plainText, hit.source)
+            return hit
+        }
+
+        // 3. On-device persistent cache (auto-mirrors to `NothingMusicLyrics` folder)
         findInCache(context, artist, title)?.let { return it }
 
-        // 3. Direct MEDIA_URI / MEDIA_ID supplied by playing app
+        // 4. Direct MEDIA_URI / MEDIA_ID supplied by playing app
         val mediaUriStr = controller?.metadata?.let { meta ->
             safeString(meta, MediaMetadata.METADATA_KEY_MEDIA_URI)
                 ?: safeString(meta, MediaMetadata.METADATA_KEY_MEDIA_ID)
@@ -130,19 +183,206 @@ object LocalLyricsFinder {
             }
         }
 
-        // 4. Matched audio file in MediaStore (embedded tags + sibling sidecars)
+        // 5. Matched audio file in MediaStore (embedded tags + sibling sidecars)
         findViaMediaStore(context, artist, title)?.let { hit ->
             saveToCache(context, artist, title, hit.syncedLrc, hit.plainText, hit.source)
             return hit
         }
 
-        // 5. Persisted SAF trees & readable public storage folders (.lrc / .srt / .vtt / .ttml / .txt)
+        // 6. Persisted SAF trees & readable public storage folders (.lrc / .srt / .vtt / .ttml / .txt)
         findSidecarByName(context, artist, title)?.let { hit ->
             saveToCache(context, artist, title, hit.syncedLrc, hit.plainText, hit.source)
             return hit
         }
 
         return null
+    }
+
+    /**
+     * Downloads exact lyrics for [artist] + [title] (and [durationMs] when known) from LRCLIB
+     * and saves them straight into both `NothingMusicLyrics` folder and local cache.
+     */
+    fun fetchAndSaveOnline(
+        context: Context,
+        artist: String,
+        title: String,
+        durationMs: Long = 0L
+    ): Result? {
+        if (!isNetworkAvailable(context)) return null
+        val (_, derivedTitle) = deriveArtistTitle(artist, title, "")
+        val queryTitle = stripQueryNoise(derivedTitle.ifBlank { title })
+        if (queryTitle.isBlank() || queryTitle.equals("Unknown Track", ignoreCase = true)) return null
+
+        val rawArtist = artist.trim()
+        val queryArtist = if (rawArtist.lowercase(Locale.US) in PLACEHOLDER_ARTISTS) {
+            ""
+        } else {
+            rawArtist.split(",", "&", "feat.", "ft.").firstOrNull()?.trim().orEmpty()
+        }
+        val durationSec = if (durationMs > 1000L) (durationMs / 1000L).toInt() else 0
+
+        // 1. Exact endpoint with artist + track + duration
+        if (queryArtist.isNotBlank()) {
+            val sb = StringBuilder("https://lrclib.net/api/get?artist_name=")
+                .append(URLEncoder.encode(queryArtist, "UTF-8"))
+                .append("&track_name=").append(URLEncoder.encode(queryTitle, "UTF-8"))
+            if (durationSec > 0) sb.append("&duration=").append(durationSec)
+
+            fetchUrlText(sb.toString())?.let { body ->
+                runCatching { JSONObject(body) }.getOrNull()?.let { obj ->
+                    extractValidatedResult(obj, artist, title, queryArtist, queryTitle, durationSec)?.let { hit ->
+                        saveToCache(context, artist, title, hit.syncedLrc, hit.plainText, "lrclib_exact")
+                        return hit
+                    }
+                }
+            }
+        }
+
+        // 2. Strict scored search (rejects random covers / wrong durations / mismatches)
+        val searchUrl = if (queryArtist.isNotBlank()) {
+            "https://lrclib.net/api/search?track_name=${URLEncoder.encode(queryTitle, "UTF-8")}&artist_name=${URLEncoder.encode(queryArtist, "UTF-8")}"
+        } else {
+            "https://lrclib.net/api/search?q=${URLEncoder.encode(queryTitle, "UTF-8")}"
+        }
+        fetchUrlText(searchUrl)?.let { body ->
+            val arr = runCatching { JSONArray(body) }.getOrNull() ?: return@let
+            var bestScore = -1
+            var bestObj: JSONObject? = null
+            for (i in 0 until arr.length().coerceAtMost(20)) {
+                val cand = arr.optJSONObject(i) ?: continue
+                val sc = scoreOnlineCandidate(cand, queryArtist, queryTitle, durationSec)
+                if (sc > bestScore) {
+                    bestScore = sc
+                    bestObj = cand
+                }
+            }
+            if (bestObj != null && bestScore >= 100) {
+                extractValidatedResult(bestObj, artist, title, queryArtist, queryTitle, durationSec)?.let { hit ->
+                    saveToCache(context, artist, title, hit.syncedLrc, hit.plainText, "lrclib_search")
+                    return hit
+                }
+            }
+        }
+
+        return null
+    }
+
+    private fun extractValidatedResult(
+        obj: JSONObject,
+        origArtist: String,
+        origTitle: String,
+        qArtist: String,
+        qTitle: String,
+        durationSec: Int
+    ): Result? {
+        if (obj.optBoolean("instrumental", false)) return null
+        val candTrack = obj.optString("trackName", "").ifBlank { obj.optString("name", "") }
+        val candArtist = obj.optString("artistName", "")
+        val candDur = obj.optDouble("duration", 0.0).toInt()
+        if (durationSec > 0 && candDur > 0 && abs(candDur - durationSec) > 20) return null
+        if (candTrack.isNotBlank() && scoreOnlineTitle(qTitle, candTrack) < 55) return null
+        if (qArtist.isNotBlank() && candArtist.isNotBlank() && scoreOnlineArtist(qArtist, candArtist) <= 0 && origArtist != "") {
+            // Allow if artist wasn't totally contradicting or still check strict
+            if (!cleanArtistName(origArtist).contains(cleanArtistName(candArtist)) &&
+                !cleanArtistName(candArtist).contains(cleanArtistName(qArtist))
+            ) {
+                return null
+            }
+        }
+        val synced = obj.optString("syncedLyrics", "").let { normalizeLyricText(it) }.trim()
+        val plain = obj.optString("plainLyrics", "").let { normalizeLyricText(it) }.trim()
+        if (synced.isBlank() && plain.isBlank()) return null
+        return if (synced.isNotBlank()) {
+            classify(synced, "lrclib")
+        } else {
+            Result(syncedLrc = "", plainText = plain, source = "lrclib")
+        }
+    }
+
+    private fun scoreOnlineCandidate(
+        cand: JSONObject,
+        qArtist: String,
+        qTitle: String,
+        durationSec: Int
+    ): Int {
+        if (cand.optBoolean("instrumental", false)) return -1
+        val synced = cand.optString("syncedLyrics", "")
+        val plain = cand.optString("plainLyrics", "")
+        if (synced.isBlank() && plain.isBlank()) return -1
+
+        val cTitle = cand.optString("trackName", "").ifBlank { cand.optString("name", "") }
+        val cArtist = cand.optString("artistName", "")
+        val cDur = cand.optDouble("duration", 0.0).toInt()
+
+        val titleScore = scoreOnlineTitle(qTitle, cTitle)
+        if (titleScore < 55) return -1
+
+        val artistScore = if (qArtist.isNotBlank()) scoreOnlineArtist(qArtist, cArtist) else 25
+        if (qArtist.isNotBlank() && artistScore <= 0) return -1
+
+        var durScore = 0
+        if (durationSec > 0 && cDur > 0) {
+            val diff = abs(cDur - durationSec)
+            if (diff > 20) return -1
+            durScore = when {
+                diff <= 3 -> 60
+                diff <= 8 -> 30
+                diff <= 15 -> 10
+                else -> 0
+            }
+        }
+        val syncBonus = if (synced.isNotBlank()) 40 else 0
+        return titleScore + artistScore + durScore + syncBonus
+    }
+
+    private fun scoreOnlineTitle(qTitle: String, cTitle: String): Int {
+        val a = cleanTrackName(qTitle)
+        val b = cleanTrackName(cTitle)
+        if (a.isBlank() || b.isBlank()) return 0
+        return when {
+            a == b -> 100
+            a.length >= 4 && b.contains(a) -> 70
+            b.length >= 4 && a.contains(b) -> 60
+            else -> 0
+        }
+    }
+
+    private fun scoreOnlineArtist(qArtist: String, cArtist: String): Int {
+        val qa = cleanArtistName(qArtist)
+        val ca = cleanArtistName(cArtist)
+        if (qa.isBlank() || ca.isBlank()) return 0
+        return when {
+            qa == ca -> 80
+            ca.contains(qa) || qa.contains(ca) -> 55
+            else -> 0
+        }
+    }
+
+    private fun fetchUrlText(urlStr: String): String? {
+        return runCatching {
+            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 5000
+                readTimeout = 6000
+                setRequestProperty("User-Agent", "NothingMusicPlayer/1.0")
+            }
+            try {
+                if (conn.responseCode == 200) {
+                    conn.inputStream.bufferedReader().use { it.readText().trim() }
+                } else {
+                    null
+                }
+            } finally {
+                conn.disconnect()
+            }
+        }.getOrNull()
+    }
+
+    private fun stripQueryNoise(raw: String): String {
+        return raw
+            .replace(Regex("_[0-9]{9,15}$"), "")
+            .replace(Regex("\\s*\\((?:official\\s*)?(?:music\\s*)?(?:lyric|lyrics|audio|video|hd|4k|hq)[^)]*\\)", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\\s*\\[(?:official\\s*)?(?:lyric|lyrics|audio|video|release|ost)[^]]*]", RegexOption.IGNORE_CASE), "")
+            .trim()
     }
 
     fun saveToCache(
@@ -173,12 +413,86 @@ object LocalLyricsFinder {
             val file = File(dir, sha256(k) + ".json")
             runCatching { file.writeText(payload, Charsets.UTF_8) }
         }
+
+        // Also save a clean human-readable .lrc / .txt file into the dedicated `NothingMusicLyrics` folder
+        saveToLyricsFolder(context, artist, title, syncedLrc, plainText)
+    }
+
+    private fun saveToLyricsFolder(
+        context: Context,
+        artist: String,
+        title: String,
+        syncedLrc: String,
+        plainText: String
+    ) {
+        val rawBody = syncedLrc.ifBlank { plainText }.trim()
+        if (rawBody.isBlank()) return
+        val (derivedA, derivedT) = deriveArtistTitle(artist, title, "")
+        val safeTitle = sanitizeFileSegment(stripQueryNoise(derivedT.ifBlank { title }))
+        if (safeTitle.isBlank() || safeTitle.equals("Unknown Track", ignoreCase = true)) return
+        val cleanA = if (derivedA.trim().lowercase(Locale.US) in PLACEHOLDER_ARTISTS) "" else sanitizeFileSegment(derivedA)
+        val ext = if (syncedLrc.isNotBlank()) "lrc" else "txt"
+        val baseName = if (cleanA.isNotBlank()) "$cleanA - $safeTitle" else safeTitle
+        val folder = getLyricsFolder(context)
+        val target = File(folder, "$baseName.$ext")
+        runCatching {
+            if (!target.exists() || target.readText(Charsets.UTF_8) != rawBody) {
+                target.writeText(rawBody, Charsets.UTF_8)
+            }
+        }
+    }
+
+    private fun sanitizeFileSegment(input: String): String {
+        return input.replace(Regex("[\\\\/:*?\"<>|]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .take(80)
+    }
+
+    private fun findInLyricsFolder(context: Context, artist: String, title: String): Result? {
+        val cleanTitle = cleanTrackName(title)
+        val cleanArtist = cleanArtistName(artist)
+        if (cleanTitle.length < 2) return null
+        val files = listSavedLyricFiles(context)
+        for (f in files) {
+            if (f.length() !in 1..512_000) continue
+            val (a, t) = deriveArtistTitle("", "", f.name)
+            if (scoreMatch(cleanArtist, cleanTitle, a, t, f.name) >= 80) {
+                val raw = runCatching { f.readText(Charsets.UTF_8) }.getOrNull()
+                if (!raw.isNullOrBlank()) {
+                    return parseSidecarContent(f.extension.lowercase(Locale.US), raw, "lyrics_folder")
+                }
+            }
+        }
+        return null
     }
 
     fun extractAllOffline(context: Context): ExtractStats {
         var scannedAudio = 0
         var scannedSidecar = 0
         var newlyCached = 0
+
+        // Mirror any already-cached offline lyrics into the dedicated `NothingMusicLyrics` folder
+        val cacheDir = File(context.filesDir, "lyrics_cache")
+        if (cacheDir.exists()) {
+            cacheDir.listFiles { f -> f.isFile && f.extension == "json" }?.forEach { jf ->
+                runCatching {
+                    val obj = JSONObject(jf.readText(Charsets.UTF_8))
+                    val a = obj.optString("artist", "")
+                    val t = obj.optString("title", "")
+                    val synced = obj.optString("synced", "")
+                    val plain = obj.optString("plain", "")
+                    val parsed = if (synced.trimStart().startsWith("{")) {
+                        parseCustomLyricPayload(synced, "cache")
+                    } else {
+                        classify(synced.ifBlank { plain }, "cache")
+                    }
+                    if (t.isNotBlank()) {
+                        saveToLyricsFolder(context, a, t, parsed.syncedLrc, parsed.plainText)
+                    }
+                }
+            }
+        }
 
         if (hasAudioReadPermission(context)) {
             val projection = arrayOf(
@@ -388,7 +702,8 @@ object LocalLyricsFinder {
                 } else {
                     classify(synced.ifBlank { plain }, source)
                 }
-                // Auto-heal older raw-JSON / escaped-\n cache entries cleanly on read
+                // Auto-heal older raw-JSON / escaped-\n cache entries & ensure mirrored into NothingMusicLyrics folder
+                saveToLyricsFolder(context, artist, title, res.syncedLrc, res.plainText)
                 if (synced.trimStart().startsWith("{") || synced.contains("\\n") || plain.contains("\\n")) {
                     saveToCache(context, artist, title, res.syncedLrc, res.plainText, source)
                 }

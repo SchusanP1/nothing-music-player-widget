@@ -6,9 +6,9 @@
 
 ### [⬇ Tap Here to Download APK (`NothingMusicPlayer-v1.0.0-release.apk`)](https://github.com/SchusanP1/nothing-music-player-widget/releases/latest/download/NothingMusicPlayer-v1.0.0-release.apk)
 
-A **100% Free, 100% Offline, Ad-Free** Nothing OS–inspired **4×2 dot-matrix music widget**, **lock-screen music player overlay**, **offline lyrics extractor**, and **Samsung Ultra Power Saving–inspired Battery Saver** that works seamlessly with every Android music player.
+A **100% Free, Offline-First, Ad-Free** Nothing OS–inspired **4×2 dot-matrix music widget**, **lock-screen music player overlay**, **smart offline/online lyrics manager (`NothingMusicLyrics/`)**, and **Samsung Ultra Power Saving–inspired Battery Saver** that works seamlessly with every Android music player.
 
-> **Everything is inside one standalone APK (2.5 MB) — Zero Wi-Fi • Zero Mobile Data • Zero Servers** — All data stays strictly on your phone.
+> **Everything is inside one standalone APK — Zero Ads • Zero Tracking • Offline-First** — Checks local lyrics first (Echo `lyricInfo`, embedded audio tags, `NothingMusicLyrics/`), optionally downloads exact missing lyrics from `lrclib.net` when online, and stores every lyric on your device.
 
 ---
 

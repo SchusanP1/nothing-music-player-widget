@@ -23,7 +23,7 @@ Nothing-style 4x2 music widget & lock screen overlay with Ultra Battery Saver.
 
 Transform every music app on your phone with **Nothing Music Player** — a **Nothing Theme Music Player overlay for every Android app**, combining an iconic **4x2 dot-matrix home screen widget**, a **pitch-black AMOLED lock screen player**, **offline lyrics extraction**, and an **Ultra Battery Saver mode**.
 
-Works seamlessly with Spotify, YouTube Music, Apple Music, Echo Music, Poweramp, SoundCloud, VLC, and nearly every Android player via Android's official MediaSession API — **100% Free, Zero Ads, Zero Purchases, and 100% Offline (No INTERNET Permission).**
+Works seamlessly with Spotify, YouTube Music, Apple Music, Echo Music, Poweramp, SoundCloud, VLC, and nearly every Android player via Android's official MediaSession API — **100% Free, Zero Ads, Zero Purchases, Zero Accounts.**
 
 ### KEY FEATURES
 
@@ -40,7 +40,8 @@ Works seamlessly with Spotify, YouTube Music, Apple Music, Echo Music, Poweramp,
 
 **3. Pitch-Black Lock Screen Overlay & 6 Clock Themes**
 • **Touch & Hold + Swipe Clock Themes:** Touch and hold the lock-screen clock for crisp haptic feedback, then swipe left or right across 6 clock, date, and day styles.
-• **Offline Lyrics Extraction & Sync:** Automatically reads embedded audio lyrics (`ID3v2 USLT/SYLT`, `MP4 ©lyr`, `FLAC/Ogg Vorbis`), local `.lrc`/`.srt`/`.vtt`/`.ttml` files, player session `lyricInfo` metadata, and persists an on-device offline lyrics cache.
+• **Smart Offline-First Lyrics & Dedicated `NothingMusicLyrics` Folder:** Checks Echo `lyricInfo`, embedded audio tags (`ID3v2 USLT/SYLT`, `MP4 ©lyr`, `FLAC/Ogg Vorbis`), and local `.lrc`/`.srt`/`.vtt`/`.ttml` files first, saves every track cleanly into your `NothingMusicLyrics` folder, and automatically downloads exact duration-matched synced lyrics when online!
+• **Animated Active Lyric Flow:** Smooth glowing highlight + real-time sentence progress sweep on the active lyric line (plus Horizontal Always-On mode with AMOLED pixel-shift protection).
 • **Landscape Full-Screen Mode:** Rotate horizontally for a split-screen album + synced lyrics view.
 
 **4. Tactile Haptic Feedback**
@@ -53,9 +54,8 @@ Extend battery life dramatically while listening to music offline:
 • **Ultra-Low Brightness & Timeout:** Drops overlay brightness to `0.01f` and reduces lock-screen auto-off timeout to `5 seconds`.
 • **System Power Optimizations (Restored 1:1 on Exit):** Saves your baseline and toggles Android Battery Saver, hardware Monochrome Grayscale, Extra Dim, and pauses background Wi-Fi scan, adaptive sleep, and auto-sync—automatically restoring every exact previous setting when turned off.
 
-### 100% FREE & 100% OFFLINE PRIVACY PROMISE
-• **Zero `INTERNET` Permission:** Never uses Wi-Fi or mobile data.
-• **On-Device Only:** Zero ads, zero analytics, zero accounts—everything stays inside your phone.
+### 100% FREE & PRIVACY-FIRST PROMISE
+• **Zero Ads / Zero Accounts / Zero Tracking:** Everything stays on your phone—only optional anonymous song-title queries go to public LRCLIB when lyrics aren't already cached offline.
 
 ---
 
