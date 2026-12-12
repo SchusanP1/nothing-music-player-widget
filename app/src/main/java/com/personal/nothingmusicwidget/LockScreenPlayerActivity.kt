@@ -84,6 +84,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var miniClockBox: FrameLayout? = null
     private var calendarWidgetBox: FrameLayout? = null
     private var screenTimeWidgetBox: FrameLayout? = null
+    private var compassWidgetBox: NothingCompassWidgetView? = null
+    private var flappyWidgetBox: FlappyDotWidgetView? = null
+    private var snakeWidgetBox: SnakeDotWidgetView? = null
     private var imgClockDateDots: ImageView? = null
     private var imgClockTimeDots: ImageView? = null
     private var txtClockDate: TextView? = null
@@ -251,6 +254,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     miniClockBox,
                     calendarWidgetBox,
                     screenTimeWidgetBox,
+                    compassWidgetBox,
+                    flappyWidgetBox,
+                    snakeWidgetBox,
                     widgetSlot0Container,
                     widgetSlot1Container,
                     btnUnlockContainer,
@@ -705,6 +711,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     miniClockBox,
                     calendarWidgetBox,
                     screenTimeWidgetBox,
+                    compassWidgetBox,
+                    flappyWidgetBox,
+                    snakeWidgetBox,
                     cardContainer,
                     widgetSlot0Container,
                     widgetSlot1Container,
@@ -748,10 +757,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
 
         val outer = object : FrameLayout(this) {
+            private val gameHitRect = android.graphics.Rect()
+            private var gameTouchActive = false
+
+            private fun isHitVisibleWidget(v: View?, x: Float, y: Float): Boolean {
+                if (v == null || v.visibility != View.VISIBLE) return false
+                v.getHitRect(gameHitRect)
+                return gameHitRect.contains(x.toInt(), y.toInt())
+            }
+
             override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
                 val box = clockBox
                 if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-                    val inClock = box != null &&
+                    gameTouchActive = isHitVisibleWidget(flappyWidgetBox, ev.x, ev.y) ||
+                        isHitVisibleWidget(snakeWidgetBox, ev.x, ev.y)
+                    val inClock = !gameTouchActive && box != null &&
                         ev.x >= box.left - dp(12) && ev.x <= box.right + dp(12) &&
                         ev.y >= box.top - dp(12) && ev.y <= box.bottom + dp(28)
                     clockTouchActive = inClock
@@ -760,6 +780,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     ) {
                         exitClockThemeEdit()
                     }
+                }
+                if (gameTouchActive) {
+                    if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+                        gameTouchActive = false
+                    }
+                    return false
                 }
                 if (clockTouchActive) {
                     if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
@@ -917,6 +943,27 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         screenTimeWidgetBox = stBox
         outer.addView(stBox)
+
+        val compBox = NothingCompassWidgetView(this, liveSensor = true).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168))
+            visibility = View.GONE
+        }
+        compassWidgetBox = compBox
+        outer.addView(compBox)
+
+        val flappyBox = FlappyDotWidgetView(this, playable = true).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(210), dp(156))
+            visibility = View.GONE
+        }
+        flappyWidgetBox = flappyBox
+        outer.addView(flappyBox)
+
+        val snakeBox = SnakeDotWidgetView(this, playable = true).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168))
+            visibility = View.GONE
+        }
+        snakeWidgetBox = snakeBox
+        outer.addView(snakeBox)
 
         outer.addView(alwaysOnBtn)
         applyAlwaysOnUi(animate = false)
@@ -1398,6 +1445,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             LockLayoutConfig.ELEM_MINI_CLOCK to miniClockBox,
             LockLayoutConfig.ELEM_WIDGET_CALENDAR to calendarWidgetBox,
             LockLayoutConfig.ELEM_WIDGET_SCREENTIME to screenTimeWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_COMPASS to compassWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_FLAPPY to flappyWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_SNAKE to snakeWidgetBox,
             LockLayoutConfig.ELEM_CARD to cardContainer,
             LockLayoutConfig.ELEM_STAY_ON to btnAlwaysOn,
             LockLayoutConfig.ELEM_TORCH to btnTorchContainer,
@@ -1410,9 +1460,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         pairs.forEach { (id, v) ->
             val target = v ?: return@forEach
             val cfg = LockLayoutConfig.getElement(this, id)
-            if ((id == LockLayoutConfig.ELEM_MINI_CLOCK ||
-                    id == LockLayoutConfig.ELEM_WIDGET_CALENDAR ||
-                    id == LockLayoutConfig.ELEM_WIDGET_SCREENTIME) &&
+            if (LockLayoutConfig.isBuiltInBoxWidgetId(id) &&
                 cfg.widthDp > 0 && cfg.heightDp > 0
             ) {
                 val lp = target.layoutParams as? FrameLayout.LayoutParams
@@ -2176,6 +2224,24 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
             NothingWidgetsFactory.updateScreenTimeWidget(this, box, cfg.aodMode, accentColor = cfg.accentColor)
         }
+        compassWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_COMPASS)
+            box.aodMode = cfg.aodMode
+            box.accentColor = cfg.accentColor
+            box.invalidate()
+        }
+        flappyWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_FLAPPY)
+            box.aodMode = cfg.aodMode
+            box.accentColor = cfg.accentColor
+            box.invalidate()
+        }
+        snakeWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SNAKE)
+            box.aodMode = cfg.aodMode
+            box.accentColor = cfg.accentColor
+            box.invalidate()
+        }
         clockBox?.background = null
 
         if (isClockThemeEdit) {
@@ -2308,6 +2374,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val miniCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK)
         val calCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR)
         val stCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
+        val compCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_COMPASS)
+        val flappyCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_FLAPPY)
+        val snakeCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SNAKE)
         val unlockCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_UNLOCK)
         val batCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_BATTERY)
         val stayCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON)
@@ -2325,6 +2394,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         miniClockBox?.alpha = (miniCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         calendarWidgetBox?.alpha = (calCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         screenTimeWidgetBox?.alpha = (stCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        compassWidgetBox?.alpha = (compCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        flappyWidgetBox?.alpha = (flappyCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        snakeWidgetBox?.alpha = (snakeCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         cardContainer?.alpha = (cardCfg.alpha * if (ecoOn) 0.85f else 1f).coerceIn(0.05f, 1f)
         widgetSlot0Container?.alpha = s0Cfg.alpha.coerceIn(0.05f, 1f)
         widgetSlot1Container?.alpha = s1Cfg.alpha.coerceIn(0.05f, 1f)

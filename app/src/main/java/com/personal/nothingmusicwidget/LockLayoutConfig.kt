@@ -26,6 +26,9 @@ object LockLayoutConfig {
     const val ELEM_MINI_CLOCK = "mini_clock"
     const val ELEM_WIDGET_CALENDAR = "widget_calendar"
     const val ELEM_WIDGET_SCREENTIME = "widget_screentime"
+    const val ELEM_WIDGET_COMPASS = "widget_compass"
+    const val ELEM_WIDGET_FLAPPY = "widget_flappy"
+    const val ELEM_WIDGET_SNAKE = "widget_snake"
     const val ELEM_CARD = "card"
     const val ELEM_STAY_ON = "stay_on"
     const val ELEM_WIDGET_1 = "widget_1"
@@ -139,6 +142,9 @@ object LockLayoutConfig {
         ELEM_MINI_CLOCK,
         ELEM_WIDGET_CALENDAR,
         ELEM_WIDGET_SCREENTIME,
+        ELEM_WIDGET_COMPASS,
+        ELEM_WIDGET_FLAPPY,
+        ELEM_WIDGET_SNAKE,
         ELEM_CARD,
         ELEM_STAY_ON,
         ELEM_TORCH,
@@ -154,6 +160,9 @@ object LockLayoutConfig {
         ELEM_MINI_CLOCK -> "NOTHING CLOCK WIDGET"
         ELEM_WIDGET_CALENDAR -> "NOTHING CALENDAR WIDGET"
         ELEM_WIDGET_SCREENTIME -> "NOTHING SCREEN TIME WIDGET"
+        ELEM_WIDGET_COMPASS -> "NOTHING COMPASS WIDGET"
+        ELEM_WIDGET_FLAPPY -> "GAME: FLAPPY DOT"
+        ELEM_WIDGET_SNAKE -> "GAME: SNAKE DOT"
         ELEM_CARD -> "MUSIC PLAYER CARD"
         ELEM_STAY_ON -> "STAY ON BUTTON"
         ELEM_TORCH -> "TORCH BUTTON"
@@ -171,10 +180,16 @@ object LockLayoutConfig {
     fun isInnerId(id: String): Boolean =
         id == INNER_TIMER || id == INNER_ECO || id == INNER_OUTPUT
 
-    fun isResizableWidgetId(id: String): Boolean =
+    fun isBuiltInBoxWidgetId(id: String): Boolean =
         id == ELEM_MINI_CLOCK ||
             id == ELEM_WIDGET_CALENDAR ||
             id == ELEM_WIDGET_SCREENTIME ||
+            id == ELEM_WIDGET_COMPASS ||
+            id == ELEM_WIDGET_FLAPPY ||
+            id == ELEM_WIDGET_SNAKE
+
+    fun isResizableWidgetId(id: String): Boolean =
+        isBuiltInBoxWidgetId(id) ||
             id == ELEM_WIDGET_1 ||
             id == ELEM_WIDGET_2
 
@@ -188,9 +203,7 @@ object LockLayoutConfig {
     fun getElement(context: Context, id: String): ElementLayout {
         elementCache[id]?.let { return it }
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val defaultEnabled = id != ELEM_MINI_CLOCK &&
-            id != ELEM_WIDGET_CALENDAR &&
-            id != ELEM_WIDGET_SCREENTIME
+        val defaultEnabled = !isBuiltInBoxWidgetId(id)
         val loaded = ElementLayout(
             enabled = sp.getBoolean("${id}_enabled", defaultEnabled),
             hasCustomPos = sp.getBoolean("${id}_custom", false),

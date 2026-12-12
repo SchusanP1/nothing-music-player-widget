@@ -98,6 +98,9 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private var miniClockWidget: FrameLayout? = null
     private var calendarWidget: FrameLayout? = null
     private var screenTimeWidget: FrameLayout? = null
+    private var compassWidget: NothingCompassWidgetView? = null
+    private var flappyWidget: FlappyDotWidgetView? = null
+    private var snakeWidget: SnakeDotWidgetView? = null
     private var cardBackdropImg: ImageView? = null
     private var cardAlbumImg: ImageView? = null
     private var stayOnBtnRef: TextView? = null
@@ -328,6 +331,27 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         screenTimeWidget = stWidget
         registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_SCREENTIME, stWidget)
         root.addView(stWidget)
+
+        val compWidget = NothingCompassWidgetView(this, liveSensor = false).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168))
+        }
+        compassWidget = compWidget
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_COMPASS, compWidget)
+        root.addView(compWidget)
+
+        val flappyW = FlappyDotWidgetView(this, playable = false).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(210), dp(156))
+        }
+        flappyWidget = flappyW
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_FLAPPY, flappyW)
+        root.addView(flappyW)
+
+        val snakeW = SnakeDotWidgetView(this, playable = false).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168))
+        }
+        snakeWidget = snakeW
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_SNAKE, snakeW)
+        root.addView(snakeW)
 
         // 3. MUSIC PLAYER CARD preview
         val cardView = buildCardPreviewView()
@@ -1497,7 +1521,9 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             if (!hudCollapsed && id == selectedId && v.visibility == View.VISIBLE) {
                 val radiusDp = when (id) {
                     LockLayoutConfig.ELEM_CARD, LockLayoutConfig.ELEM_MINI_CLOCK,
-                    LockLayoutConfig.ELEM_WIDGET_CALENDAR, LockLayoutConfig.ELEM_WIDGET_SCREENTIME -> 24
+                    LockLayoutConfig.ELEM_WIDGET_CALENDAR, LockLayoutConfig.ELEM_WIDGET_SCREENTIME,
+                    LockLayoutConfig.ELEM_WIDGET_COMPASS, LockLayoutConfig.ELEM_WIDGET_FLAPPY,
+                    LockLayoutConfig.ELEM_WIDGET_SNAKE -> 24
                     LockLayoutConfig.ELEM_WIDGET_1, LockLayoutConfig.ELEM_WIDGET_2 -> 18
                     LockLayoutConfig.ELEM_TORCH, LockLayoutConfig.ELEM_MUTE, LockLayoutConfig.ELEM_UNLOCK -> 99
                     else -> 14
@@ -1907,6 +1933,24 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 this, it, stCfg?.aodMode == true, accentColor = stCfg?.accentColor ?: Color.WHITE
             )
         }
+        val compassCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_COMPASS]
+        compassWidget?.let {
+            it.aodMode = compassCfg?.aodMode == true
+            it.accentColor = compassCfg?.accentColor ?: Color.WHITE
+            it.invalidate()
+        }
+        val flappyCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_FLAPPY]
+        flappyWidget?.let {
+            it.aodMode = flappyCfg?.aodMode == true
+            it.accentColor = flappyCfg?.accentColor ?: Color.WHITE
+            it.invalidate()
+        }
+        val snakeCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_SNAKE]
+        snakeWidget?.let {
+            it.aodMode = snakeCfg?.aodMode == true
+            it.accentColor = snakeCfg?.accentColor ?: Color.WHITE
+            it.invalidate()
+        }
     }
 
     private fun refreshAllDraftViews() {
@@ -2041,9 +2085,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
                 val v = elementViews[id] ?: return@forEach
                 val cfg = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
-                if ((id == LockLayoutConfig.ELEM_MINI_CLOCK ||
-                        id == LockLayoutConfig.ELEM_WIDGET_CALENDAR ||
-                        id == LockLayoutConfig.ELEM_WIDGET_SCREENTIME) &&
+                if (LockLayoutConfig.isBuiltInBoxWidgetId(id) &&
                     cfg.widthDp > 0 && cfg.heightDp > 0
                 ) {
                     val lp = v.layoutParams as? FrameLayout.LayoutParams

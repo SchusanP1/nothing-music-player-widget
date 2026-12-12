@@ -55,6 +55,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tileLockWidget2: TileRefs
 
     private var lastExtractSummary: String = ""
+    private var cachedSavedCount: Int = 0
+    private var cachedSafCount: Int = 0
+    private var cachedSlot1Label: String? = null
+    private var cachedSlot2Label: String? = null
+    private val monoBoldTypeface: Typeface by lazy { Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) }
+    private val monoNormalTypeface: Typeface by lazy { Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL) }
+    private val statusBgExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
     private lateinit var lockWidgetHost: AppWidgetHost
     private var pendingWidgetSlot: Int = -1
     private var pendingWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
@@ -121,6 +128,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.BLACK))
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -239,7 +247,9 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         PocketMistouchController.syncState(this)
         refreshStatus()
-        MusicWidgetProvider.updateAllWidgets(this)
+        statusBgExecutor.execute {
+            MusicWidgetProvider.updateAllWidgets(applicationContext)
+        }
     }
 
     private fun initTile(
@@ -309,7 +319,7 @@ class MainActivity : AppCompatActivity() {
             text = titleText.uppercase()
             textSize = 12.5f
             setTextColor(Color.WHITE)
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            typeface = monoBoldTypeface
             letterSpacing = 0.05f
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
@@ -318,7 +328,7 @@ class MainActivity : AppCompatActivity() {
         val txtSub = TextView(this).apply {
             text = ""
             textSize = 10.5f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            typeface = monoNormalTypeface
             letterSpacing = 0.03f
             setTextColor(0xFF8C8C94.toInt())
             maxLines = 2
@@ -405,9 +415,64 @@ class MainActivity : AppCompatActivity() {
         val overlayOk = Settings.canDrawOverlays(this)
         val lockOn = WidgetState.isLockScreenPlayerEnabled(this)
         val ecoOn = WidgetState.isEcoMode(this)
-        val savedFiles = LocalLyricsFinder.listSavedLyricFiles(this)
-        val safCount = contentResolver.persistedUriPermissions.count { it.isReadPermission }
 
+        applyTilesAndStatus(
+            notifOk = notifOk,
+            audioOk = audioOk,
+            btOk = btOk,
+            storageOk = storageOk,
+            overlayOk = overlayOk,
+            lockOn = lockOn,
+            ecoOn = ecoOn,
+            savedCount = cachedSavedCount,
+            safCount = cachedSafCount,
+            slot1Label = cachedSlot1Label,
+            slot2Label = cachedSlot2Label
+        )
+
+        val appCtx = applicationContext
+        statusBgExecutor.execute {
+            val savedCount = LocalLyricsFinder.listSavedLyricFiles(appCtx).size
+            val safCount = contentResolver.persistedUriPermissions.count { it.isReadPermission }
+            val slot1Label = LockWidgetHost.getSlotDisplayLabel(appCtx, 0)
+            val slot2Label = LockWidgetHost.getSlotDisplayLabel(appCtx, 1)
+            cachedSavedCount = savedCount
+            cachedSafCount = safCount
+            cachedSlot1Label = slot1Label
+            cachedSlot2Label = slot2Label
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    applyTilesAndStatus(
+                        notifOk = notifOk,
+                        audioOk = audioOk,
+                        btOk = btOk,
+                        storageOk = storageOk,
+                        overlayOk = overlayOk,
+                        lockOn = lockOn,
+                        ecoOn = ecoOn,
+                        savedCount = savedCount,
+                        safCount = safCount,
+                        slot1Label = slot1Label,
+                        slot2Label = slot2Label
+                    )
+                }
+            }
+        }
+    }
+
+    private fun applyTilesAndStatus(
+        notifOk: Boolean,
+        audioOk: Boolean,
+        btOk: Boolean,
+        storageOk: Boolean,
+        overlayOk: Boolean,
+        lockOn: Boolean,
+        ecoOn: Boolean,
+        savedCount: Int,
+        safCount: Int,
+        slot1Label: String?,
+        slot2Label: String?
+    ) {
         styleTile(
             tileNotif,
             if (notifOk) "GRANTED • Active" else "TAP TO GRANT",
@@ -444,25 +509,23 @@ class MainActivity : AppCompatActivity() {
         styleTile(
             tileExtract,
             if (lastExtractSummary.isNotBlank()) lastExtractSummary else "Scan Local + Cache",
-            isActive = savedFiles.isNotEmpty()
+            isActive = savedCount > 0
         )
         styleTile(
             tileLyricsFolder,
-            "${savedFiles.size} saved (.lrc/.txt)",
-            isActive = savedFiles.isNotEmpty()
+            "$savedCount saved (.lrc/.txt)",
+            isActive = savedCount > 0
         )
         styleTile(
             tileRefresh,
             "Sync 4x2 Widget",
             isActive = false
         )
-        val slot1Label = LockWidgetHost.getSlotDisplayLabel(this, 0)
         styleTile(
             tileLockWidget1,
             if (slot1Label != null) "ON • $slot1Label" else "Tap to Add Nothing Widget",
             isActive = slot1Label != null
         )
-        val slot2Label = LockWidgetHost.getSlotDisplayLabel(this, 1)
         styleTile(
             tileLockWidget2,
             if (slot2Label != null) "ON • $slot2Label" else "Optional • 2nd Slot",
@@ -471,7 +534,7 @@ class MainActivity : AppCompatActivity() {
 
         txtStatus.text = buildString {
             appendLine("Now Playing: ${WidgetState.songTitle} — ${WidgetState.artistName}")
-            appendLine("Lyrics Folder: ${savedFiles.size} saved • External SAF: $safCount")
+            appendLine("Lyrics Folder: $savedCount saved • External SAF: $safCount")
             append("Ultra ECO: ${if (ecoOn) "ON" else "OFF"} • Online Auto-Lyrics: ON when network available")
         }
     }

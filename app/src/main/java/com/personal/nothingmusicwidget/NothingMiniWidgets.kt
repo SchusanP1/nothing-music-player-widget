@@ -1,0 +1,735 @@
+package com.personal.nothingmusicwidget
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.Handler
+import android.os.Looper
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.random.Random
+
+/**
+ * Built-in responsive interactive Nothing-style Lock Screen widgets:
+ * 1) NothingCompassWidgetView (live magnetic heading dial)
+ * 2) FlappyDotWidgetView (tap-to-play dot-matrix Flappy Bird mini-game)
+ * 3) SnakeDotWidgetView (tap-to-play & swipe-to-steer dot-matrix Snake mini-game)
+ */
+object NothingMiniWidgets {
+    private const val GAME_PREFS = "nothing_lock_games_prefs"
+    private const val KEY_FLAPPY_BEST = "flappy_best_score"
+    private const val KEY_SNAKE_BEST = "snake_best_score"
+}
+
+class NothingCompassWidgetView(
+    context: Context,
+    private val liveSensor: Boolean
+) : View(context), SensorEventListener {
+
+    var aodMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+    var accentColor: Int = Color.WHITE
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
+    private var azimuthDeg: Float = 38f
+    private var sensorManager: SensorManager? = null
+    private var registered = false
+    private val rotMatrix = FloatArray(9)
+    private val orientAngles = FloatArray(3)
+
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val needlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+    }
+    private val rectF = RectF()
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        syncSensorRegistration()
+    }
+
+    override fun onDetachedFromWindow() {
+        unregisterSensor()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        syncSensorRegistration()
+    }
+
+    fun syncSensorRegistration() {
+        if (!liveSensor || !isAttachedToWindow || visibility != VISIBLE) {
+            unregisterSensor()
+            return
+        }
+        if (registered) return
+        val sm = sensorManager ?: (context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
+        sensorManager = sm
+        val rot = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: return
+        registered = sm.registerListener(this, rot, SensorManager.SENSOR_DELAY_UI)
+    }
+
+    private fun unregisterSensor() {
+        if (!registered) return
+        runCatching { sensorManager?.unregisterListener(this) }
+        registered = false
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
+        SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
+        SensorManager.getOrientation(rotMatrix, orientAngles)
+        var deg = Math.toDegrees(orientAngles[0].toDouble()).toFloat()
+        if (deg < 0f) deg += 360f
+        if (abs(deg - azimuthDeg) >= 1.0f) {
+            azimuthDeg = deg
+            invalidate()
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    private fun cardinalFor(deg: Float): String {
+        val dirs = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+        return dirs[((deg + 22.5f) / 45f).toInt() % 8]
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val d = resources.displayMetrics.density
+        val radiusCorner = 22f * d
+        rectF.set(d, d, w - d, h - d)
+
+        bgPaint.color = if (aodMode) Color.BLACK else 0xFF121216.toInt()
+        strokePaint.color = if (aodMode) 0x44FFFFFF else 0x2EFFFFFF
+        strokePaint.strokeWidth = d
+        canvas.drawRoundRect(rectF, radiusCorner, radiusCorner, bgPaint)
+        canvas.drawRoundRect(rectF, radiusCorner, radiusCorner, strokePaint)
+
+        val compact = min(w, h)
+        val showBottomDeg = h >= w * 0.92f && compact >= 112f * d
+        val dialCy = if (showBottomDeg) h * 0.45f else h * 0.50f
+        val dialCx = w * 0.50f
+        val dialR = (min(w * 0.36f, (if (showBottomDeg) h * 0.32f else h * 0.38f))).coerceAtLeast(20f * d)
+
+        // Outer dot dial
+        val steps = 24
+        for (i in 0 until steps) {
+            val ang = Math.toRadians((i * 15.0) - azimuthDeg - 90.0)
+            val px = dialCx + cos(ang).toFloat() * dialR
+            val py = dialCy + sin(ang).toFloat() * dialR
+            val isNorth = i == 0
+            val isCardinal = i % 6 == 0
+            dotPaint.color = when {
+                isNorth -> if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
+                isCardinal -> Color.WHITE
+                aodMode -> 0x44FFFFFF
+                else -> 0x66FFFFFF
+            }
+            val dotR = when {
+                isNorth -> 3.0f * d
+                isCardinal -> 2.1f * d
+                else -> 1.2f * d
+            }
+            canvas.drawCircle(px, py, dotR, dotPaint)
+        }
+
+        // Fixed top heading lubber tick
+        needlePaint.color = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
+        needlePaint.strokeWidth = 2.4f * d
+        canvas.drawLine(dialCx, dialCy - dialR - 5f * d, dialCx, dialCy - dialR + 4f * d, needlePaint)
+
+        // Rotating North needle arrow
+        val northRad = Math.toRadians(-azimuthDeg.toDouble() - 90.0)
+        val tipX = dialCx + cos(northRad).toFloat() * (dialR * 0.66f)
+        val tipY = dialCy + sin(northRad).toFloat() * (dialR * 0.66f)
+        val tailX = dialCx - cos(northRad).toFloat() * (dialR * 0.34f)
+        val tailY = dialCy - sin(northRad).toFloat() * (dialR * 0.34f)
+        needlePaint.strokeWidth = 2.6f * d
+        needlePaint.color = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
+        canvas.drawLine(dialCx, dialCy, tipX, tipY, needlePaint)
+        needlePaint.color = if (aodMode) 0x88FFFFFF.toInt() else Color.WHITE
+        canvas.drawLine(dialCx, dialCy, tailX, tailY, needlePaint)
+        dotPaint.color = Color.WHITE
+        canvas.drawCircle(dialCx, dialCy, 3f * d, dotPaint)
+
+        // Heading text
+        val degInt = azimuthDeg.toInt().coerceIn(0, 359)
+        val label = "${degInt.toString().padStart(3, '0')}° ${cardinalFor(azimuthDeg)}"
+        textPaint.color = if (accentColor != Color.WHITE) accentColor else Color.WHITE
+        textPaint.textSize = (compact * 0.115f).coerceIn(10f * d, 16f * d)
+        if (showBottomDeg) {
+            canvas.drawText(label, dialCx, h - 12f * d, textPaint)
+        } else {
+            textPaint.textSize = (compact * 0.12f).coerceIn(9f * d, 13f * d)
+            canvas.drawText(label, dialCx, dialCy + textPaint.textSize * 0.35f, textPaint)
+        }
+    }
+}
+
+@SuppressLint("ClickableViewAccessibility")
+class FlappyDotWidgetView(
+    context: Context,
+    private val playable: Boolean
+) : View(context) {
+
+    var aodMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+    var accentColor: Int = Color.WHITE
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
+    var isGameActive: Boolean = false
+        private set
+    private var gameOver: Boolean = false
+    private var score: Int = 0
+    private var bestScore: Int = context.getSharedPreferences("nothing_lock_games_prefs", Context.MODE_PRIVATE)
+        .getInt("flappy_best_score", 0)
+
+    private var birdYFrac = 0.48f
+    private var birdVy = 0f
+    private data class Pipe(var xFrac: Float, val gapCenterFrac: Float, var scored: Boolean = false)
+    private val pipes = mutableListOf<Pipe>()
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val tickMs = 33L
+    private val gameLoop = object : Runnable {
+        override fun run() {
+            if (!isGameActive || !isAttachedToWindow || visibility != VISIBLE) return
+            stepPhysics()
+            invalidate()
+            handler.postDelayed(this, tickMs)
+        }
+    }
+
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+    }
+    private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        textAlign = Paint.Align.CENTER
+    }
+    private val rectF = RectF()
+
+    override fun onDetachedFromWindow() {
+        stopGameLoop()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE) {
+            stopGameLoop()
+        }
+    }
+
+    fun stopToIdle() {
+        stopGameLoop()
+        isGameActive = false
+        gameOver = false
+        invalidate()
+    }
+
+    private fun stopGameLoop() {
+        handler.removeCallbacks(gameLoop)
+    }
+
+    private fun startNewGame() {
+        isGameActive = true
+        gameOver = false
+        score = 0
+        birdYFrac = 0.45f
+        birdVy = -0.028f
+        pipes.clear()
+        pipes.add(Pipe(1.10f, 0.34f + Random.nextFloat() * 0.32f))
+        pipes.add(Pipe(1.68f, 0.34f + Random.nextFloat() * 0.32f))
+        handler.removeCallbacks(gameLoop)
+        handler.post(gameLoop)
+        invalidate()
+    }
+
+    private fun stepPhysics() {
+        birdVy += 0.0044f
+        birdYFrac += birdVy
+        val gapHalf = 0.18f
+        val birdX = 0.25f
+
+        for (p in pipes) {
+            p.xFrac -= 0.020f
+            if (!p.scored && p.xFrac + 0.06f < birdX) {
+                p.scored = true
+                score++
+                HapticHelper.tick(context, this)
+                if (score > bestScore) {
+                    bestScore = score
+                    context.getSharedPreferences("nothing_lock_games_prefs", Context.MODE_PRIVATE)
+                        .edit().putInt("flappy_best_score", bestScore).apply()
+                }
+            }
+            if (abs(p.xFrac - birdX) < 0.085f) {
+                if (birdYFrac < p.gapCenterFrac - gapHalf || birdYFrac > p.gapCenterFrac + gapHalf) {
+                    triggerCrash()
+                    return
+                }
+            }
+        }
+        pipes.removeAll { it.xFrac < -0.15f }
+        if ((pipes.lastOrNull()?.xFrac ?: 0f) < 0.72f) {
+            pipes.add(Pipe(1.22f, 0.28f + Random.nextFloat() * 0.44f))
+        }
+        if (birdYFrac < 0.06f || birdYFrac > 0.94f) {
+            triggerCrash()
+        }
+    }
+
+    private fun triggerCrash() {
+        stopGameLoop()
+        isGameActive = false
+        gameOver = true
+        HapticHelper.heavy(context, this)
+        invalidate()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!playable) return super.onTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            parent?.requestDisallowInterceptTouchEvent(true)
+            val d = resources.displayMetrics.density
+            if (isGameActive && event.x >= width - 38f * d && event.y <= 38f * d) {
+                HapticHelper.tick(context, this)
+                stopToIdle()
+                return true
+            }
+            if (!isGameActive) {
+                HapticHelper.click(context, this)
+                startNewGame()
+            } else {
+                HapticHelper.tick(context, this)
+                birdVy = -0.036f
+            }
+            return true
+        }
+        return true
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val d = resources.displayMetrics.density
+        val corner = 22f * d
+        rectF.set(d, d, w - d, h - d)
+
+        bgPaint.color = if (aodMode) Color.BLACK else 0xFF121216.toInt()
+        strokePaint.color = if (aodMode) 0x44FFFFFF else 0x2EFFFFFF
+        strokePaint.strokeWidth = d
+        canvas.drawRoundRect(rectF, corner, corner, bgPaint)
+        canvas.drawRoundRect(rectF, corner, corner, strokePaint)
+
+        val accent = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
+        val minDim = min(w, h)
+
+        if (!isGameActive) {
+            // Idle or Game Over card
+            fillPaint.color = accent
+            canvas.drawCircle(w * 0.50f, h * 0.30f, (minDim * 0.075f).coerceIn(5f * d, 11f * d), fillPaint)
+
+            titlePaint.color = Color.WHITE
+            titlePaint.textSize = (minDim * 0.11f).coerceIn(10f * d, 15f * d)
+            canvas.drawText(
+                if (gameOver) "SCORE $score" else "FLAPPY DOT",
+                w * 0.50f,
+                h * 0.55f,
+                titlePaint
+            )
+
+            subPaint.color = if (accentColor != Color.WHITE) accentColor else 0xFF9E9EA8.toInt()
+            subPaint.textSize = (minDim * 0.082f).coerceIn(8.5f * d, 12f * d)
+            canvas.drawText(
+                if (gameOver) "TAP RETRY • BEST $bestScore" else "TAP TO PLAY • BEST $bestScore",
+                w * 0.50f,
+                h * 0.74f,
+                subPaint
+            )
+            return
+        }
+
+        // Draw dotted pipes
+        val pipeW = (w * 0.09f).coerceIn(10f * d, 22f * d)
+        val gapHalf = h * 0.18f
+        fillPaint.color = if (aodMode) 0x99FFFFFF.toInt() else 0xFFDCDCE2.toInt()
+        for (p in pipes) {
+            val px = p.xFrac * w
+            val gapCy = p.gapCenterFrac * h
+            val topH = (gapCy - gapHalf).coerceAtLeast(0f)
+            val botY = (gapCy + gapHalf).coerceAtMost(h)
+            canvas.drawRoundRect(px - pipeW / 2f, 4f * d, px + pipeW / 2f, topH, 4f * d, 4f * d, fillPaint)
+            canvas.drawRoundRect(px - pipeW / 2f, botY, px + pipeW / 2f, h - 4f * d, 4f * d, 4f * d, fillPaint)
+        }
+
+        // Draw bird dot
+        val birdR = (minDim * 0.055f).coerceIn(4.5f * d, 9f * d)
+        fillPaint.color = accent
+        canvas.drawCircle(w * 0.25f, birdYFrac * h, birdR, fillPaint)
+
+        // Score & Exit X
+        titlePaint.color = Color.WHITE
+        titlePaint.textSize = (minDim * 0.12f).coerceIn(10f * d, 16f * d)
+        canvas.drawText("$score", w * 0.50f, 20f * d, titlePaint)
+
+        subPaint.color = 0xAAFFFFFF.toInt()
+        subPaint.textSize = 11f * d
+        canvas.drawText("✕", w - 16f * d, 18f * d, subPaint)
+    }
+}
+
+@SuppressLint("ClickableViewAccessibility")
+class SnakeDotWidgetView(
+    context: Context,
+    private val playable: Boolean
+) : View(context) {
+
+    var aodMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+    var accentColor: Int = Color.WHITE
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
+    var isGameActive: Boolean = false
+        private set
+    private var gameOver: Boolean = false
+    private var score: Int = 0
+    private var bestScore: Int = context.getSharedPreferences("nothing_lock_games_prefs", Context.MODE_PRIVATE)
+        .getInt("snake_best_score", 0)
+
+    private var cols = 10
+    private var rows = 10
+    private val snake = ArrayDeque<Pair<Int, Int>>()
+    private var dirX = 1
+    private var dirY = 0
+    private var nextDirX = 1
+    private var nextDirY = 0
+    private var food = Pair(6, 5)
+    private var downX = 0f
+    private var downY = 0f
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val tickMs = 220L
+    private val gameLoop = object : Runnable {
+        override fun run() {
+            if (!isGameActive || !isAttachedToWindow || visibility != VISIBLE) return
+            stepSnake()
+            invalidate()
+            handler.postDelayed(this, tickMs)
+        }
+    }
+
+    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        textAlign = Paint.Align.CENTER
+    }
+    private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        textAlign = Paint.Align.CENTER
+    }
+    private val rectF = RectF()
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val cell = 15f * resources.displayMetrics.density
+        cols = ((w - 20f * resources.displayMetrics.density) / cell).toInt().coerceIn(7, 22)
+        rows = ((h - 32f * resources.displayMetrics.density) / cell).toInt().coerceIn(6, 22)
+    }
+
+    override fun onDetachedFromWindow() {
+        handler.removeCallbacks(gameLoop)
+        super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE) handler.removeCallbacks(gameLoop)
+    }
+
+    fun stopToIdle() {
+        handler.removeCallbacks(gameLoop)
+        isGameActive = false
+        gameOver = false
+        invalidate()
+    }
+
+    private fun startNewGame() {
+        isGameActive = true
+        gameOver = false
+        score = 0
+        val cy = (rows / 2).coerceAtLeast(1)
+        val cx = (cols / 2).coerceAtLeast(2)
+        snake.clear()
+        snake.addLast(cx to cy)
+        snake.addLast((cx - 1).coerceAtLeast(0) to cy)
+        snake.addLast((cx - 2).coerceAtLeast(0) to cy)
+        dirX = 1; dirY = 0
+        nextDirX = 1; nextDirY = 0
+        spawnFood()
+        handler.removeCallbacks(gameLoop)
+        handler.postDelayed(gameLoop, tickMs)
+        invalidate()
+    }
+
+    private fun spawnFood() {
+        for (attempt in 0 until 40) {
+            val fx = Random.nextInt(cols)
+            val fy = Random.nextInt(rows)
+            if (snake.none { it.first == fx && it.second == fy }) {
+                food = fx to fy
+                return
+            }
+        }
+    }
+
+    private fun stepSnake() {
+        dirX = nextDirX
+        dirY = nextDirY
+        val head = snake.firstOrNull() ?: return
+        val nx = head.first + dirX
+        val ny = head.second + dirY
+        if (nx !in 0 until cols || ny !in 0 until rows || snake.any { it.first == nx && it.second == ny }) {
+            handler.removeCallbacks(gameLoop)
+            isGameActive = false
+            gameOver = true
+            HapticHelper.heavy(context, this)
+            return
+        }
+        val nextHead = nx to ny
+        snake.addFirst(nextHead)
+        if (nextHead == food) {
+            score++
+            HapticHelper.tick(context, this)
+            if (score > bestScore) {
+                bestScore = score
+                context.getSharedPreferences("nothing_lock_games_prefs", Context.MODE_PRIVATE)
+                    .edit().putInt("snake_best_score", bestScore).apply()
+            }
+            spawnFood()
+        } else {
+            snake.removeLast()
+        }
+    }
+
+    private fun turnToward(dx: Int, dy: Int) {
+        if (dx != 0 && dirX == -dx) return
+        if (dy != 0 && dirY == -dy) return
+        nextDirX = dx
+        nextDirY = dy
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!playable) return super.onTouchEvent(event)
+        val d = resources.displayMetrics.density
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+                downX = event.x
+                downY = event.y
+                if (isGameActive && event.x >= width - 38f * d && event.y <= 38f * d) {
+                    HapticHelper.tick(context, this)
+                    stopToIdle()
+                    return true
+                }
+                if (!isGameActive) {
+                    HapticHelper.click(context, this)
+                    startNewGame()
+                }
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (isGameActive) {
+                    val sdx = event.x - downX
+                    val sdy = event.y - downY
+                    if (abs(sdx) > 16f * d || abs(sdy) > 16f * d) {
+                        if (abs(sdx) > abs(sdy)) {
+                            turnToward(if (sdx > 0) 1 else -1, 0)
+                        } else {
+                            turnToward(0, if (sdy > 0) 1 else -1)
+                        }
+                        downX = event.x
+                        downY = event.y
+                    }
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if (isGameActive) {
+                    val sdx = event.x - downX
+                    val sdy = event.y - downY
+                    if (abs(sdx) < 12f * d && abs(sdy) < 12f * d) {
+                        // Tap quadrant relative to center as an extra steering option
+                        val cx = width * 0.5f
+                        val cy = height * 0.5f
+                        val qdx = event.x - cx
+                        val qdy = event.y - cy
+                        if (abs(qdx) > abs(qdy)) {
+                            turnToward(if (qdx > 0) 1 else -1, 0)
+                        } else {
+                            turnToward(0, if (qdy > 0) 1 else -1)
+                        }
+                    }
+                }
+                return true
+            }
+        }
+        return true
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val d = resources.displayMetrics.density
+        val corner = 22f * d
+        rectF.set(d, d, w - d, h - d)
+
+        bgPaint.color = if (aodMode) Color.BLACK else 0xFF121216.toInt()
+        strokePaint.color = if (aodMode) 0x44FFFFFF else 0x2EFFFFFF
+        strokePaint.strokeWidth = d
+        canvas.drawRoundRect(rectF, corner, corner, bgPaint)
+        canvas.drawRoundRect(rectF, corner, corner, strokePaint)
+
+        val accent = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
+        val minDim = min(w, h)
+
+        if (!isGameActive) {
+            // Idle snake glyph
+            dotPaint.color = Color.WHITE
+            val r = (minDim * 0.036f).coerceIn(3f * d, 5.5f * d)
+            val gap = r * 2.5f
+            val baseX = w * 0.50f - gap
+            val baseY = h * 0.30f
+            for (i in 0..2) canvas.drawCircle(baseX + i * gap, baseY, r, dotPaint)
+            dotPaint.color = accent
+            canvas.drawCircle(baseX + 3.5f * gap, baseY, r, dotPaint)
+
+            titlePaint.color = Color.WHITE
+            titlePaint.textSize = (minDim * 0.11f).coerceIn(10f * d, 15f * d)
+            canvas.drawText(
+                if (gameOver) "SCORE $score" else "SNAKE DOT",
+                w * 0.50f,
+                h * 0.55f,
+                titlePaint
+            )
+
+            subPaint.color = if (accentColor != Color.WHITE) accentColor else 0xFF9E9EA8.toInt()
+            subPaint.textSize = (minDim * 0.082f).coerceIn(8.5f * d, 12f * d)
+            canvas.drawText(
+                if (gameOver) "TAP RETRY • BEST $bestScore" else "TAP TO PLAY • BEST $bestScore",
+                w * 0.50f,
+                h * 0.74f,
+                subPaint
+            )
+            return
+        }
+
+        val padX = 10f * d
+        val topY = 24f * d
+        val padBot = 10f * d
+        val gridW = (w - padX * 2f).coerceAtLeast(20f)
+        val gridH = (h - topY - padBot).coerceAtLeast(20f)
+        val cellW = gridW / cols
+        val cellH = gridH / rows
+        val dotR = (min(cellW, cellH) * 0.38f).coerceAtLeast(2.2f * d)
+
+        // Subtle grid dots
+        dotPaint.color = 0x1AFFFFFF
+        for (ry in 0 until rows) {
+            val cy = topY + (ry + 0.5f) * cellH
+            for (cx in 0 until cols) {
+                canvas.drawCircle(padX + (cx + 0.5f) * cellW, cy, dotR * 0.45f, dotPaint)
+            }
+        }
+
+        // Food
+        dotPaint.color = accent
+        canvas.drawCircle(
+            padX + (food.first + 0.5f) * cellW,
+            topY + (food.second + 0.5f) * cellH,
+            dotR * 1.05f,
+            dotPaint
+        )
+
+        // Snake segments
+        snake.forEachIndexed { idx, cell ->
+            dotPaint.color = if (idx == 0) Color.WHITE else 0xCCFFFFFF.toInt()
+            canvas.drawCircle(
+                padX + (cell.first + 0.5f) * cellW,
+                topY + (cell.second + 0.5f) * cellH,
+                if (idx == 0) dotR * 1.1f else dotR * 0.9f,
+                dotPaint
+            )
+        }
+
+        // Header score & Exit X
+        titlePaint.color = Color.WHITE
+        titlePaint.textSize = 11f * d
+        canvas.drawText("$score", w * 0.50f, 17f * d, titlePaint)
+        subPaint.color = 0xAAFFFFFF.toInt()
+        subPaint.textSize = 11f * d
+        canvas.drawText("✕", w - 16f * d, 17f * d, subPaint)
+    }
+}

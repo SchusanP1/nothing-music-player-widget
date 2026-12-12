@@ -44,7 +44,7 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/ic_launcher_dot"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.Dark.NoActionBar">
+        android:theme="@style/Theme.NothingBlack">
 
         <activity
             android:name=".MainActivity"
@@ -80,13 +80,13 @@
             android:screenOrientation="portrait"
             android:showWhenLocked="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.Material3.Dark.NoActionBar" />
+            android:theme="@style/Theme.NothingBlack" />
 
         <activity
             android:name=".LockScreenPreviewActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.Material3.Dark.NoActionBar" />
+            android:theme="@style/Theme.NothingBlack" />
 
         <receiver
             android:name=".MusicWidgetProvider"
