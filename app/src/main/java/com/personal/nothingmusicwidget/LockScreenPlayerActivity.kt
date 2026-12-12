@@ -21,6 +21,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -32,6 +33,7 @@ import android.media.MediaRoute2Info
 import android.media.MediaRouter2
 import android.media.session.PlaybackState
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -390,6 +392,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun applyImmersiveSystemBars() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.attributes = window.attributes.apply {
@@ -398,6 +401,14 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            )
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -407,10 +418,22 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        setShowWhenLocked(true)
+        applyImmersiveSystemBars()
+        handler.postDelayed({ applyImmersiveSystemBars() }, 180L)
+        if (!isLandscape && appliedConfigGeneration != LockLayoutConfig.configGeneration) {
+            buildPortraitLayout()
+        }
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             applyImmersiveSystemBars()
+            handler.postDelayed({ applyImmersiveSystemBars() }, 200L)
         }
     }
 
@@ -448,6 +471,28 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             setBackgroundColor(Color.BLACK)
             clipChildren = false
             clipToPadding = false
+            setOnApplyWindowInsetsListener { v, insets ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val navVisible = insets.isVisible(android.view.WindowInsets.Type.navigationBars()) ||
+                        insets.isVisible(android.view.WindowInsets.Type.statusBars())
+                    if (navVisible) {
+                        v.post { applyImmersiveSystemBars() }
+                    }
+                }
+                insets
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                addOnLayoutChangeListener { v, left, top, right, bottom, _, _, _, _ ->
+                    val w = right - left
+                    val h = bottom - top
+                    if (w > 0 && h > 0) {
+                        v.systemGestureExclusionRects = listOf(
+                            Rect(0, 0, w, dp(96)),
+                            Rect(0, (h - dp(120)).coerceAtLeast(0), w, h)
+                        )
+                    }
+                }
+            }
         }
         outerRoot = outer
 
@@ -734,6 +779,28 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             setBackgroundColor(Color.BLACK)
             clipChildren = false
             clipToPadding = false
+            setOnApplyWindowInsetsListener { v, insets ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val navVisible = insets.isVisible(android.view.WindowInsets.Type.navigationBars()) ||
+                        insets.isVisible(android.view.WindowInsets.Type.statusBars())
+                    if (navVisible) {
+                        v.post { applyImmersiveSystemBars() }
+                    }
+                }
+                insets
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                addOnLayoutChangeListener { v, left, top, right, bottom, _, _, _, _ ->
+                    val w = right - left
+                    val h = bottom - top
+                    if (w > 0 && h > 0) {
+                        v.systemGestureExclusionRects = listOf(
+                            Rect(0, 0, w, dp(96)),
+                            Rect(0, (h - dp(120)).coerceAtLeast(0), w, h)
+                        )
+                    }
+                }
+            }
         }
         outerRoot = outer
 
@@ -1171,7 +1238,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         btnUnlockRef = btnUnlock
         outer.addView(unlockOuter)
 
-        // Bottom-left Torch quick button
+        // Bottom-left Torch quick button (iPhone X style press & hold to toggle)
         val torchOuter = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -1186,9 +1253,49 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 marginStart = dp(24)
                 bottomMargin = dp(42)
             }
-            setOnClickListener {
-                HapticHelper.click(this@LockScreenPlayerActivity, it)
-                toggleTorch()
+        }
+        var torchHoldTriggered = false
+        var torchDownX = 0f
+        var torchDownY = 0f
+        val torchLongPressRunnable = Runnable {
+            torchHoldTriggered = true
+            HapticHelper.heavy(this@LockScreenPlayerActivity, torchOuter)
+            torchOuter.animate().scaleX(1.10f).scaleY(1.10f).setDuration(110L).withEndAction {
+                torchOuter.animate().scaleX(1.0f).scaleY(1.0f).setDuration(130L).start()
+            }.start()
+            toggleTorch()
+        }
+        torchOuter.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    torchHoldTriggered = false
+                    torchDownX = ev.rawX
+                    torchDownY = ev.rawY
+                    HapticHelper.tick(this@LockScreenPlayerActivity, v)
+                    v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(110L).start()
+                    handler.removeCallbacks(torchLongPressRunnable)
+                    handler.postDelayed(torchLongPressRunnable, 320L)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!torchHoldTriggered &&
+                        (abs(ev.rawX - torchDownX) > dp(18) || abs(ev.rawY - torchDownY) > dp(18))
+                    ) {
+                        handler.removeCallbacks(torchLongPressRunnable)
+                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(120L).start()
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(torchLongPressRunnable)
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    if (!torchHoldTriggered) {
+                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(140L).start()
+                    }
+                    true
+                }
+                else -> false
             }
         }
         val torchImg = ImageView(this).apply {
@@ -1778,6 +1885,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         applyImmersiveSystemBars()
+        handler.postDelayed({ applyImmersiveSystemBars() }, 220L)
         if (!isPowerSaverActive() || isLandscape) {
             orientationListener?.enable()
         }
@@ -2038,6 +2146,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val themes = LockLayoutConfig.clockThemes()
         val idx = WidgetState.getClockTheme(this).mod(themes.size)
         val theme = themes[idx]
+        val clockCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CLOCK)
         val (k, t) = LockLayoutConfig.renderClockViews(
             context = this,
             themeIndex = idx,
@@ -2047,23 +2156,24 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             imgDateDots = imgClockDateDots,
             txtDate = txtClockDate,
             imgTimeDots = imgClockTimeDots,
-            txtTime = txtClockTime
+            txtTime = txtClockTime,
+            accentColor = clockCfg.accentColor
         )
         if (lastClockKey != k || lastAppliedClockTheme != t) {
             lastClockKey = k
             lastAppliedClockTheme = t
         }
         miniClockBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
-            val aod = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK).aodMode
-            NothingWidgetsFactory.updateMiniClockWidget(box, now, aod)
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK)
+            NothingWidgetsFactory.updateMiniClockWidget(box, now, cfg.aodMode, accentColor = cfg.accentColor)
         }
         calendarWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
-            val aod = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR).aodMode
-            NothingWidgetsFactory.updateCalendarWidget(box, now, aod)
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR)
+            NothingWidgetsFactory.updateCalendarWidget(box, now, cfg.aodMode, accentColor = cfg.accentColor)
         }
         screenTimeWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
-            val aod = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME).aodMode
-            NothingWidgetsFactory.updateScreenTimeWidget(this, box, aod)
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
+            NothingWidgetsFactory.updateScreenTimeWidget(this, box, cfg.aodMode, accentColor = cfg.accentColor)
         }
         clockBox?.background = null
 
@@ -2113,26 +2223,35 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             lastAppliedCardEco = cardDarkMode
             lastAppliedCardTimer = timerOn
 
+            val ecoActiveBg = innerToggles.ecoColor
             btnPowerSaver?.background = when {
-                ecoOn -> pillDrawable(0xFFFFFFFF.toInt())
+                ecoOn -> pillDrawable(ecoActiveBg)
                 innerToggles.ecoAod -> GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 999f
                     setColor(Color.BLACK)
-                    setStroke(dp(1), 0x44FFFFFF)
+                    setStroke(dp(1), if (innerToggles.ecoColor != Color.WHITE) innerToggles.ecoColor else 0x44FFFFFF)
                 }
                 else -> pillDrawable(0x2EFFFFFF)
             }
-            imgPowerSaver?.setColorFilter(if (ecoOn) Color.BLACK else Color.WHITE)
+            imgPowerSaver?.setColorFilter(
+                if (ecoOn) LockLayoutConfig.contrastIconColor(ecoActiveBg) else innerToggles.ecoColor
+            )
+
+            val timerActiveBg = innerToggles.timerColor
             imgTimerCenter?.setImageResource(R.drawable.ic_sleep_timer)
-            imgTimerCenter?.setColorFilter(if (timerOn) Color.BLACK else Color.WHITE)
+            imgTimerCenter?.setColorFilter(
+                if (timerOn) LockLayoutConfig.contrastIconColor(timerActiveBg) else innerToggles.timerColor
+            )
 
             // Pitch-black AMOLED card/pills for Eco or AOD mode
             cardContainer?.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
                 setColor(if (cardDarkMode) Color.BLACK else Color.parseColor("#141414"))
-                if (cardCfg.aodMode && !ecoOn) {
+                if (cardCfg.accentColor != Color.WHITE) {
+                    setStroke(dp(1), cardCfg.accentColor)
+                } else if (cardCfg.aodMode && !ecoOn) {
                     setStroke(dp(1), 0x36FFFFFF)
                 }
             }
@@ -2143,21 +2262,36 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                         shape = GradientDrawable.RECTANGLE
                         cornerRadius = 999f
                         setColor(Color.BLACK)
-                        setStroke(dp(1), 0x44FFFFFF)
+                        setStroke(dp(1), if (innerToggles.outputColor != Color.WHITE) innerToggles.outputColor else 0x44FFFFFF)
                     }
                     else -> pillDrawable(0x33FFFFFF)
                 }
-                setTextColor(if (cardDarkMode || innerToggles.outputAod) 0xFF9C9C9C.toInt() else Color.WHITE)
+                setTextColor(
+                    when {
+                        innerToggles.outputColor != Color.WHITE -> innerToggles.outputColor
+                        cardDarkMode || innerToggles.outputAod -> 0xFF9C9C9C.toInt()
+                        else -> Color.WHITE
+                    }
+                )
             }
             btnTimerToggle?.background = when {
-                timerOn && cardDarkMode -> pillDrawable(0xFF9E9E9E.toInt())
-                timerOn -> pillDrawable(0xFFFFFFFF.toInt())
-                ecoOn || innerToggles.timerAod -> getDrawable(R.drawable.pill_eco_bg)
+                timerOn && ecoOn -> pillDrawable(if (timerActiveBg != Color.WHITE) timerActiveBg else 0xFF9E9E9E.toInt())
+                timerOn -> pillDrawable(timerActiveBg)
+                ecoOn || innerToggles.timerAod -> GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f
+                    setColor(Color.BLACK)
+                    setStroke(dp(1), if (innerToggles.timerColor != Color.WHITE) innerToggles.timerColor else 0x44FFFFFF)
+                }
                 else -> pillDrawable(0x33FFFFFF)
             }
             btnPlayPause?.background = if (cardDarkMode) getDrawable(R.drawable.pill_eco_bg) else pillDrawable(0x38FFFFFF)
             seekBar?.apply {
-                val fg = if (cardDarkMode) 0xFF8C8C8C.toInt() else Color.WHITE
+                val fg = when {
+                    cardCfg.accentColor != Color.WHITE -> cardCfg.accentColor
+                    cardDarkMode -> 0xFF8C8C8C.toInt()
+                    else -> Color.WHITE
+                }
                 progressTintList = ColorStateList.valueOf(fg)
                 thumbTintList = ColorStateList.valueOf(fg)
             }
@@ -2200,6 +2334,22 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         updateTorchMuteUi()
         if (!isAlwaysOn) {
             btnAlwaysOn?.alpha = (stayCfg.alpha * 0.85f).coerceIn(0.05f, 1f)
+            if (stayCfg.accentColor != Color.WHITE) {
+                btnAlwaysOn?.setTextColor(stayCfg.accentColor)
+            }
+        }
+        val uColor = unlockCfg.accentColor
+        btnUnlockRef?.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                Color.argb(95, Color.red(uColor), Color.green(uColor), Color.blue(uColor)),
+                Color.argb(28, Color.red(uColor), Color.green(uColor), Color.blue(uColor)),
+                0x00000000
+            )
+        ).apply {
+            shape = GradientDrawable.OVAL
+            gradientType = GradientDrawable.RADIAL_GRADIENT
+            gradientRadius = dp(26).toFloat()
         }
         btnTimerTopContainer?.alpha = innerToggles.timerAlpha.coerceIn(0.05f, 1f)
         btnPowerSaver?.alpha = innerToggles.ecoAlpha.coerceIn(0.05f, 1f)
@@ -2256,6 +2406,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             batView.text = if (cachedBatteryPct >= 0) "$cachedBatteryPct%" else ""
             batView.setTextColor(
                 when {
+                    batCfg.accentColor != Color.WHITE -> batCfg.accentColor
                     ecoOn -> 0xFF6E6E74.toInt()
                     cachedBatteryCharging -> 0xFFD8D8E0.toInt()
                     else -> 0xFFA0A0A8.toInt()
@@ -2618,44 +2769,50 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun updateTorchMuteUi() {
         val torchCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TORCH)
         val muteCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MUTE)
+        val torchActiveColor = torchCfg.accentColor
 
         btnTorchContainer?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             when {
                 isTorchOn -> {
-                    setColor(0xFFFFFFFF.toInt())
+                    setColor(torchActiveColor)
                 }
                 torchCfg.aodMode -> {
                     setColor(Color.BLACK)
-                    setStroke(dp(1), 0x48FFFFFF)
+                    setStroke(dp(1), if (torchActiveColor != Color.WHITE) torchActiveColor else 0x48FFFFFF)
                 }
                 else -> {
                     setColor(0xFF16161B.toInt())
-                    setStroke(dp(1), 0x33FFFFFF)
+                    setStroke(dp(1), if (torchActiveColor != Color.WHITE) torchActiveColor else 0x33FFFFFF)
                 }
             }
         }
-        imgTorchIcon?.setColorFilter(if (isTorchOn) Color.BLACK else Color.WHITE)
+        imgTorchIcon?.setColorFilter(
+            if (isTorchOn) LockLayoutConfig.contrastIconColor(torchActiveColor) else torchActiveColor
+        )
 
         val muted = isAudioMuted()
+        val muteActiveColor = muteCfg.accentColor
         btnMuteContainer?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             when {
                 muted -> {
-                    setColor(0xFFFFFFFF.toInt())
+                    setColor(muteActiveColor)
                 }
                 muteCfg.aodMode -> {
                     setColor(Color.BLACK)
-                    setStroke(dp(1), 0x48FFFFFF)
+                    setStroke(dp(1), if (muteActiveColor != Color.WHITE) muteActiveColor else 0x48FFFFFF)
                 }
                 else -> {
                     setColor(0xFF16161B.toInt())
-                    setStroke(dp(1), 0x33FFFFFF)
+                    setStroke(dp(1), if (muteActiveColor != Color.WHITE) muteActiveColor else 0x33FFFFFF)
                 }
             }
         }
         imgMuteIcon?.setImageResource(if (muted) R.drawable.ic_mute_dot else R.drawable.ic_sound_dot)
-        imgMuteIcon?.setColorFilter(if (muted) Color.BLACK else Color.WHITE)
+        imgMuteIcon?.setColorFilter(
+            if (muted) LockLayoutConfig.contrastIconColor(muteActiveColor) else muteActiveColor
+        )
     }
 
     private fun formatTime(ms: Long): String {

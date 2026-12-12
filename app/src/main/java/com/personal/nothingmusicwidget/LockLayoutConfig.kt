@@ -54,6 +54,27 @@ object LockLayoutConfig {
     private const val KEY_AOD_TIMER = "card_aod_timer"
     private const val KEY_AOD_ECO = "card_aod_eco"
     private const val KEY_AOD_OUTPUT = "card_aod_output"
+    private const val KEY_COLOR_TIMER = "card_color_timer"
+    private const val KEY_COLOR_ECO = "card_color_eco"
+    private const val KEY_COLOR_OUTPUT = "card_color_output"
+
+    val COLOR_SWATCHES = listOf(
+        Color.WHITE,
+        0xFFD71921.toInt(), // Nothing Red
+        0xFFFF9F0A.toInt(), // Amber
+        0xFF30D158.toInt(), // Green
+        0xFF64D2FF.toInt(), // Cyan
+        0xFF0A84FF.toInt(), // Blue
+        0xFFBF5AF2.toInt(), // Violet
+        0xFF9898A2.toInt()  // Silver
+    )
+
+    fun contrastIconColor(bgColor: Int): Int {
+        val lum = (0.299 * Color.red(bgColor) +
+            0.587 * Color.green(bgColor) +
+            0.114 * Color.blue(bgColor)) / 255.0
+        return if (lum > 0.56) Color.BLACK else Color.WHITE
+    }
 
     @Volatile
     var configGeneration: Long = 1L
@@ -74,7 +95,8 @@ object LockLayoutConfig {
         val widgetShape: Int = SHAPE_AUTO,
         val aodMode: Boolean = false,
         val widthDp: Int = 0,
-        val heightDp: Int = 0
+        val heightDp: Int = 0,
+        val accentColor: Int = Color.WHITE
     )
 
     data class CardInnerToggles(
@@ -86,7 +108,10 @@ object LockLayoutConfig {
         val outputAlpha: Float = 1.0f,
         val timerAod: Boolean = false,
         val ecoAod: Boolean = false,
-        val outputAod: Boolean = false
+        val outputAod: Boolean = false,
+        val timerColor: Int = Color.WHITE,
+        val ecoColor: Int = Color.WHITE,
+        val outputColor: Int = Color.WHITE
     )
 
     data class ClockThemeSpec(
@@ -176,7 +201,8 @@ object LockLayoutConfig {
             widgetShape = sp.getInt("${id}_wshape", SHAPE_AUTO).coerceIn(0, 3),
             aodMode = sp.getBoolean("${id}_aod", false),
             widthDp = sp.getInt("${id}_wdp", 0).coerceIn(0, 420),
-            heightDp = sp.getInt("${id}_hdp", 0).coerceIn(0, 420)
+            heightDp = sp.getInt("${id}_hdp", 0).coerceIn(0, 420),
+            accentColor = sp.getInt("${id}_color", Color.WHITE)
         )
         elementCache[id] = loaded
         return loaded
@@ -206,6 +232,7 @@ object LockLayoutConfig {
             .putBoolean("${id}_aod", clean.aodMode)
             .putInt("${id}_wdp", clean.widthDp)
             .putInt("${id}_hdp", clean.heightDp)
+            .putInt("${id}_color", clean.accentColor)
             .commit()
     }
 
@@ -221,7 +248,10 @@ object LockLayoutConfig {
             outputAlpha = sp.getFloat(KEY_ALPHA_OUTPUT, 1.0f).coerceIn(0.05f, 1.0f),
             timerAod = sp.getBoolean(KEY_AOD_TIMER, false),
             ecoAod = sp.getBoolean(KEY_AOD_ECO, false),
-            outputAod = sp.getBoolean(KEY_AOD_OUTPUT, false)
+            outputAod = sp.getBoolean(KEY_AOD_OUTPUT, false),
+            timerColor = sp.getInt(KEY_COLOR_TIMER, Color.WHITE),
+            ecoColor = sp.getInt(KEY_COLOR_ECO, Color.WHITE),
+            outputColor = sp.getInt(KEY_COLOR_OUTPUT, Color.WHITE)
         )
         innerTogglesCache = loaded
         return loaded
@@ -246,6 +276,9 @@ object LockLayoutConfig {
             .putBoolean(KEY_AOD_TIMER, clean.timerAod)
             .putBoolean(KEY_AOD_ECO, clean.ecoAod)
             .putBoolean(KEY_AOD_OUTPUT, clean.outputAod)
+            .putInt(KEY_COLOR_TIMER, clean.timerColor)
+            .putInt(KEY_COLOR_ECO, clean.ecoColor)
+            .putInt(KEY_COLOR_OUTPUT, clean.outputColor)
             .commit()
     }
 
@@ -583,16 +616,24 @@ object LockLayoutConfig {
         imgDateDots: ImageView?,
         txtDate: TextView?,
         imgTimeDots: ImageView?,
-        txtTime: TextView?
+        txtTime: TextView?,
+        accentColor: Int = Color.WHITE
     ): Pair<String, Int> {
         val themes = clockThemes()
         val idx = themeIndex.mod(themes.size)
         val theme = themes[idx]
+        val customTint = (accentColor != Color.WHITE)
+        val effectiveTimeColor = if (customTint) accentColor else theme.timeColor
+        val effectiveDateColor = if (customTint) {
+            Color.argb(205, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+        } else {
+            theme.dateColor
+        }
 
         val timeSingle = cachedFormat("HH:mm", now)
         val rawDate = cachedFormat(theme.datePattern, now)
         val formattedDate = "${theme.datePrefix}${if (theme.uppercaseDate) rawDate.uppercase(Locale.getDefault()) else rawDate}${theme.dateSuffix}"
-        val clockKey = "$idx|$timeSingle|$formattedDate"
+        val clockKey = "$idx|$timeSingle|$formattedDate|$accentColor"
         if (lastKey == clockKey && lastAppliedTheme == idx) {
             return clockKey to idx
         }
@@ -638,7 +679,7 @@ object LockLayoutConfig {
                     DotMatrixRenderer.renderDotMatrixClockLines(
                         lines = lines,
                         rowHeightPx = rowH,
-                        color = theme.timeColor,
+                        color = effectiveTimeColor,
                         squareDots = false,
                         hollowRing = theme.hollowDots,
                         lineGapPx = gap
@@ -650,7 +691,7 @@ object LockLayoutConfig {
                     DotMatrixRenderer.renderDotMatrixClockLines(
                         lines = listOf(formattedDate),
                         rowHeightPx = dp(19),
-                        color = theme.dateColor,
+                        color = effectiveDateColor,
                         squareDots = false,
                         hollowRing = false
                     )
@@ -658,21 +699,23 @@ object LockLayoutConfig {
             }
         }
 
-        if (lastAppliedTheme != idx) {
-            txtTime?.apply {
+        txtTime?.apply {
+            if (lastAppliedTheme != idx) {
                 typeface = theme.timeFont
                 textSize = theme.timeSizeSp
-                setTextColor(theme.timeColor)
                 letterSpacing = theme.timeLetterSpacing
             }
-            txtDate?.apply {
+            setTextColor(effectiveTimeColor)
+        }
+        txtDate?.apply {
+            if (lastAppliedTheme != idx) {
                 typeface = theme.dateFont
                 textSize = theme.dateSizeSp
-                setTextColor(theme.dateColor)
                 letterSpacing = theme.dateLetterSpacing
                 background = null
                 setPadding(0, 0, 0, 0)
             }
+            setTextColor(effectiveDateColor)
         }
         return clockKey to idx
     }

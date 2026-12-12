@@ -68,6 +68,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private lateinit var btnCenterX: TextView
     private lateinit var btnRemoveElem: TextView
     private lateinit var btnResetHud: TextView
+    private val colorSwatchViews = mutableListOf<Pair<Int, View>>()
     private var suppressBriSeek = false
 
     private val elementViews = linkedMapOf<String, View>()
@@ -847,6 +848,44 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         briRow.addView(seekBrightness)
         briRow.addView(txtBrightnessPct)
 
+        // Per-item Active/Element Color strip
+        val colorRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(6) }
+        }
+        colorRow.addView(TextView(this).apply {
+            text = "CLR"
+            textSize = 9.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setTextColor(0xFF90909A.toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
+        })
+        colorSwatchViews.clear()
+        LockLayoutConfig.COLOR_SWATCHES.forEach { swatchColor ->
+            val swatch = View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(swatchColor)
+                    setStroke(dp(1), 0x44FFFFFF)
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(20), dp(20)).apply {
+                    marginEnd = dp(7)
+                }
+                setOnClickListener {
+                    setSelectedAccentColor(swatchColor)
+                }
+            }
+            colorSwatchViews.add(swatchColor to swatch)
+            colorRow.addView(swatch)
+        }
+
         val toolsScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             layoutParams = LinearLayout.LayoutParams(
@@ -911,6 +950,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         toolsScroll.addView(toolsRow)
         contextBar.addView(titleRow)
         contextBar.addView(briRow)
+        contextBar.addView(colorRow)
         contextBar.addView(toolsScroll)
         studioHud.addView(contextBar)
 
@@ -1218,6 +1258,26 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         styleChipSelected(btnModeNormal, !isAod)
         styleChipSelected(btnModeAod, isAod)
 
+        val curColor = when (id) {
+            LockLayoutConfig.INNER_ECO -> draftInnerToggles.ecoColor
+            LockLayoutConfig.INNER_TIMER -> draftInnerToggles.timerColor
+            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles.outputColor
+            else -> draftLayouts[id]?.accentColor ?: Color.WHITE
+        }
+        colorSwatchViews.forEach { (swatchColor, view) ->
+            val selectedSwatch = swatchColor == curColor
+            view.scaleX = if (selectedSwatch) 1.24f else 1.0f
+            view.scaleY = if (selectedSwatch) 1.24f else 1.0f
+            view.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(swatchColor)
+                setStroke(
+                    dp(if (selectedSwatch) 2 else 1),
+                    if (selectedSwatch) Color.WHITE else 0x44FFFFFF
+                )
+            }
+        }
+
         val briPct = (alphaVal * 100f).toInt()
         suppressBriSeek = true
         seekBrightness.progress = (briPct - 5).coerceIn(0, 95)
@@ -1315,6 +1375,21 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 val cur = draftLayouts[id] ?: return
                 val nextBri = if (enableAod) cur.alpha.coerceAtMost(0.32f) else if (cur.alpha < 0.45f) 1.0f else cur.alpha
                 draftLayouts[id] = cur.copy(aodMode = enableAod, alpha = nextBri)
+            }
+        }
+        refreshAllDraftViews()
+    }
+
+    private fun setSelectedAccentColor(color: Int) {
+        val id = selectedId ?: return
+        HapticHelper.tick(this, studioHud)
+        when (id) {
+            LockLayoutConfig.INNER_ECO -> draftInnerToggles = draftInnerToggles.copy(ecoColor = color)
+            LockLayoutConfig.INNER_TIMER -> draftInnerToggles = draftInnerToggles.copy(timerColor = color)
+            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles = draftInnerToggles.copy(outputColor = color)
+            else -> {
+                val cur = draftLayouts[id] ?: return
+                draftLayouts[id] = cur.copy(accentColor = color)
             }
         }
         refreshAllDraftViews()
@@ -1510,6 +1585,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
 
     private fun renderClockPreview() {
         val now = Date()
+        val clockAccent = draftLayouts[LockLayoutConfig.ELEM_CLOCK]?.accentColor ?: Color.WHITE
         val (k, t) = LockLayoutConfig.renderClockViews(
             context = this,
             themeIndex = draftClockTheme,
@@ -1519,17 +1595,30 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             imgDateDots = imgClockDateDots,
             txtDate = txtClockDate,
             imgTimeDots = imgClockTimeDots,
-            txtTime = txtClockTime
+            txtTime = txtClockTime,
+            accentColor = clockAccent
         )
         lastClockKey = k
         lastAppliedTheme = t
 
-        val miniAod = draftLayouts[LockLayoutConfig.ELEM_MINI_CLOCK]?.aodMode == true
-        miniClockWidget?.let { NothingWidgetsFactory.updateMiniClockWidget(it, now, miniAod) }
-        val calAod = draftLayouts[LockLayoutConfig.ELEM_WIDGET_CALENDAR]?.aodMode == true
-        calendarWidget?.let { NothingWidgetsFactory.updateCalendarWidget(it, now, calAod) }
-        val stAod = draftLayouts[LockLayoutConfig.ELEM_WIDGET_SCREENTIME]?.aodMode == true
-        screenTimeWidget?.let { NothingWidgetsFactory.updateScreenTimeWidget(this, it, stAod) }
+        val miniCfg = draftLayouts[LockLayoutConfig.ELEM_MINI_CLOCK]
+        miniClockWidget?.let {
+            NothingWidgetsFactory.updateMiniClockWidget(
+                it, now, miniCfg?.aodMode == true, accentColor = miniCfg?.accentColor ?: Color.WHITE
+            )
+        }
+        val calCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_CALENDAR]
+        calendarWidget?.let {
+            NothingWidgetsFactory.updateCalendarWidget(
+                it, now, calCfg?.aodMode == true, accentColor = calCfg?.accentColor ?: Color.WHITE
+            )
+        }
+        val stCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_SCREENTIME]
+        screenTimeWidget?.let {
+            NothingWidgetsFactory.updateScreenTimeWidget(
+                this, it, stCfg?.aodMode == true, accentColor = stCfg?.accentColor ?: Color.WHITE
+            )
+        }
     }
 
     private fun refreshAllDraftViews() {
@@ -1540,13 +1629,19 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
                 setColor(Color.BLACK)
-                setStroke(dp(1), 0x36FFFFFF)
+                setStroke(
+                    dp(1),
+                    if (cardCfg.accentColor != Color.WHITE) cardCfg.accentColor else 0x36FFFFFF
+                )
             }
         } else {
             GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
                 setColor(0xFF141414.toInt())
+                if (cardCfg.accentColor != Color.WHITE) {
+                    setStroke(dp(1), cardCfg.accentColor)
+                }
             }
         }
         cardBackdropImg?.visibility = if (cardCfg.aodMode) View.GONE else View.VISIBLE
@@ -1559,11 +1654,21 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 999f
                 setColor(Color.BLACK)
-                setStroke(dp(1), 0x44FFFFFF)
+                setStroke(dp(1), if (draftInnerToggles.timerColor != Color.WHITE) draftInnerToggles.timerColor else 0x44FFFFFF)
             }
+        } else if (draftInnerToggles.timerColor != Color.WHITE) {
+            pillDrawable(draftInnerToggles.timerColor)
         } else {
             pillDrawable(0x33FFFFFF)
         }
+        (timerPreviewBtn?.getChildAt(0) as? ImageView)?.setColorFilter(
+            if (!draftInnerToggles.timerAod && draftInnerToggles.timerColor != Color.WHITE) {
+                LockLayoutConfig.contrastIconColor(draftInnerToggles.timerColor)
+            } else {
+                draftInnerToggles.timerColor
+            }
+        )
+
         ecoPreviewBtn?.visibility = if (draftInnerToggles.showPowerSaver) View.VISIBLE else View.GONE
         ecoPreviewBtn?.alpha = draftInnerToggles.ecoAlpha
         ecoPreviewBtn?.background = if (draftInnerToggles.ecoAod) {
@@ -1571,11 +1676,21 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 999f
                 setColor(Color.BLACK)
-                setStroke(dp(1), 0x44FFFFFF)
+                setStroke(dp(1), if (draftInnerToggles.ecoColor != Color.WHITE) draftInnerToggles.ecoColor else 0x44FFFFFF)
             }
+        } else if (draftInnerToggles.ecoColor != Color.WHITE) {
+            pillDrawable(draftInnerToggles.ecoColor)
         } else {
             pillDrawable(0x2EFFFFFF)
         }
+        (ecoPreviewBtn?.getChildAt(0) as? ImageView)?.setColorFilter(
+            if (!draftInnerToggles.ecoAod && draftInnerToggles.ecoColor != Color.WHITE) {
+                LockLayoutConfig.contrastIconColor(draftInnerToggles.ecoColor)
+            } else {
+                draftInnerToggles.ecoColor
+            }
+        )
+
         outputPreviewPill?.visibility = if (draftInnerToggles.showOutputPill) View.VISIBLE else View.GONE
         outputPreviewPill?.alpha = draftInnerToggles.outputAlpha
         outputPreviewPill?.background = if (draftInnerToggles.outputAod) {
@@ -1583,23 +1698,53 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 999f
                 setColor(Color.BLACK)
-                setStroke(dp(1), 0x44FFFFFF)
+                setStroke(dp(1), if (draftInnerToggles.outputColor != Color.WHITE) draftInnerToggles.outputColor else 0x44FFFFFF)
             }
         } else {
             pillDrawable(0x33FFFFFF)
         }
+        outputPreviewPill?.setTextColor(draftInnerToggles.outputColor)
 
-        val torchAod = draftLayouts[LockLayoutConfig.ELEM_TORCH]?.aodMode == true
+        val torchCfg = draftLayouts[LockLayoutConfig.ELEM_TORCH] ?: LockLayoutConfig.ElementLayout()
+        val torchColor = torchCfg.accentColor
         torchPreviewRef?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(if (torchAod) Color.BLACK else 0xFF16161B.toInt())
-            setStroke(dp(1), if (torchAod) 0x48FFFFFF else 0x33FFFFFF)
+            setColor(if (torchCfg.aodMode) Color.BLACK else if (torchColor != Color.WHITE) torchColor else 0xFF16161B.toInt())
+            setStroke(dp(1), if (torchColor != Color.WHITE) torchColor else if (torchCfg.aodMode) 0x48FFFFFF else 0x33FFFFFF)
         }
-        val muteAod = draftLayouts[LockLayoutConfig.ELEM_MUTE]?.aodMode == true
+        (torchPreviewRef?.getChildAt(0) as? ImageView)?.setColorFilter(
+            if (!torchCfg.aodMode && torchColor != Color.WHITE) LockLayoutConfig.contrastIconColor(torchColor) else torchColor
+        )
+
+        val muteCfg = draftLayouts[LockLayoutConfig.ELEM_MUTE] ?: LockLayoutConfig.ElementLayout()
+        val muteColor = muteCfg.accentColor
         mutePreviewRef?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(if (muteAod) Color.BLACK else 0xFF16161B.toInt())
-            setStroke(dp(1), if (muteAod) 0x48FFFFFF else 0x33FFFFFF)
+            setColor(if (muteCfg.aodMode) Color.BLACK else if (muteColor != Color.WHITE) muteColor else 0xFF16161B.toInt())
+            setStroke(dp(1), if (muteColor != Color.WHITE) muteColor else if (muteCfg.aodMode) 0x48FFFFFF else 0x33FFFFFF)
+        }
+        (mutePreviewRef?.getChildAt(0) as? ImageView)?.setColorFilter(
+            if (!muteCfg.aodMode && muteColor != Color.WHITE) LockLayoutConfig.contrastIconColor(muteColor) else muteColor
+        )
+
+        val stayColor = draftLayouts[LockLayoutConfig.ELEM_STAY_ON]?.accentColor ?: Color.WHITE
+        stayOnBtnRef?.setTextColor(if (stayColor != Color.WHITE) stayColor else 0xFF787880.toInt())
+
+        val batColor = draftLayouts[LockLayoutConfig.ELEM_BATTERY]?.accentColor ?: Color.WHITE
+        batteryViewRef?.setTextColor(if (batColor != Color.WHITE) batColor else 0xFFA4A4AC.toInt())
+
+        val unlockColor = draftLayouts[LockLayoutConfig.ELEM_UNLOCK]?.accentColor ?: Color.WHITE
+        unlockViewRef?.background = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(
+                Color.argb(115, Color.red(unlockColor), Color.green(unlockColor), Color.blue(unlockColor)),
+                Color.argb(36, Color.red(unlockColor), Color.green(unlockColor), Color.blue(unlockColor)),
+                0x00000000
+            )
+        ).apply {
+            shape = GradientDrawable.OVAL
+            gradientType = GradientDrawable.RADIAL_GRADIENT
+            gradientRadius = dp(26).toFloat()
         }
 
         previewCanvas.post {

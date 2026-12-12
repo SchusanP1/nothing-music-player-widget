@@ -163,7 +163,13 @@ object NothingWidgetsFactory {
         return root
     }
 
-    fun updateMiniClockWidget(root: View, now: Date, aodMode: Boolean, force: Boolean = false) {
+    fun updateMiniClockWidget(
+        root: View,
+        now: Date,
+        aodMode: Boolean,
+        force: Boolean = false,
+        accentColor: Int = Color.WHITE
+    ) {
         val d = root.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * d).toInt()
         val imgDots = root.getTag(R.id.tag_widget_holder_1) as? ImageView ?: return
@@ -176,7 +182,7 @@ object NothingWidgetsFactory {
         val hh = SimpleDateFormat("HH", Locale.getDefault()).format(now)
         val mm = SimpleDateFormat("mm", Locale.getDefault()).format(now)
         val dateStr = SimpleDateFormat("EEE · dd MMM", Locale.getDefault()).format(now).uppercase(Locale.getDefault())
-        val key = "$hh:$mm|$dateStr|$aodMode|$w|$h"
+        val key = "$hh:$mm|$dateStr|$aodMode|$w|$h|$accentColor"
         if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
         root.setTag(R.id.tag_widget_last_key, key)
         root.tag = aodMode
@@ -184,7 +190,14 @@ object NothingWidgetsFactory {
         root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
         txtDate.visibility = if (isCompactH) View.GONE else View.VISIBLE
         txtDate.text = dateStr
-        txtDate.setTextColor(if (aodMode) 0x99A0A0AA.toInt() else 0xFFB8B8C2.toInt())
+        val customTint = (accentColor != Color.WHITE)
+        txtDate.setTextColor(
+            when {
+                customTint -> Color.argb(190, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+                aodMode -> 0x99A0A0AA.toInt()
+                else -> 0xFFB8B8C2.toInt()
+            }
+        )
         val dateSp = ((min(w, h) / d) * 0.068f).coerceIn(8.5f, 13f)
         txtDate.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSp)
 
@@ -196,11 +209,12 @@ object NothingWidgetsFactory {
             ((contentH * 0.44f).toInt()).coerceAtMost((w * 0.36f).toInt().coerceAtLeast(dp(20)))
         }.coerceIn(dp(18), dp(64))
 
+        val dotColor = if (customTint) accentColor else if (aodMode) 0xFFD0D0D8.toInt() else Color.WHITE
         imgDots.setImageBitmap(
             DotMatrixRenderer.renderDotMatrixClockLines(
                 lines = lines,
                 rowHeightPx = rowH,
-                color = if (aodMode) 0xFFD0D0D8.toInt() else Color.WHITE,
+                color = dotColor,
                 hollowRing = aodMode,
                 lineGapPx = if (isWide) 0 else (rowH * 0.12f).toInt().coerceAtLeast(dp(2))
             )
@@ -264,7 +278,13 @@ object NothingWidgetsFactory {
         return root
     }
 
-    fun updateCalendarWidget(root: View, now: Date, aodMode: Boolean, force: Boolean = false) {
+    fun updateCalendarWidget(
+        root: View,
+        now: Date,
+        aodMode: Boolean,
+        force: Boolean = false,
+        accentColor: Int = Color.WHITE
+    ) {
         val d = root.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * d).toInt()
         val txtHeader = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return
@@ -278,7 +298,7 @@ object NothingWidgetsFactory {
         val cal = Calendar.getInstance().apply { time = now }
         val dow = ((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7) // 0=Mon..6=Sun
 
-        val key = "$dayNum|$monthDay|$dow|$aodMode|$w|$h"
+        val key = "$dayNum|$monthDay|$dow|$aodMode|$w|$h|$accentColor"
         if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
         root.setTag(R.id.tag_widget_last_key, key)
         root.tag = aodMode
@@ -286,9 +306,16 @@ object NothingWidgetsFactory {
         root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
         val minDimDp = min(w, h) / d
         val showWeek = h >= dp(122) && w >= dp(130)
+        val customTint = (accentColor != Color.WHITE)
 
         txtHeader.text = monthDay
-        txtHeader.setTextColor(if (aodMode) 0x99B0B0B8.toInt() else 0xFFD0D0D8.toInt())
+        txtHeader.setTextColor(
+            when {
+                customTint -> accentColor
+                aodMode -> 0x99B0B0B8.toInt()
+                else -> 0xFFD0D0D8.toInt()
+            }
+        )
         txtHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8.5f, 13.5f))
 
         val numSp = if (showWeek) {
@@ -297,7 +324,7 @@ object NothingWidgetsFactory {
             (minDimDp * 0.42f).coerceIn(22f, 76f)
         }
         txtDayNum.text = dayNum
-        txtDayNum.setTextColor(if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
+        txtDayNum.setTextColor(if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
         txtDayNum.setTextSize(TypedValue.COMPLEX_UNIT_SP, numSp)
 
         weekRow.visibility = if (showWeek) View.VISIBLE else View.GONE
@@ -314,8 +341,8 @@ object NothingWidgetsFactory {
                     gravity = Gravity.CENTER
                     setTextColor(
                         when {
-                            isToday && aodMode -> Color.WHITE
-                            isToday -> Color.BLACK
+                            isToday && aodMode -> accentColor
+                            isToday -> LockLayoutConfig.contrastIconColor(accentColor)
                             aodMode -> 0x66A0A0AA.toInt()
                             else -> 0xFF7E7E88.toInt()
                         }
@@ -325,9 +352,9 @@ object NothingWidgetsFactory {
                             shape = GradientDrawable.OVAL
                             if (aodMode) {
                                 setColor(Color.TRANSPARENT)
-                                setStroke(dp(1), 0xCCFFFFFF.toInt())
+                                setStroke(dp(1), accentColor)
                             } else {
-                                setColor(Color.WHITE)
+                                setColor(accentColor)
                             }
                         }
                     }
@@ -417,7 +444,13 @@ object NothingWidgetsFactory {
         return root
     }
 
-    fun updateScreenTimeWidget(context: Context, root: View, aodMode: Boolean, force: Boolean = false) {
+    fun updateScreenTimeWidget(
+        context: Context,
+        root: View,
+        aodMode: Boolean,
+        force: Boolean = false,
+        accentColor: Int = Color.WHITE
+    ) {
         queryTodayScreenTimeMinutesAsync(context) { mins ->
             root.post {
                 val d = root.resources.displayMetrics.density
@@ -438,17 +471,18 @@ object NothingWidgetsFactory {
                     "ALLOW"
                 }
                 val subStr = if (mins != null) "TODAY" else "USAGE ACCESS"
-                val key = "$valueStr|$subStr|$aodMode|$w|$h"
+                val key = "$valueStr|$subStr|$aodMode|$w|$h|$accentColor"
                 if (!force && root.getTag(R.id.tag_widget_last_key) == key) return@post
                 root.setTag(R.id.tag_widget_last_key, key)
                 root.tag = aodMode
 
+                val customTint = (accentColor != Color.WHITE)
                 root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
                 txtTitle.setTextColor(if (aodMode) 0x88B0B0B8.toInt() else 0xFFA4A4AE.toInt())
                 txtTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8f, 12f))
 
                 txtValue.text = valueStr
-                txtValue.setTextColor(if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
+                txtValue.setTextColor(if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
                 txtValue.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.21f).coerceIn(15f, 36f))
 
                 val showSub = h >= dp(96)
@@ -471,9 +505,9 @@ object NothingWidgetsFactory {
                                 shape = GradientDrawable.OVAL
                                 if (aodMode) {
                                     setColor(Color.TRANSPARENT)
-                                    setStroke(dp(1), if (isLit) 0xCCFFFFFF.toInt() else 0x38FFFFFF)
+                                    setStroke(dp(1), if (isLit) accentColor else 0x38FFFFFF)
                                 } else {
-                                    setColor(if (isLit) Color.WHITE else 0x30FFFFFF)
+                                    setColor(if (isLit) accentColor else 0x30FFFFFF)
                                 }
                             }
                             layoutParams = LinearLayout.LayoutParams(dotPx, dotPx).apply {
