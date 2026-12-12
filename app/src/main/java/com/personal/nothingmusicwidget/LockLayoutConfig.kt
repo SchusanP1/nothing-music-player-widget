@@ -30,6 +30,8 @@ object LockLayoutConfig {
     const val ELEM_WIDGET_FLAPPY = "widget_flappy"
     const val ELEM_WIDGET_SNAKE = "widget_snake"
     const val ELEM_CARD = "card"
+    const val ELEM_TIMER = "elem_timer"
+    const val ELEM_ECO = "elem_eco"
     const val ELEM_STAY_ON = "stay_on"
     const val ELEM_WIDGET_1 = "widget_1"
     const val ELEM_WIDGET_2 = "widget_2"
@@ -155,6 +157,8 @@ object LockLayoutConfig {
         ELEM_WIDGET_FLAPPY,
         ELEM_WIDGET_SNAKE,
         ELEM_CARD,
+        ELEM_TIMER,
+        ELEM_ECO,
         ELEM_STAY_ON,
         ELEM_TORCH,
         ELEM_MUTE,
@@ -174,10 +178,12 @@ object LockLayoutConfig {
         ELEM_WIDGET_FLAPPY -> "GAME: FLAPPY DOT"
         ELEM_WIDGET_SNAKE -> "GAME: SNAKE DOT"
         ELEM_CARD -> "MUSIC PLAYER CARD"
+        ELEM_TIMER -> "SLEEP TIMER BUTTON"
+        ELEM_ECO -> "BATTERY SAVER BUTTON"
         ELEM_STAY_ON -> "STAY ON BUTTON"
         ELEM_TORCH -> "TORCH BUTTON"
         ELEM_MUTE -> "MUTE BUTTON"
-        ELEM_LANDSCAPE_LYRICS -> "HORIZONTAL LYRICS BTN"
+        ELEM_LANDSCAPE_LYRICS -> "TILT LYRICS BUTTON"
         ELEM_WIDGET_1 -> "CUSTOM WIDGET 1"
         ELEM_WIDGET_2 -> "CUSTOM WIDGET 2"
         ELEM_UNLOCK -> "FINGERPRINT GLOW"
@@ -189,7 +195,7 @@ object LockLayoutConfig {
     }
 
     fun isInnerId(id: String): Boolean =
-        id == INNER_TIMER || id == INNER_ECO || id == INNER_OUTPUT
+        id == INNER_OUTPUT
 
     fun isBuiltInBoxWidgetId(id: String): Boolean =
         id == ELEM_MINI_CLOCK ||
@@ -214,19 +220,38 @@ object LockLayoutConfig {
     fun getElement(context: Context, id: String): ElementLayout {
         elementCache[id]?.let { return it }
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val defaultEnabled = !isBuiltInBoxWidgetId(id)
+        val defaultEnabled = when (id) {
+            ELEM_ECO -> sp.getBoolean(KEY_SHOW_ECO, true)
+            ELEM_TIMER -> sp.getBoolean(KEY_SHOW_TIMER, true)
+            else -> !isBuiltInBoxWidgetId(id)
+        }
+        val defaultAlpha = when (id) {
+            ELEM_ECO -> sp.getFloat(KEY_ALPHA_ECO, 1.0f)
+            ELEM_TIMER -> sp.getFloat(KEY_ALPHA_TIMER, 1.0f)
+            else -> 1.0f
+        }
+        val defaultAod = when (id) {
+            ELEM_ECO -> sp.getBoolean(KEY_AOD_ECO, false)
+            ELEM_TIMER -> sp.getBoolean(KEY_AOD_TIMER, false)
+            else -> false
+        }
+        val defaultColor = when (id) {
+            ELEM_ECO -> sp.getInt(KEY_COLOR_ECO, Color.WHITE)
+            ELEM_TIMER -> sp.getInt(KEY_COLOR_TIMER, Color.WHITE)
+            else -> Color.WHITE
+        }
         val loaded = ElementLayout(
             enabled = sp.getBoolean("${id}_enabled", defaultEnabled),
             hasCustomPos = sp.getBoolean("${id}_custom", false),
             fracX = sp.getFloat("${id}_fx", 0.5f).coerceIn(0f, 1f),
             fracY = sp.getFloat("${id}_fy", 0.5f).coerceIn(0f, 1f),
             scale = sp.getFloat("${id}_scale", 1.0f).coerceIn(0.55f, 1.50f),
-            alpha = sp.getFloat("${id}_alpha", 1.0f).coerceIn(0.05f, 1.0f),
+            alpha = sp.getFloat("${id}_alpha", defaultAlpha).coerceIn(0.05f, 1.0f),
             widgetShape = sp.getInt("${id}_wshape", SHAPE_AUTO).coerceIn(0, 3),
-            aodMode = sp.getBoolean("${id}_aod", false),
+            aodMode = sp.getBoolean("${id}_aod", defaultAod),
             widthDp = sp.getInt("${id}_wdp", 0).coerceIn(0, 420),
             heightDp = sp.getInt("${id}_hdp", 0).coerceIn(0, 420),
-            accentColor = sp.getInt("${id}_color", Color.WHITE)
+            accentColor = sp.getInt("${id}_color", defaultColor)
         )
         elementCache[id] = loaded
         return loaded

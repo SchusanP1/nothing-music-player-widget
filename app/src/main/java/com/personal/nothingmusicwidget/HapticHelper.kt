@@ -19,6 +19,7 @@ object HapticHelper {
     }
 
     fun wheelTick(context: Context) {
+        if (WidgetState.isEcoMode(context)) return
         vibrateDirect(context, Style.TICK)
     }
 
@@ -34,6 +35,7 @@ object HapticHelper {
 
     @Suppress("DEPRECATION")
     private fun trigger(context: Context, view: View?, style: Style) {
+        if (WidgetState.isEcoMode(context)) return
         var didView = false
         if (view != null) {
             val flag = HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING

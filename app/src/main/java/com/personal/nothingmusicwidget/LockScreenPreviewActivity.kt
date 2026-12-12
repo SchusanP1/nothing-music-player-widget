@@ -303,7 +303,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             visibility = View.GONE
         }
         landscapeLyricsPreviewRef = landscapeLyricsPreview
-        elementViews[LockLayoutConfig.ELEM_LANDSCAPE_LYRICS] = landscapeLyricsPreview
+        registerPreviewElement(LockLayoutConfig.ELEM_LANDSCAPE_LYRICS, landscapeLyricsPreview)
         root.addView(landscapeLyricsPreview)
 
         // 2. CLOCK & DATE box
@@ -402,6 +402,33 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         cardPreviewContainer = cardView
         registerPreviewElement(LockLayoutConfig.ELEM_CARD, cardView)
         root.addView(cardView)
+
+        // 3B. SLEEP TIMER & BATTERY SAVER buttons (freely draggable & positionable in Studio)
+        val timerBtn = FrameLayout(this).apply {
+            background = pillDrawable(0x33FFFFFF)
+            layoutParams = FrameLayout.LayoutParams(dp(40), dp(30), Gravity.TOP or Gravity.START)
+            addView(ImageView(this@LockScreenPreviewActivity).apply {
+                setImageResource(R.drawable.ic_sleep_timer)
+                setColorFilter(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(17), dp(17), Gravity.CENTER)
+            })
+        }
+        timerPreviewBtn = timerBtn
+        registerPreviewElement(LockLayoutConfig.ELEM_TIMER, timerBtn)
+        root.addView(timerBtn)
+
+        val ecoBtn = FrameLayout(this).apply {
+            background = pillDrawable(0x2EFFFFFF)
+            layoutParams = FrameLayout.LayoutParams(dp(40), dp(30), Gravity.TOP or Gravity.START)
+            addView(ImageView(this@LockScreenPreviewActivity).apply {
+                setImageResource(R.drawable.ic_power_saver)
+                setColorFilter(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER)
+            })
+        }
+        ecoPreviewBtn = ecoBtn
+        registerPreviewElement(LockLayoutConfig.ELEM_ECO, ecoBtn)
+        root.addView(ecoBtn)
 
         // 4. HOSTED WIDGET SLOTS 1 & 2 (wrapped cleanly so any tap/drag moves them smoothly)
         val widgetSlot0 = buildWidgetSlotContainer(0)
@@ -567,30 +594,8 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             setPadding(dp(10), dp(4), dp(10), dp(4))
         }
         val topSpacer = View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }
-        timerPreviewBtn = FrameLayout(this).apply {
-            background = pillDrawable(0x33FFFFFF)
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(30)).apply { marginEnd = dp(8) }
-            addView(ImageView(this@LockScreenPreviewActivity).apply {
-                setImageResource(R.drawable.ic_sleep_timer)
-                setColorFilter(Color.WHITE)
-                layoutParams = FrameLayout.LayoutParams(dp(17), dp(17), Gravity.CENTER)
-            })
-        }
-        ecoPreviewBtn = FrameLayout(this).apply {
-            background = pillDrawable(0x2EFFFFFF)
-            layoutParams = LinearLayout.LayoutParams(dp(40), dp(30))
-            addView(ImageView(this@LockScreenPreviewActivity).apply {
-                setImageResource(R.drawable.ic_power_saver)
-                setColorFilter(Color.WHITE)
-                layoutParams = FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER)
-            })
-        }
         topRow.addView(outputPreviewPill)
         topRow.addView(topSpacer)
-        topRow.addView(timerPreviewBtn)
-        topRow.addView(ecoPreviewBtn)
-        attachInnerPillSelector(ecoPreviewBtn, LockLayoutConfig.INNER_ECO)
-        attachInnerPillSelector(timerPreviewBtn, LockLayoutConfig.INNER_TIMER)
         attachInnerPillSelector(outputPreviewPill, LockLayoutConfig.INNER_OUTPUT)
         content.addView(topRow)
 
@@ -1567,7 +1572,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
 
     private fun cycleSelectedElement(delta: Int) {
         val visibleIds = LockLayoutConfig.ALL_ELEMENTS.filter { draftLayouts[it]?.enabled == true } +
-            listOf(LockLayoutConfig.INNER_ECO, LockLayoutConfig.INNER_TIMER, LockLayoutConfig.INNER_OUTPUT)
+            listOf(LockLayoutConfig.INNER_OUTPUT)
         if (visibleIds.isEmpty()) return
         val idx = visibleIds.indexOf(selectedId)
         val nextIdx = if (idx < 0) 0 else (idx + delta).mod(visibleIds.size)
@@ -1595,8 +1600,6 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             setColor(Color.TRANSPARENT)
             setStroke(dp(2), 0xEEFFFFFF.toInt())
         }
-        ecoPreviewBtn?.foreground = if (!hudCollapsed && selectedId == LockLayoutConfig.INNER_ECO) cardInnerHighlight else null
-        timerPreviewBtn?.foreground = if (!hudCollapsed && selectedId == LockLayoutConfig.INNER_TIMER) cardInnerHighlight else null
         outputPreviewPill?.foreground = if (!hudCollapsed && selectedId == LockLayoutConfig.INNER_OUTPUT) cardInnerHighlight else null
 
         elementViews.forEach { (id, v) ->
@@ -1607,7 +1610,8 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     LockLayoutConfig.ELEM_WIDGET_COMPASS, LockLayoutConfig.ELEM_WIDGET_FLAPPY,
                     LockLayoutConfig.ELEM_WIDGET_SNAKE -> 22
                     LockLayoutConfig.ELEM_WIDGET_1, LockLayoutConfig.ELEM_WIDGET_2 -> 18
-                    LockLayoutConfig.ELEM_TORCH, LockLayoutConfig.ELEM_MUTE, LockLayoutConfig.ELEM_UNLOCK -> 99
+                    LockLayoutConfig.ELEM_TORCH, LockLayoutConfig.ELEM_MUTE, LockLayoutConfig.ELEM_UNLOCK,
+                    LockLayoutConfig.ELEM_TIMER, LockLayoutConfig.ELEM_ECO, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS -> 99
                     else -> 14
                 }
                 v.foreground = GradientDrawable().apply {
@@ -1630,27 +1634,24 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         }
         contextBar.visibility = View.VISIBLE
         val isInner = LockLayoutConfig.isInnerId(id)
-        val alphaVal = when (id) {
-            LockLayoutConfig.INNER_ECO -> draftInnerToggles.ecoAlpha
-            LockLayoutConfig.INNER_TIMER -> draftInnerToggles.timerAlpha
-            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles.outputAlpha
-            else -> (draftLayouts[id]?.alpha ?: 1.0f)
+        val alphaVal = if (id == LockLayoutConfig.INNER_OUTPUT) {
+            draftInnerToggles.outputAlpha
+        } else {
+            (draftLayouts[id]?.alpha ?: 1.0f)
         }.coerceIn(0.05f, 1.0f)
 
-        val isAod = when (id) {
-            LockLayoutConfig.INNER_ECO -> draftInnerToggles.ecoAod
-            LockLayoutConfig.INNER_TIMER -> draftInnerToggles.timerAod
-            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles.outputAod
-            else -> draftLayouts[id]?.aodMode == true
+        val isAod = if (id == LockLayoutConfig.INNER_OUTPUT) {
+            draftInnerToggles.outputAod
+        } else {
+            draftLayouts[id]?.aodMode == true
         }
         styleChipSelected(btnModeNormal, !isAod)
         styleChipSelected(btnModeAod, isAod)
 
-        val curColor = when (id) {
-            LockLayoutConfig.INNER_ECO -> draftInnerToggles.ecoColor
-            LockLayoutConfig.INNER_TIMER -> draftInnerToggles.timerColor
-            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles.outputColor
-            else -> draftLayouts[id]?.accentColor ?: Color.WHITE
+        val curColor = if (id == LockLayoutConfig.INNER_OUTPUT) {
+            draftInnerToggles.outputColor
+        } else {
+            draftLayouts[id]?.accentColor ?: Color.WHITE
         }
         colorSwatchViews.forEach { (swatchColor, view) ->
             val selectedSwatch = swatchColor == curColor
@@ -1673,11 +1674,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         txtBrightnessPct.text = "$briPct%"
 
         if (isInner) {
-            val enabledNow = when (id) {
-                LockLayoutConfig.INNER_ECO -> draftInnerToggles.showPowerSaver
-                LockLayoutConfig.INNER_TIMER -> draftInnerToggles.showSleepTimer
-                else -> draftInnerToggles.showOutputPill
-            }
+            val enabledNow = draftInnerToggles.showOutputPill
             txtSelectedTitle.text = "${LockLayoutConfig.displayName(id)} • ${if (enabledNow) "ON" else "OFF"}"
             setChipEnabled(btnScaleMinus, false)
             setChipEnabled(btnScalePlus, false)
@@ -1769,27 +1766,14 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private fun setSelectedAodMode(enableAod: Boolean) {
         val id = selectedId ?: return
         HapticHelper.click(this, studioHud)
-        when (id) {
-            LockLayoutConfig.INNER_ECO -> {
-                val curBri = draftInnerToggles.ecoAlpha
-                val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
-                draftInnerToggles = draftInnerToggles.copy(ecoAod = enableAod, ecoAlpha = nextBri)
-            }
-            LockLayoutConfig.INNER_TIMER -> {
-                val curBri = draftInnerToggles.timerAlpha
-                val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
-                draftInnerToggles = draftInnerToggles.copy(timerAod = enableAod, timerAlpha = nextBri)
-            }
-            LockLayoutConfig.INNER_OUTPUT -> {
-                val curBri = draftInnerToggles.outputAlpha
-                val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
-                draftInnerToggles = draftInnerToggles.copy(outputAod = enableAod, outputAlpha = nextBri)
-            }
-            else -> {
-                val cur = draftLayouts[id] ?: return
-                val nextBri = if (enableAod) cur.alpha.coerceAtMost(0.32f) else if (cur.alpha < 0.45f) 1.0f else cur.alpha
-                draftLayouts[id] = cur.copy(aodMode = enableAod, alpha = nextBri)
-            }
+        if (id == LockLayoutConfig.INNER_OUTPUT) {
+            val curBri = draftInnerToggles.outputAlpha
+            val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
+            draftInnerToggles = draftInnerToggles.copy(outputAod = enableAod, outputAlpha = nextBri)
+        } else {
+            val cur = draftLayouts[id] ?: return
+            val nextBri = if (enableAod) cur.alpha.coerceAtMost(0.32f) else if (cur.alpha < 0.45f) 1.0f else cur.alpha
+            draftLayouts[id] = cur.copy(aodMode = enableAod, alpha = nextBri)
         }
         refreshAllDraftViews()
     }
@@ -1797,14 +1781,11 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private fun setSelectedAccentColor(color: Int) {
         val id = selectedId ?: return
         HapticHelper.tick(this, studioHud)
-        when (id) {
-            LockLayoutConfig.INNER_ECO -> draftInnerToggles = draftInnerToggles.copy(ecoColor = color)
-            LockLayoutConfig.INNER_TIMER -> draftInnerToggles = draftInnerToggles.copy(timerColor = color)
-            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles = draftInnerToggles.copy(outputColor = color)
-            else -> {
-                val cur = draftLayouts[id] ?: return
-                draftLayouts[id] = cur.copy(accentColor = color)
-            }
+        if (id == LockLayoutConfig.INNER_OUTPUT) {
+            draftInnerToggles = draftInnerToggles.copy(outputColor = color)
+        } else {
+            val cur = draftLayouts[id] ?: return
+            draftLayouts[id] = cur.copy(accentColor = color)
         }
         refreshAllDraftViews()
     }
@@ -1814,24 +1795,13 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         val clamped = alpha.coerceIn(0.05f, 1.0f)
         val pct = (clamped * 100f).toInt()
         txtBrightnessPct.text = "$pct%"
-        when (id) {
-            LockLayoutConfig.INNER_ECO -> {
-                draftInnerToggles = draftInnerToggles.copy(ecoAlpha = clamped)
-                ecoPreviewBtn?.alpha = clamped
-            }
-            LockLayoutConfig.INNER_TIMER -> {
-                draftInnerToggles = draftInnerToggles.copy(timerAlpha = clamped)
-                timerPreviewBtn?.alpha = clamped
-            }
-            LockLayoutConfig.INNER_OUTPUT -> {
-                draftInnerToggles = draftInnerToggles.copy(outputAlpha = clamped)
-                outputPreviewPill?.alpha = clamped
-            }
-            else -> {
-                val cur = draftLayouts[id] ?: return
-                draftLayouts[id] = cur.copy(alpha = clamped)
-                elementViews[id]?.alpha = clamped
-            }
+        if (id == LockLayoutConfig.INNER_OUTPUT) {
+            draftInnerToggles = draftInnerToggles.copy(outputAlpha = clamped)
+            outputPreviewPill?.alpha = clamped
+        } else {
+            val cur = draftLayouts[id] ?: return
+            draftLayouts[id] = cur.copy(alpha = clamped)
+            elementViews[id]?.alpha = clamped
         }
     }
 
@@ -2143,22 +2113,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private fun removeSelectedElement() {
         val id = selectedId ?: return
         HapticHelper.click(this, studioHud)
-        when (id) {
-            LockLayoutConfig.INNER_ECO -> {
-                draftInnerToggles = draftInnerToggles.copy(showPowerSaver = !draftInnerToggles.showPowerSaver)
-                refreshAllDraftViews()
-                return
-            }
-            LockLayoutConfig.INNER_TIMER -> {
-                draftInnerToggles = draftInnerToggles.copy(showSleepTimer = !draftInnerToggles.showSleepTimer)
-                refreshAllDraftViews()
-                return
-            }
-            LockLayoutConfig.INNER_OUTPUT -> {
-                draftInnerToggles = draftInnerToggles.copy(showOutputPill = !draftInnerToggles.showOutputPill)
-                refreshAllDraftViews()
-                return
-            }
+        if (id == LockLayoutConfig.INNER_OUTPUT) {
+            draftInnerToggles = draftInnerToggles.copy(showOutputPill = !draftInnerToggles.showOutputPill)
+            refreshAllDraftViews()
+            return
         }
         val cur = draftLayouts[id] ?: return
         draftLayouts[id] = cur.copy(enabled = false)
@@ -2276,47 +2234,45 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         cardBackdropImg?.visibility = if (cardCfg.aodMode) View.GONE else View.VISIBLE
         cardAlbumImg?.alpha = if (cardCfg.aodMode) 0.45f else 1f
 
-        timerPreviewBtn?.visibility = if (draftInnerToggles.showSleepTimer) View.VISIBLE else View.GONE
-        timerPreviewBtn?.alpha = draftInnerToggles.timerAlpha
-        timerPreviewBtn?.background = if (draftInnerToggles.timerAod) {
+        val timerCfg = draftLayouts[LockLayoutConfig.ELEM_TIMER] ?: LockLayoutConfig.ElementLayout()
+        timerPreviewBtn?.background = if (timerCfg.aodMode) {
             GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 999f
                 setColor(Color.BLACK)
-                setStroke(dp(1), if (draftInnerToggles.timerColor != Color.WHITE) draftInnerToggles.timerColor else 0x44FFFFFF)
+                setStroke(dp(1), if (timerCfg.accentColor != Color.WHITE) timerCfg.accentColor else 0x44FFFFFF)
             }
-        } else if (draftInnerToggles.timerColor != Color.WHITE) {
-            pillDrawable(draftInnerToggles.timerColor)
+        } else if (timerCfg.accentColor != Color.WHITE) {
+            pillDrawable(timerCfg.accentColor)
         } else {
             pillDrawable(0x33FFFFFF)
         }
         (timerPreviewBtn?.getChildAt(0) as? ImageView)?.setColorFilter(
-            if (!draftInnerToggles.timerAod && draftInnerToggles.timerColor != Color.WHITE) {
-                LockLayoutConfig.contrastIconColor(draftInnerToggles.timerColor)
+            if (!timerCfg.aodMode && timerCfg.accentColor != Color.WHITE) {
+                LockLayoutConfig.contrastIconColor(timerCfg.accentColor)
             } else {
-                draftInnerToggles.timerColor
+                timerCfg.accentColor
             }
         )
 
-        ecoPreviewBtn?.visibility = if (draftInnerToggles.showPowerSaver) View.VISIBLE else View.GONE
-        ecoPreviewBtn?.alpha = draftInnerToggles.ecoAlpha
-        ecoPreviewBtn?.background = if (draftInnerToggles.ecoAod) {
+        val ecoCfg = draftLayouts[LockLayoutConfig.ELEM_ECO] ?: LockLayoutConfig.ElementLayout()
+        ecoPreviewBtn?.background = if (ecoCfg.aodMode) {
             GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 999f
                 setColor(Color.BLACK)
-                setStroke(dp(1), if (draftInnerToggles.ecoColor != Color.WHITE) draftInnerToggles.ecoColor else 0x44FFFFFF)
+                setStroke(dp(1), if (ecoCfg.accentColor != Color.WHITE) ecoCfg.accentColor else 0x44FFFFFF)
             }
-        } else if (draftInnerToggles.ecoColor != Color.WHITE) {
-            pillDrawable(draftInnerToggles.ecoColor)
+        } else if (ecoCfg.accentColor != Color.WHITE) {
+            pillDrawable(ecoCfg.accentColor)
         } else {
             pillDrawable(0x2EFFFFFF)
         }
         (ecoPreviewBtn?.getChildAt(0) as? ImageView)?.setColorFilter(
-            if (!draftInnerToggles.ecoAod && draftInnerToggles.ecoColor != Color.WHITE) {
-                LockLayoutConfig.contrastIconColor(draftInnerToggles.ecoColor)
+            if (!ecoCfg.aodMode && ecoCfg.accentColor != Color.WHITE) {
+                LockLayoutConfig.contrastIconColor(ecoCfg.accentColor)
             } else {
-                draftInnerToggles.ecoColor
+                ecoCfg.accentColor
             }
         )
 
@@ -2412,13 +2368,38 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 v.visibility = if (shouldShow) View.VISIBLE else View.GONE
                 LockLayoutConfig.applyElementPositionAndScale(
                     view = v,
-                    cfg = if (id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS) cfg.copy(hasCustomPos = false) else cfg,
+                    cfg = cfg,
                     parentW = pw,
                     parentH = ph,
                     padH = dp(8),
                     padTop = dp(10),
                     padBottom = dp(8)
                 )
+            }
+            val cardV = cardPreviewContainer
+            if (cardV != null && cardV.width > 0) {
+                val ecoDraft = draftLayouts[LockLayoutConfig.ELEM_ECO] ?: LockLayoutConfig.ElementLayout()
+                if (!ecoDraft.hasCustomPos) {
+                    ecoPreviewBtn?.let { eb ->
+                        val lp = (eb.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(40), dp(30))
+                        lp.gravity = Gravity.TOP or Gravity.START
+                        lp.leftMargin = (cardV.right - dp(14) - dp(40)).coerceAtLeast(0)
+                        lp.topMargin = (cardV.top + dp(12)).coerceAtLeast(0)
+                        lp.marginStart = lp.leftMargin
+                        eb.layoutParams = lp
+                    }
+                }
+                val timerDraft = draftLayouts[LockLayoutConfig.ELEM_TIMER] ?: LockLayoutConfig.ElementLayout()
+                if (!timerDraft.hasCustomPos) {
+                    timerPreviewBtn?.let { tb ->
+                        val lp = (tb.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(40), dp(30))
+                        lp.gravity = Gravity.TOP or Gravity.START
+                        lp.leftMargin = (cardV.right - dp(14) - dp(40) - dp(8) - dp(40)).coerceAtLeast(0)
+                        lp.topMargin = (cardV.top + dp(12)).coerceAtLeast(0)
+                        lp.marginStart = lp.leftMargin
+                        tb.layoutParams = lp
+                    }
+                }
             }
             dockHudForSelectedElement(selectedId)
             refreshSelectionBorders()
@@ -2558,34 +2539,6 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             )
         }
 
-        addItemRow(
-            title = LockLayoutConfig.displayName(LockLayoutConfig.INNER_ECO),
-            checked = draftInnerToggles.showPowerSaver,
-            briPct = (draftInnerToggles.ecoAlpha * 100).toInt(),
-            onToggle = {
-                draftInnerToggles = draftInnerToggles.copy(showPowerSaver = !draftInnerToggles.showPowerSaver)
-                refreshAllDraftViews()
-            },
-            onEdit = {
-                draftInnerToggles = draftInnerToggles.copy(showPowerSaver = true)
-                selectElement(LockLayoutConfig.INNER_ECO)
-                refreshAllDraftViews()
-            }
-        )
-        addItemRow(
-            title = LockLayoutConfig.displayName(LockLayoutConfig.INNER_TIMER),
-            checked = draftInnerToggles.showSleepTimer,
-            briPct = (draftInnerToggles.timerAlpha * 100).toInt(),
-            onToggle = {
-                draftInnerToggles = draftInnerToggles.copy(showSleepTimer = !draftInnerToggles.showSleepTimer)
-                refreshAllDraftViews()
-            },
-            onEdit = {
-                draftInnerToggles = draftInnerToggles.copy(showSleepTimer = true)
-                selectElement(LockLayoutConfig.INNER_TIMER)
-                refreshAllDraftViews()
-            }
-        )
         addItemRow(
             title = LockLayoutConfig.displayName(LockLayoutConfig.INNER_OUTPUT),
             checked = draftInnerToggles.showOutputPill,
