@@ -48,6 +48,8 @@ object LockLayoutConfig {
     const val SHAPE_WIDE = 2
     const val SHAPE_TALL = 3
 
+    const val STANDARD_WIDGET_DP = 164
+
     private const val KEY_SHOW_TIMER = "card_show_timer"
     private const val KEY_SHOW_ECO = "card_show_eco"
     private const val KEY_SHOW_OUTPUT = "card_show_output"
@@ -61,15 +63,21 @@ object LockLayoutConfig {
     private const val KEY_COLOR_ECO = "card_color_eco"
     private const val KEY_COLOR_OUTPUT = "card_color_output"
 
+    // Curated aesthetic matte & monochrome palette (plus signature Nothing Red)
     val COLOR_SWATCHES = listOf(
         Color.WHITE,
+        0xFFEAE6DF.toInt(), // Warm Bone
+        0xFF9898A2.toInt(), // Muted Silver
         0xFFD71921.toInt(), // Nothing Red
-        0xFFFF9F0A.toInt(), // Amber
-        0xFF30D158.toInt(), // Green
-        0xFF64D2FF.toInt(), // Cyan
-        0xFF0A84FF.toInt(), // Blue
-        0xFFBF5AF2.toInt(), // Violet
-        0xFF9898A2.toInt()  // Silver
+        0xFFC86458.toInt(), // Matte Terracotta
+        0xFFD19A58.toInt(), // Ochre Sand
+        0xFFC4B08B.toInt(), // Desert Taupe
+        0xFF7CA385.toInt(), // Sage Moss
+        0xFF5D9694.toInt(), // Eucalyptus Teal
+        0xFF7393B3.toInt(), // Slate Mist
+        0xFF7C80AD.toInt(), // Dusk Indigo
+        0xFF9F88AE.toInt(), // Dusty Lavender
+        0xFFB37988.toInt()  // Muted Mauve
     )
 
     fun contrastIconColor(bgColor: Int): Int {

@@ -117,9 +117,13 @@ object NothingWidgetsFactory {
             }
         }.apply {
             tag = false
-            background = cardBackground(false, dp(24).toFloat(), dp(1))
+            background = cardBackground(false, dp(22).toFloat(), dp(1))
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            layoutParams = FrameLayout.LayoutParams(dp(164), dp(164), Gravity.TOP or Gravity.START).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                Gravity.TOP or Gravity.START
+            ).apply {
                 marginStart = dp(18)
                 topMargin = dp(170)
             }
@@ -232,9 +236,13 @@ object NothingWidgetsFactory {
             }
         }.apply {
             tag = false
-            background = cardBackground(false, dp(24).toFloat(), dp(1))
+            background = cardBackground(false, dp(22).toFloat(), dp(1))
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168), Gravity.TOP or Gravity.START).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                Gravity.TOP or Gravity.START
+            ).apply {
                 marginStart = dp(18)
                 topMargin = dp(350)
             }
@@ -375,9 +383,13 @@ object NothingWidgetsFactory {
             }
         }.apply {
             tag = false
-            background = cardBackground(false, dp(24).toFloat(), dp(1))
+            background = cardBackground(false, dp(22).toFloat(), dp(1))
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            layoutParams = FrameLayout.LayoutParams(dp(188), dp(144), Gravity.TOP or Gravity.START).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                Gravity.TOP or Gravity.START
+            ).apply {
                 marginStart = dp(18)
                 topMargin = dp(526)
             }
@@ -451,17 +463,30 @@ object NothingWidgetsFactory {
         force: Boolean = false,
         accentColor: Int = Color.WHITE
     ) {
+        val d = root.resources.displayMetrics.density
+        fun dpFast(v: Int): Int = (v * d).toInt()
+        val wFast = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dpFast(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dpFast(84))
+        val hFast = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dpFast(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dpFast(72))
+        val nowElapsed = SystemClock.elapsedRealtime()
+        val cachedMins = cachedTodayMinutes
+        if (!force && cachedMins >= 0 && nowElapsed - lastUsageQueryMs < 60_000L) {
+            val hrFast = cachedMins / 60
+            val remFast = cachedMins % 60
+            val valFast = if (hrFast > 0) "${hrFast}H ${remFast}M" else "${remFast}M"
+            val keyFast = "$valFast|TODAY|$aodMode|$wFast|$hFast|$accentColor"
+            if (root.getTag(R.id.tag_widget_last_key) == keyFast) return
+        }
+
         queryTodayScreenTimeMinutesAsync(context) { mins ->
             root.post {
-                val d = root.resources.displayMetrics.density
                 fun dp(v: Int): Int = (v * d).toInt()
                 val txtTitle = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return@post
                 val txtValue = root.getTag(R.id.tag_widget_holder_2) as? TextView ?: return@post
                 val dotBarRow = root.getTag(R.id.tag_widget_holder_3) as? LinearLayout ?: return@post
                 val txtSub = root.getTag(R.id.tag_widget_holder_4) as? TextView ?: return@post
 
-                val w = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dp(188)).coerceAtLeast(dp(84))
-                val h = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dp(144)).coerceAtLeast(dp(72))
+                val w = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(84))
+                val h = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(72))
                 val minDimDp = min(w, h) / d
                 val valueStr = if (mins != null) {
                     val hr = mins / 60

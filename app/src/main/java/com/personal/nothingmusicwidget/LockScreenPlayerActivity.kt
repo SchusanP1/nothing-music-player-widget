@@ -3,6 +3,7 @@ package com.personal.nothingmusicwidget
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Dialog
 import android.app.KeyguardManager
@@ -131,6 +132,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var isTorchOn: Boolean = false
     private var isTorchCallbackRegistered: Boolean = false
     private var appliedConfigGeneration: Long = -1L
+    private var lastOutputRouteUi: String = ""
+    private var lastUnlockBgColor: Int? = null
+    private var lastTorchMuteVisualKey: String = ""
 
     private val torchCallback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
@@ -202,10 +206,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         override fun run() {
             renderUi()
             val delay = when {
-                WidgetState.isEcoMode(this@LockScreenPlayerActivity) -> 5000L
-                !WidgetState.isPlaying -> 1500L
-                isLyricMode || isLandscape -> 250L
-                else -> 500L
+                WidgetState.isEcoMode(this@LockScreenPlayerActivity) -> 10_000L
+                !WidgetState.isPlaying -> 5_000L
+                (isLyricMode || isLandscape) && parsedLyrics.isNotEmpty() -> 320L
+                else -> 1_000L
             }
             handler.postDelayed(this, delay)
         }
@@ -227,7 +231,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             amoledShiftStep++
             val nx = kotlin.math.sin(amoledShiftStep * 0.67).toFloat()
             val ny = kotlin.math.sin(amoledShiftStep * 1.13 + 0.9).toFloat()
-            val durationMs = 22_000L
+            val durationMs = 45_000L
             val lin = LinearInterpolator()
 
             if (isLandscape) {
@@ -248,15 +252,16 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     .setInterpolator(lin)
                     .start()
             } else {
-                // Keep lower portrait group (card + unlock glow + battery %) strictly inside screen bounds
+                // Shift EVERY visible portrait element together as a single rigid group so items never drift over each other
                 val groupViews = listOfNotNull(
-                    cardContainer,
+                    clockBox,
                     miniClockBox,
                     calendarWidgetBox,
                     screenTimeWidgetBox,
                     compassWidgetBox,
                     flappyWidgetBox,
                     snakeWidgetBox,
+                    cardContainer,
                     widgetSlot0Container,
                     widgetSlot1Container,
                     btnUnlockContainer,
@@ -264,16 +269,18 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     btnMuteContainer,
                     txtBottomBattery
                 )
-                var grpMinTx = -dp(8).toFloat()
-                var grpMaxTx = dp(8).toFloat()
+                var grpMinTx = -dp(10).toFloat()
+                var grpMaxTx = dp(10).toFloat()
                 var grpMinTy = -dp(14).toFloat()
-                var grpMaxTy = dp(6).toFloat()
+                var grpMaxTy = dp(10).toFloat()
                 for (v in groupViews) {
-                    if (v.width <= 0 || v.height <= 0) continue
-                    grpMinTx = maxOf(grpMinTx, (dp(6) - v.left).toFloat())
-                    grpMaxTx = minOf(grpMaxTx, (root.width - dp(6) - v.right).toFloat())
-                    grpMinTy = maxOf(grpMinTy, (dp(16) - v.top).toFloat())
-                    grpMaxTy = minOf(grpMaxTy, (root.height - dp(6) - v.bottom).toFloat())
+                    if (v.visibility != View.VISIBLE || v.width <= 0 || v.height <= 0) continue
+                    val overX = ((v.width * (v.scaleX - 1f)) * 0.5f).coerceAtLeast(0f)
+                    val overY = ((v.height * (v.scaleY - 1f)) * 0.5f).coerceAtLeast(0f)
+                    grpMinTx = maxOf(grpMinTx, dp(6).toFloat() + overX - v.left)
+                    grpMaxTx = minOf(grpMaxTx, (root.width - dp(6)).toFloat() - overX - v.right)
+                    grpMinTy = maxOf(grpMinTy, dp(10).toFloat() + overY - v.top)
+                    grpMaxTy = minOf(grpMaxTy, (root.height - dp(6)).toFloat() - overY - v.bottom)
                 }
                 if (grpMinTx > grpMaxTx) {
                     grpMinTx = 0f; grpMaxTx = 0f
@@ -281,38 +288,25 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 if (grpMinTy > grpMaxTy) {
                     grpMinTy = 0f; grpMaxTy = 0f
                 }
-                val cardTx = ((nx + 1f) * 0.5f) * (grpMaxTx - grpMinTx) + grpMinTx
-                val cardTy = ((ny + 1f) * 0.5f) * (grpMaxTy - grpMinTy) + grpMinTy
+                val groupTx = ((nx + 1f) * 0.5f) * (grpMaxTx - grpMinTx) + grpMinTx
+                val groupTy = ((ny + 1f) * 0.5f) * (grpMaxTy - grpMinTy) + grpMinTy
                 groupViews.forEach { target ->
                     target.animate().cancel()
                     target.animate()
-                        .translationX(cardTx)
-                        .translationY(cardTy)
+                        .translationX(groupTx)
+                        .translationY(groupTy)
                         .setDuration(durationMs)
                         .setInterpolator(lin)
                         .start()
                 }
-
-                // Roam top clock softly across upper screen bounds (top <-> near card, left <-> right) without leaving screen
-                clockBox?.let { clk ->
-                    if (clk.width > 0 && clk.height > 0) {
-                        val clkMinTx = (dp(12) - clk.left).toFloat().coerceAtMost(0f)
-                        val clkMaxTx = (root.width - dp(12) - clk.right).toFloat().coerceAtLeast(0f)
-                        val cardTopNow = (cardContainer?.top?.toFloat() ?: (root.height * 0.34f)) + cardTy
-                        val clkMinTy = (dp(48) - clk.top).toFloat().coerceAtMost(0f)
-                        val clkMaxTy = (cardTopNow - dp(12) - clk.bottom).coerceAtLeast(clk.top.toFloat()) - clk.top
-                        val clkNx = kotlin.math.sin(amoledShiftStep * 0.91 + 0.5).toFloat()
-                        val clkNy = kotlin.math.cos(amoledShiftStep * 0.73).toFloat()
-                        val cTx = ((clkNx + 1f) * 0.5f) * (clkMaxTx - clkMinTx) + clkMinTx
-                        val cTy = ((clkNy + 1f) * 0.5f) * (maxOf(clkMinTy, clkMaxTy) - clkMinTy) + clkMinTy
-                        clk.animate().cancel()
-                        clk.animate()
-                            .translationX(cTx)
-                            .translationY(cTy)
-                            .setDuration(durationMs)
-                            .setInterpolator(lin)
-                            .start()
-                    }
+                btnAlwaysOn?.takeIf { it.visibility == View.VISIBLE }?.let { stay ->
+                    stay.animate().cancel()
+                    stay.animate()
+                        .translationX((groupTx - dp(6)).coerceIn(-dp(16).toFloat(), dp(10).toFloat()))
+                        .translationY((groupTy - dp(6)).coerceIn(-dp(18).toFloat(), dp(8).toFloat()))
+                        .setDuration(durationMs)
+                        .setInterpolator(lin)
+                        .start()
                 }
             }
             handler.postDelayed(this, durationMs)
@@ -374,11 +368,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                         return true
                     }
                 } else if (abs(dy) > 120 && abs(dy) > abs(dx) && abs(velocityY) > 200) {
-                    // Swipe up or down dismisses using native Nothing OS transition
+                    // Swipe up or down jumps straight to OS Enter-PIN / unlock prompt
                     HapticHelper.click(this@LockScreenPlayerActivity, window.decorView)
-                    PocketMistouchController.syncState(this@LockScreenPlayerActivity)
-                    restoreOriginalScreenTimeout()
-                    finish()
+                    triggerDirectUnlock()
                     return true
                 }
                 return false
@@ -670,10 +662,17 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
             handler.removeCallbacks(amoledShiftRunnable)
             handler.postDelayed(amoledShiftRunnable, 1500L)
+            if (!isLandscape) {
+                unlockGlowAnimator?.cancel()
+                btnUnlockRef?.alpha = 0.35f
+            }
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             handler.removeCallbacks(amoledShiftRunnable)
             amoledShiftStep = 0
+            if (!isLandscape && !isPowerSaverActive()) {
+                unlockGlowAnimator?.let { if (!it.isRunning) it.start() }
+            }
             btn?.let {
                 val stayCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON)
                 it.text = "STAY ON"
@@ -769,7 +768,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
                 val box = clockBox
                 if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-                    gameTouchActive = isHitVisibleWidget(flappyWidgetBox, ev.x, ev.y) ||
+                    gameTouchActive = isHitVisibleWidget(compassWidgetBox, ev.x, ev.y) ||
+                        isHitVisibleWidget(flappyWidgetBox, ev.x, ev.y) ||
                         isHitVisibleWidget(snakeWidgetBox, ev.x, ev.y)
                     val inClock = !gameTouchActive && box != null &&
                         ev.x >= box.left - dp(12) && ev.x <= box.right + dp(12) &&
@@ -945,21 +945,30 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         outer.addView(stBox)
 
         val compBox = NothingCompassWidgetView(this, liveSensor = true).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168))
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP)
+            )
             visibility = View.GONE
         }
         compassWidgetBox = compBox
         outer.addView(compBox)
 
         val flappyBox = FlappyDotWidgetView(this, playable = true).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(210), dp(156))
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP)
+            )
             visibility = View.GONE
         }
         flappyWidgetBox = flappyBox
         outer.addView(flappyBox)
 
         val snakeBox = SnakeDotWidgetView(this, playable = true).apply {
-            layoutParams = FrameLayout.LayoutParams(dp(168), dp(168))
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP)
+            )
             visibility = View.GONE
         }
         snakeWidgetBox = snakeBox
@@ -1285,7 +1294,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         btnUnlockRef = btnUnlock
         outer.addView(unlockOuter)
 
-        // Bottom-left Torch quick button (iPhone X style press & hold to toggle)
+        // Bottom-left Torch quick button (iPhone-style press & hold to toggle)
         val torchOuter = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -1301,50 +1310,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 bottomMargin = dp(42)
             }
         }
-        var torchHoldTriggered = false
-        var torchDownX = 0f
-        var torchDownY = 0f
-        val torchLongPressRunnable = Runnable {
-            torchHoldTriggered = true
-            HapticHelper.heavy(this@LockScreenPlayerActivity, torchOuter)
-            torchOuter.animate().scaleX(1.10f).scaleY(1.10f).setDuration(110L).withEndAction {
-                torchOuter.animate().scaleX(1.0f).scaleY(1.0f).setDuration(130L).start()
-            }.start()
-            toggleTorch()
-        }
-        torchOuter.setOnTouchListener { v, ev ->
-            when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    v.parent?.requestDisallowInterceptTouchEvent(true)
-                    torchHoldTriggered = false
-                    torchDownX = ev.rawX
-                    torchDownY = ev.rawY
-                    HapticHelper.tick(this@LockScreenPlayerActivity, v)
-                    v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(110L).start()
-                    handler.removeCallbacks(torchLongPressRunnable)
-                    handler.postDelayed(torchLongPressRunnable, 320L)
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    if (!torchHoldTriggered &&
-                        (abs(ev.rawX - torchDownX) > dp(18) || abs(ev.rawY - torchDownY) > dp(18))
-                    ) {
-                        handler.removeCallbacks(torchLongPressRunnable)
-                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(120L).start()
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    handler.removeCallbacks(torchLongPressRunnable)
-                    v.parent?.requestDisallowInterceptTouchEvent(false)
-                    if (!torchHoldTriggered) {
-                        v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(140L).start()
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
+        attachHoldToActivateButton(torchOuter) { toggleTorch() }
         val torchImg = ImageView(this).apply {
             setImageResource(R.drawable.ic_torch_dot)
             setColorFilter(Color.WHITE)
@@ -1355,7 +1321,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         imgTorchIcon = torchImg
         outer.addView(torchOuter)
 
-        // Bottom-right Mute quick button
+        // Bottom-right Mute quick button (iPhone-style press & hold to mute/unmute)
         val muteOuter = FrameLayout(this).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -1370,11 +1336,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 marginEnd = dp(24)
                 bottomMargin = dp(42)
             }
-            setOnClickListener {
-                HapticHelper.click(this@LockScreenPlayerActivity, it)
-                toggleMediaMute()
-            }
         }
+        attachHoldToActivateButton(muteOuter) { toggleMediaMute() }
         val muteImg = ImageView(this).apply {
             setImageResource(R.drawable.ic_sound_dot)
             setColorFilter(Color.WHITE)
@@ -1403,11 +1366,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         txtBottomBattery = batteryLabel
         outer.addView(batteryLabel)
 
-        unlockGlowAnimator = ObjectAnimator.ofFloat(btnUnlock, View.ALPHA, 0.20f, 0.90f).apply {
-            duration = 1100L
+        unlockGlowAnimator = ObjectAnimator.ofFloat(btnUnlock, View.ALPHA, 0.20f, 0.85f).apply {
+            duration = 1800L
             repeatMode = ValueAnimator.REVERSE
             repeatCount = ValueAnimator.INFINITE
-            if (!isPowerSaverActive()) {
+            if (!isPowerSaverActive() && !isAlwaysOn) {
                 start()
             }
         }
@@ -1488,8 +1451,70 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         renderUi()
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private fun attachHoldToActivateButton(
+        btn: FrameLayout,
+        holdMs: Long = 320L,
+        onActivated: () -> Unit
+    ) {
+        var holdTriggered = false
+        var downX = 0f
+        var downY = 0f
+        var baseScaleX = 1f
+        var baseScaleY = 1f
+        val longPressRunnable = Runnable {
+            holdTriggered = true
+            HapticHelper.heavy(this@LockScreenPlayerActivity, btn)
+            btn.animate().scaleX(baseScaleX * 1.10f).scaleY(baseScaleY * 1.10f).setDuration(110L).withEndAction {
+                btn.animate().scaleX(baseScaleX).scaleY(baseScaleY).setDuration(130L).start()
+            }.start()
+            onActivated()
+        }
+        btn.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    holdTriggered = false
+                    downX = ev.rawX
+                    downY = ev.rawY
+                    baseScaleX = v.scaleX.takeIf { it > 0.2f } ?: 1f
+                    baseScaleY = v.scaleY.takeIf { it > 0.2f } ?: 1f
+                    HapticHelper.tick(this@LockScreenPlayerActivity, v)
+                    v.animate().scaleX(baseScaleX * 0.88f).scaleY(baseScaleY * 0.88f).setDuration(110L).start()
+                    handler.removeCallbacks(longPressRunnable)
+                    handler.postDelayed(longPressRunnable, holdMs)
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!holdTriggered &&
+                        (abs(ev.rawX - downX) > dp(18) || abs(ev.rawY - downY) > dp(18))
+                    ) {
+                        handler.removeCallbacks(longPressRunnable)
+                        v.animate().scaleX(baseScaleX).scaleY(baseScaleY).setDuration(120L).start()
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    handler.removeCallbacks(longPressRunnable)
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    if (!holdTriggered) {
+                        v.animate().scaleX(baseScaleX).scaleY(baseScaleY).setDuration(140L).start()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
     private fun triggerDirectUnlock() {
-        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager ?: return
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        if (km == null || !km.isKeyguardLocked) {
+            PocketMistouchController.syncState(this@LockScreenPlayerActivity)
+            restoreOriginalScreenTimeout()
+            finish()
+            return
+        }
         km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() {
                 PocketMistouchController.syncState(this@LockScreenPlayerActivity)
@@ -1959,6 +1984,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     override fun onPause() {
         orientationListener?.disable()
+        compassWidgetBox?.deactivateToStandby()
         PocketMistouchController.syncState(this)
         handler.removeCallbacks(refreshRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
@@ -2228,19 +2254,16 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_COMPASS)
             box.aodMode = cfg.aodMode
             box.accentColor = cfg.accentColor
-            box.invalidate()
         }
         flappyWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_FLAPPY)
             box.aodMode = cfg.aodMode
             box.accentColor = cfg.accentColor
-            box.invalidate()
         }
         snakeWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SNAKE)
             box.aodMode = cfg.aodMode
             box.accentColor = cfg.accentColor
-            box.invalidate()
         }
         clockBox?.background = null
 
@@ -2279,7 +2302,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             lastPlayUi = WidgetState.isPlaying
             btnPlayPause?.setImageResource(if (WidgetState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
         }
-        txtOutputPill?.text = resolveActiveRouteName()
+        val routeText = resolveActiveRouteName()
+        if (lastOutputRouteUi != routeText) {
+            lastOutputRouteUi = routeText
+            txtOutputPill?.text = routeText
+        }
 
         val timerOn = WidgetState.isTimerEnabled(this)
         val ecoOn = isPowerSaverActive()
@@ -2412,17 +2439,20 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         }
         val uColor = unlockCfg.accentColor
-        btnUnlockRef?.background = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(
-                Color.argb(95, Color.red(uColor), Color.green(uColor), Color.blue(uColor)),
-                Color.argb(28, Color.red(uColor), Color.green(uColor), Color.blue(uColor)),
-                0x00000000
-            )
-        ).apply {
-            shape = GradientDrawable.OVAL
-            gradientType = GradientDrawable.RADIAL_GRADIENT
-            gradientRadius = dp(26).toFloat()
+        if (lastUnlockBgColor != uColor) {
+            lastUnlockBgColor = uColor
+            btnUnlockRef?.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    Color.argb(95, Color.red(uColor), Color.green(uColor), Color.blue(uColor)),
+                    Color.argb(28, Color.red(uColor), Color.green(uColor), Color.blue(uColor)),
+                    0x00000000
+                )
+            ).apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = dp(26).toFloat()
+            }
         }
         btnTimerTopContainer?.alpha = innerToggles.timerAlpha.coerceIn(0.05f, 1f)
         btnPowerSaver?.alpha = innerToggles.ecoAlpha.coerceIn(0.05f, 1f)
@@ -2436,7 +2466,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 btnUnlockRef?.alpha = 0.20f
                 if (!isLandscape) orientationListener?.disable()
             } else {
-                unlockGlowAnimator?.start()
+                if (!isAlwaysOn) unlockGlowAnimator?.start()
                 orientationListener?.enable()
             }
         }
@@ -2843,6 +2873,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val torchCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TORCH)
         val muteCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MUTE)
         val torchActiveColor = torchCfg.accentColor
+        val muted = isAudioMuted()
+        val muteActiveColor = muteCfg.accentColor
+        val visualKey = "$isTorchOn|${torchCfg.aodMode}|$torchActiveColor|$muted|${muteCfg.aodMode}|$muteActiveColor"
+        if (visualKey == lastTorchMuteVisualKey) return
+        lastTorchMuteVisualKey = visualKey
 
         btnTorchContainer?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -2864,8 +2899,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             if (isTorchOn) LockLayoutConfig.contrastIconColor(torchActiveColor) else torchActiveColor
         )
 
-        val muted = isAudioMuted()
-        val muteActiveColor = muteCfg.accentColor
         btnMuteContainer?.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             when {
