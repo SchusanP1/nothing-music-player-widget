@@ -7,6 +7,9 @@ import android.app.AlarmManager
 import android.app.Dialog
 import android.app.KeyguardManager
 import android.app.PendingIntent
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.BroadcastReceiver
 import android.content.ContentResolver
 import android.content.Context
@@ -133,6 +136,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var lastAppliedCardTimer: Boolean? = null
     private var btnUnlockRef: View? = null
     private var txtBottomBattery: TextView? = null
+    private var lockWidgetHost: AppWidgetHost? = null
+    private var widgetDockContainer: LinearLayout? = null
+    private var isWidgetHostListening = false
 
     private var isLyricMode = false
     private var isLandscape = false
@@ -221,7 +227,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     .start()
             } else {
                 // Keep lower portrait group (card + unlock glow + battery %) strictly inside screen bounds
-                val groupViews = listOfNotNull(cardContainer, btnUnlockRef, txtBottomBattery)
+                val groupViews = listOfNotNull(cardContainer, widgetDockContainer, btnUnlockRef, txtBottomBattery)
                 var grpMinTx = -dp(8).toFloat()
                 var grpMaxTx = dp(8).toFloat()
                 var grpMinTy = -dp(14).toFloat()
@@ -613,7 +619,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val resetViews = if (isLandscape) {
                 listOfNotNull(landscapeContentGroup)
             } else {
-                listOfNotNull(clockBox, cardContainer, btnUnlockRef, txtBottomBattery)
+                listOfNotNull(clockBox, cardContainer, widgetDockContainer, btnUnlockRef, txtBottomBattery)
             }
             resetViews.forEach { target ->
                 target.animate().cancel()
@@ -636,7 +642,13 @@ class LockScreenPlayerActivity : AppCompatActivity() {
      */
     private fun buildPortraitLayout() {
         val screenH = resources.displayMetrics.heightPixels
-        val cardH = (screenH * 0.36f).toInt().coerceAtLeast(dp(250))
+        val boundWidgets = LockWidgetHost.getAllBoundSlots(this)
+        val hasCustomWidgets = boundWidgets.isNotEmpty()
+        val cardH = if (hasCustomWidgets) {
+            (screenH * 0.31f).toInt().coerceAtLeast(dp(224))
+        } else {
+            (screenH * 0.36f).toInt().coerceAtLeast(dp(250))
+        }
 
         val outer = object : FrameLayout(this) {
             override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -782,6 +794,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             ).apply {
                 marginStart = dp(14)
                 marginEnd = dp(14)
+                if (hasCustomWidgets) {
+                    bottomMargin = dp(82)
+                }
             }
         }
         cardContainer = card
@@ -993,6 +1008,62 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         card.addView(content)
         outer.addView(card)
+
+        // Optional real Nothing OS / Android widgets hosted cleanly below the music card
+        if (hasCustomWidgets) {
+            val density = resources.displayMetrics.density
+            val screenW = resources.displayMetrics.widthPixels
+            val dockH = (screenH * 0.175f).toInt().coerceIn(dp(116), dp(146))
+            val dock = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    dockH,
+                    Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                ).apply {
+                    marginStart = dp(14)
+                    marginEnd = dp(14)
+                    bottomMargin = dp(104)
+                }
+            }
+            val host = LockWidgetHost.createHost(this)
+            lockWidgetHost = host
+            val dockHeightDp = (dockH / density).toInt().coerceAtLeast(100)
+            boundWidgets.forEachIndexed { idx, (widgetId, info) ->
+                val hostView = runCatching { host.createView(this, widgetId, info) }.getOrNull()
+                if (hostView != null) {
+                    hostView.setAppWidget(widgetId, info)
+                    hostView.setPadding(0, 0, 0, 0)
+                    val lp = if (boundWidgets.size >= 2) {
+                        val halfW = (((screenW - dp(38)) / 2f) / density).toInt().coerceAtLeast(110)
+                        updateWidgetHostSizeOptions(hostView, halfW, dockHeightDp)
+                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                            if (idx == 0) marginEnd = dp(5) else marginStart = dp(5)
+                        }
+                    } else {
+                        val isCompact = info.minWidth < 210 &&
+                            (info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL) == 0
+                        val targetW = if (isCompact) {
+                            (dockH * 1.15f).toInt().coerceAtMost(dp(186))
+                        } else {
+                            LinearLayout.LayoutParams.MATCH_PARENT
+                        }
+                        val wDp = if (isCompact) {
+                            (targetW / density).toInt()
+                        } else {
+                            ((screenW - dp(28)) / density).toInt()
+                        }
+                        updateWidgetHostSizeOptions(hostView, wDp, dockHeightDp)
+                        LinearLayout.LayoutParams(targetW, LinearLayout.LayoutParams.MATCH_PARENT)
+                    }
+                    hostView.layoutParams = lp
+                    dock.addView(hostView)
+                }
+            }
+            widgetDockContainer = dock
+            outer.addView(dock)
+        }
 
         // Borderless soft glowing gradient circle ~100px lower at fingerprint position
         val btnUnlock = View(this).apply {
@@ -1506,8 +1577,23 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             return
         }
         PocketMistouchController.syncState(this)
+        if (lockWidgetHost != null && !isWidgetHostListening) {
+            runCatching { lockWidgetHost?.startListening() }
+            isWidgetHostListening = true
+        }
         applyScreenTimeoutForMode()
         handler.post(refreshRunnable)
+    }
+
+    private fun updateWidgetHostSizeOptions(hostView: android.appwidget.AppWidgetHostView, wDp: Int, hDp: Int) {
+        val opts = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, wDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, hDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, hDp)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD)
+        }
+        runCatching { hostView.updateAppWidgetOptions(opts) }
     }
 
     override fun onPause() {
@@ -1526,6 +1612,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (isWidgetHostListening) {
+            runCatching { lockWidgetHost?.stopListening() }
+            isWidgetHostListening = false
+        }
         // Do NOT call finish() here: finishing while Power is turning off the screen
         // un-occludes the keyguard mid-sleep and causes Nothing OS to show the PIN screen.
     }
@@ -1534,6 +1624,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         isRunning = false
         if (activeInstance?.get() === this) {
             activeInstance = null
+        }
+        if (isWidgetHostListening) {
+            runCatching { lockWidgetHost?.stopListening() }
+            isWidgetHostListening = false
         }
         orientationListener?.disable()
         PocketMistouchController.syncState(this)
@@ -2170,6 +2264,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         imgCardBackdrop?.visibility = if (ecoOn) View.GONE else View.VISIBLE
         imgAlbum.visibility = if (ecoOn) View.GONE else View.VISIBLE
+        widgetDockContainer?.visibility = if (ecoOn) View.GONE else View.VISIBLE
         imgClockTimeDots?.alpha = if (ecoOn) 0.65f else 1f
         imgClockDateDots?.alpha = if (ecoOn) 0.58f else 1f
         txtClockTime?.alpha = if (ecoOn) 0.65f else 1f

@@ -2,6 +2,9 @@ package com.personal.nothingmusicwidget
 
 import android.Manifest
 import android.app.Dialog
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -48,8 +51,50 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tileExtract: TileRefs
     private lateinit var tileLyricsFolder: TileRefs
     private lateinit var tileRefresh: TileRefs
+    private lateinit var tileLockWidget1: TileRefs
+    private lateinit var tileLockWidget2: TileRefs
 
     private var lastExtractSummary: String = ""
+    private lateinit var lockWidgetHost: AppWidgetHost
+    private var pendingWidgetSlot: Int = -1
+    private var pendingWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var pendingProviderInfo: AppWidgetProviderInfo? = null
+
+    private val bindWidgetLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val slot = pendingWidgetSlot
+        val widgetId = pendingWidgetId
+        val info = pendingProviderInfo
+        if (res.resultCode == RESULT_OK && slot in 0..1 && widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            val resolvedInfo = info ?: AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)
+            proceedAfterWidgetBound(slot, widgetId, resolvedInfo)
+        } else {
+            if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                runCatching { lockWidgetHost.deleteAppWidgetId(widgetId) }
+            }
+            resetPendingWidget()
+            refreshStatus()
+        }
+    }
+
+    private val systemPickWidgetLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val slot = pendingWidgetSlot
+        val dataId = res.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            ?: pendingWidgetId
+        if (res.resultCode == RESULT_OK && slot in 0..1 && dataId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(dataId)
+            proceedAfterWidgetBound(slot, dataId, info)
+        } else {
+            if (pendingWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                runCatching { lockWidgetHost.deleteAppWidgetId(pendingWidgetId) }
+            }
+            resetPendingWidget()
+            refreshStatus()
+        }
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -83,6 +128,7 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = false
         }
         setContentView(R.layout.activity_main)
+        lockWidgetHost = LockWidgetHost.createHost(this)
 
         txtStatus = findViewById(R.id.txt_status)
         txtStatus.background = GradientDrawable().apply {
@@ -153,6 +199,14 @@ class MainActivity : AppCompatActivity() {
             HapticHelper.click(this, it)
             MusicWidgetProvider.updateAllWidgets(this)
             refreshStatus()
+        }
+        tileLockWidget1 = initTile(R.id.tile_lock_widget_1, R.drawable.ic_grid_widget, "Lock Widget 1") {
+            HapticHelper.click(this, it)
+            openLockWidgetPickerDialog(0)
+        }
+        tileLockWidget2 = initTile(R.id.tile_lock_widget_2, R.drawable.ic_grid_widget, "Lock Widget 2") {
+            HapticHelper.click(this, it)
+            openLockWidgetPickerDialog(1)
         }
 
         findViewById<TextView>(R.id.btn_pick_lyrics_folder).apply {
@@ -389,6 +443,18 @@ class MainActivity : AppCompatActivity() {
             tileRefresh,
             "Sync 4x2 Widget",
             isActive = false
+        )
+        val slot1Label = LockWidgetHost.getSlotDisplayLabel(this, 0)
+        styleTile(
+            tileLockWidget1,
+            if (slot1Label != null) "ON • $slot1Label" else "Tap to Add Nothing Widget",
+            isActive = slot1Label != null
+        )
+        val slot2Label = LockWidgetHost.getSlotDisplayLabel(this, 1)
+        styleTile(
+            tileLockWidget2,
+            if (slot2Label != null) "ON • $slot2Label" else "Optional • 2nd Slot",
+            isActive = slot2Label != null
         )
 
         txtStatus.text = buildString {
@@ -677,5 +743,309 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_CONFIGURE_WIDGET) {
+            val slot = pendingWidgetSlot
+            val widgetId = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+            if (resultCode == RESULT_OK && slot in 0..1 && widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                LockWidgetHost.setSlotWidgetId(this, slot, widgetId)
+            } else if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                runCatching { lockWidgetHost.deleteAppWidgetId(widgetId) }
+            }
+            resetPendingWidget()
+            refreshStatus()
+        }
+    }
+
+    private fun resetPendingWidget() {
+        pendingWidgetSlot = -1
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        pendingProviderInfo = null
+    }
+
+    private fun bindSelectedProvider(slot: Int, info: AppWidgetProviderInfo) {
+        val awm = AppWidgetManager.getInstance(this)
+        val newId = lockWidgetHost.allocateAppWidgetId()
+        pendingWidgetSlot = slot
+        pendingWidgetId = newId
+        pendingProviderInfo = info
+        val allowed = runCatching {
+            awm.bindAppWidgetIdIfAllowed(newId, info.profile, info.provider, null)
+        }.getOrElse {
+            runCatching { awm.bindAppWidgetIdIfAllowed(newId, info.provider) }.getOrDefault(false)
+        }
+        if (allowed) {
+            proceedAfterWidgetBound(slot, newId, info)
+        } else {
+            val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, newId)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile)
+            }
+            bindWidgetLauncher.launch(intent)
+        }
+    }
+
+    private fun proceedAfterWidgetBound(slot: Int, widgetId: Int, info: AppWidgetProviderInfo?) {
+        val cfg = info?.configure
+        if (cfg != null) {
+            runCatching {
+                lockWidgetHost.startAppWidgetConfigureActivityForResult(
+                    this,
+                    widgetId,
+                    0,
+                    REQ_CONFIGURE_WIDGET,
+                    null
+                )
+            }.onFailure {
+                LockWidgetHost.setSlotWidgetId(this, slot, widgetId)
+                resetPendingWidget()
+                refreshStatus()
+            }
+        } else {
+            LockWidgetHost.setSlotWidgetId(this, slot, widgetId)
+            resetPendingWidget()
+            refreshStatus()
+        }
+    }
+
+    private fun openLockWidgetPickerDialog(slot: Int) {
+        val entries = LockWidgetHost.listAvailableWidgets(this)
+        val curLabel = LockWidgetHost.getSlotDisplayLabel(this, slot)
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+
+        card.addView(TextView(this).apply {
+            text = if (curLabel != null) "SLOT ${slot + 1} • $curLabel" else "ADD LOCK WIDGET (SLOT ${slot + 1})"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            setTextColor(Color.WHITE)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(4) }
+        })
+        card.addView(TextView(this).apply {
+            text = "Add Nothing (Ear/SmartCenter) or any standard Android widget below the lock player. Note: system-signed Nothing Card widgets are restricted by Nothing OS."
+            textSize = 10f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextColor(0xFF8C8C94.toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
+        })
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.46f).toInt()
+            ).apply { bottomMargin = dp(12) }
+        }
+        val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        if (entries.isEmpty()) {
+            listCol.addView(TextView(this).apply {
+                text = "No external widgets found. Tap SYSTEM PICKER below to browse."
+                textSize = 11.5f
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                setTextColor(0xFF9A9AA2.toInt())
+                setPadding(dp(8), dp(16), dp(8), dp(16))
+            })
+        } else {
+            var addedNothingHeader = false
+            var addedOtherHeader = false
+            entries.forEach { entry ->
+                if (entry.isNothingApp && !addedNothingHeader) {
+                    addedNothingHeader = true
+                    listCol.addView(sectionHeaderView("NOTHING OS WIDGETS"))
+                } else if (!entry.isNothingApp && !addedOtherHeader) {
+                    addedOtherHeader = true
+                    listCol.addView(sectionHeaderView("OTHER ANDROID WIDGETS"))
+                }
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(14).toFloat()
+                        setColor(0xFF131317.toInt())
+                        setStroke(dp(1), if (entry.isNothingApp) 0x55FFFFFF else 0xFF25252D.toInt())
+                    }
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(8) }
+                    setOnClickListener {
+                        HapticHelper.click(this@MainActivity, it)
+                        dialog.dismiss()
+                        bindSelectedProvider(slot, entry.info)
+                    }
+                }
+                val iconImg = ImageView(this).apply {
+                    val dr = runCatching { entry.info.loadIcon(this@MainActivity, resources.displayMetrics.densityDpi) }
+                        .getOrNull()
+                        ?: runCatching { packageManager.getApplicationIcon(entry.info.provider.packageName) }.getOrNull()
+                    setImageDrawable(dr)
+                    layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(12) }
+                }
+                val txtCol = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                txtCol.addView(TextView(this).apply {
+                    text = entry.label
+                    textSize = 12.5f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                txtCol.addView(TextView(this).apply {
+                    text = "${entry.appName.uppercase()} • ${entry.info.minWidth}x${entry.info.minHeight}dp"
+                    textSize = 10f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                    setTextColor(0xFF8C8C94.toInt())
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                row.addView(iconImg)
+                row.addView(txtCol)
+                listCol.addView(row)
+            }
+        }
+        scroll.addView(listCol)
+        card.addView(scroll)
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        if (curLabel != null) {
+            btnRow.addView(TextView(this).apply {
+                text = "REMOVE"
+                textSize = 10.5f
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                letterSpacing = 0.08f
+                gravity = Gravity.CENTER
+                setTextColor(0xFFD0D0D8.toInt())
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f
+                    setColor(0xFF141418.toInt())
+                    setStroke(dp(1), 0xFF32323A.toInt())
+                }
+                setPadding(dp(8), dp(11), dp(8), dp(11))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(6)
+                }
+                setOnClickListener {
+                    HapticHelper.click(this@MainActivity, it)
+                    LockWidgetHost.clearSlot(this@MainActivity, slot)
+                    dialog.dismiss()
+                    refreshStatus()
+                }
+            })
+        }
+        btnRow.addView(TextView(this).apply {
+            text = "SYSTEM PICKER"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFD0D0D8.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF141418.toInt())
+                setStroke(dp(1), 0xFF32323A.toInt())
+            }
+            setPadding(dp(8), dp(11), dp(8), dp(11))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.25f).apply {
+                marginEnd = dp(6)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@MainActivity, it)
+                dialog.dismiss()
+                val newId = lockWidgetHost.allocateAppWidgetId()
+                pendingWidgetSlot = slot
+                pendingWidgetId = newId
+                pendingProviderInfo = null
+                val pickIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, newId)
+                }
+                systemPickWidgetLauncher.launch(pickIntent)
+            }
+        })
+        btnRow.addView(TextView(this).apply {
+            text = "CLOSE"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.WHITE)
+            }
+            setPadding(dp(8), dp(11), dp(8), dp(11))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f)
+            setOnClickListener {
+                HapticHelper.tick(this@MainActivity, it)
+                dialog.dismiss()
+            }
+        })
+        card.addView(btnRow)
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun sectionHeaderView(title: String): TextView {
+        return TextView(this).apply {
+            text = title
+            textSize = 10f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            setTextColor(0xFF9898A2.toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(4)
+                bottomMargin = dp(6)
+            }
+        }
+    }
+
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val REQ_CONFIGURE_WIDGET = 7102
+    }
 }
