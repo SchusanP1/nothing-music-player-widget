@@ -12,9 +12,41 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.util.LruCache
 import kotlin.math.min
 
 object DotMatrixRenderer {
+
+    private val bitmapCache = object : LruCache<String, Bitmap>(8 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.allocationByteCount.coerceAtLeast(1)
+    }
+
+    private val condensedBoldTypeface: Typeface by lazy {
+        Typeface.create("sans-serif-condensed", Typeface.BOLD)
+    }
+
+    private val bwArtPaint: Paint by lazy {
+        Paint(Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })
+        }
+    }
+
+    private val moodyArtPaint: Paint by lazy {
+        val cm = ColorMatrix().apply { setSaturation(0.45f) }
+        cm.postConcat(
+            ColorMatrix(
+                floatArrayOf(
+                    0.86f, 0f, 0f, 0f, 2f,
+                    0f, 0.86f, 0f, 0f, 2f,
+                    0f, 0f, 0.88f, 0f, 5f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+        Paint(Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = ColorMatrixColorFilter(cm)
+        }
+    }
 
     private val GLYPHS: Map<Char, IntArray> = mapOf(
         'A' to intArrayOf(0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001),
@@ -126,25 +158,8 @@ object DotMatrixRenderer {
             canvas.save()
             canvas.clipPath(artClip)
 
-            // Aesthetic filter: tame bright colors, moody monochrome-leaning contrast
-            val colorMatrix = ColorMatrix().apply {
-                setSaturation(0.45f)
-            }
-            val contrastMatrix = ColorMatrix(
-                floatArrayOf(
-                    0.86f, 0f, 0f, 0f, 2f,
-                    0f, 0.86f, 0f, 0f, 2f,
-                    0f, 0f, 0.88f, 0f, 5f,
-                    0f, 0f, 0f, 1f, 0f
-                )
-            )
-            colorMatrix.postConcat(contrastMatrix)
-
-            val artPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
-                colorFilter = ColorMatrixColorFilter(colorMatrix)
-            }
             val srcRect = centerCropRect(albumArt.width, albumArt.height, artW / artH)
-            canvas.drawBitmap(albumArt, srcRect, destRect, artPaint)
+            canvas.drawBitmap(albumArt, srcRect, destRect, moodyArtPaint)
 
             // Subtle dark aesthetic vignette over the album art
             val vignette = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -312,6 +327,9 @@ object DotMatrixRenderer {
         lineGapPx: Int = 0
     ): Bitmap {
         val cleanLines = lines.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf("00:00") }
+        val cacheKey = "clk|${cleanLines.joinToString("\n")}|$rowHeightPx|$color|$hollowRing|$lineGapPx"
+        bitmapCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return it }
+
         val gridRows = if (rowHeightPx >= 110) 17 else 9
         val cell = (rowHeightPx.toFloat() / gridRows).coerceAtLeast(2.2f)
         val dotRadius = (cell * 0.395f).coerceAtLeast(1.1f)
@@ -319,7 +337,7 @@ object DotMatrixRenderer {
         val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             setColor(Color.WHITE)
             textSize = rowHeightPx * 0.98f
-            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            typeface = condensedBoldTypeface
             letterSpacing = 0.08f
             textScaleX = 1.10f
         }
@@ -406,6 +424,7 @@ object DotMatrixRenderer {
 
         // Reference fm silently to satisfy lint if needed
         if (fm.top > fm.bottom) return out
+        bitmapCache.put(cacheKey, out)
         return out
     }
 
@@ -511,6 +530,10 @@ object DotMatrixRenderer {
      * Smooth zero-pixelation monochrome gradient backdrop derived from the album art's luminance.
      */
     fun renderAppleGradientBackdrop(albumArt: Bitmap?, width: Int, height: Int): Bitmap {
+        val artId = if (albumArt != null && !albumArt.isRecycled) System.identityHashCode(albumArt) else 0
+        val cacheKey = "bg|$artId|$width|$height"
+        bitmapCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return it }
+
         val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
 
@@ -560,6 +583,7 @@ object DotMatrixRenderer {
             )
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), radial)
+        bitmapCache.put(cacheKey, out)
         return out
     }
 
@@ -577,11 +601,7 @@ object DotMatrixRenderer {
         canvas.clipPath(clip)
         if (albumArt != null && !albumArt.isRecycled) {
             val src = centerCropRect(albumArt.width, albumArt.height, width.toFloat() / height.toFloat())
-            val bwMatrix = ColorMatrix().apply { setSaturation(0f) }
-            val artPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
-                colorFilter = ColorMatrixColorFilter(bwMatrix)
-            }
-            canvas.drawBitmap(albumArt, src, rect, artPaint)
+            canvas.drawBitmap(albumArt, src, rect, bwArtPaint)
         } else {
             canvas.drawColor(Color.parseColor("#24262B"))
         }

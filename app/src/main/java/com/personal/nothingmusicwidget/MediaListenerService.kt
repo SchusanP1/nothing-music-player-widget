@@ -2,6 +2,7 @@ package com.personal.nothingmusicwidget
 
 import android.Manifest
 import android.app.KeyguardManager
+import android.app.Notification
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -44,16 +45,20 @@ class MediaListenerService : NotificationListenerService() {
     private var hasLiveFft = false
     private var phase = 0f
     private var loopRunning = false
+    private var lastNotifCheckMs = 0L
+    private var lastSyncedWidgetKey = ""
 
     private val tickRunnable = object : Runnable {
         override fun run() {
-            if (!WidgetState.isPlaying || WidgetState.isEcoMode(this@MediaListenerService)) {
+            if (!WidgetState.isPlaying || WidgetState.isEcoMode(this@MediaListenerService) || !MusicWidgetProvider.hasAnyWidgets(this@MediaListenerService)) {
                 stopVisualizerLoop()
                 return
             }
             val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
             val interactive = powerManager?.isInteractive ?: true
-            if (interactive) {
+            val unlocked = km?.isKeyguardLocked != true
+            if (interactive && unlocked) {
                 if (!hasLiveFft) {
                     val bars = FloatArray(20)
                     for (i in bars.indices) {
@@ -64,9 +69,12 @@ class MediaListenerService : NotificationListenerService() {
                     WidgetState.eqBars = bars
                     phase += 0.42f
                 }
-                MusicWidgetProvider.updateAllWidgets(this@MediaListenerService)
+                MusicWidgetProvider.updateVisualizerOnly(this@MediaListenerService)
+            } else if (!interactive) {
+                stopVisualizerLoop()
+                return
             }
-            handler.postDelayed(this, 180L)
+            handler.postDelayed(this, 900L)
         }
     }
 
@@ -91,17 +99,23 @@ class MediaListenerService : NotificationListenerService() {
             PocketMistouchController.syncState(this@MediaListenerService)
             if (action == Intent.ACTION_USER_PRESENT) {
                 LockScreenPlayerActivity.closeIfRunning()
+                if (WidgetState.isPlaying && MusicWidgetProvider.hasAnyWidgets(this@MediaListenerService)) {
+                    startVisualizerLoop()
+                }
                 return
             }
             if (!WidgetState.isLockScreenPlayerEnabled(this@MediaListenerService)) {
+                if (action == Intent.ACTION_SCREEN_OFF) stopVisualizerLoop()
                 return
             }
             if (!hasPlayableMedia(this@MediaListenerService)) {
                 LockScreenPlayerActivity.closeIfRunning()
+                if (action == Intent.ACTION_SCREEN_OFF) stopVisualizerLoop()
                 return
             }
 
             if (action == Intent.ACTION_SCREEN_OFF) {
+                stopVisualizerLoop()
                 handler.removeCallbacks(screenWakeRunnable)
                 // Close after sleep completes so keyguard returns un-occluded before next wake;
                 // NothingSystemUI MistouchPreventionWindowController requires isKeyguardVisible() on wake.
@@ -237,6 +251,16 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        val extras = sbn?.notification?.extras
+        val hasMediaToken = extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
+        val activePkg = activeController?.packageName
+        if (activeController != null && !hasMediaToken && sbn?.packageName != activePkg) {
+            return
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastNotifCheckMs < 900L && !hasMediaToken) return
+        lastNotifCheckMs = now
+
         val component = ComponentName(this, MediaListenerService::class.java)
         try {
             val controllers = sessionManager?.getActiveSessions(component)
@@ -318,13 +342,25 @@ class MediaListenerService : NotificationListenerService() {
         } else {
             stopVisualizerLoop()
         }
-        MusicWidgetProvider.updateAllWidgets(this)
+        val widgetKey = "${WidgetState.songTitle}|${WidgetState.artistName}|$playing|${System.identityHashCode(WidgetState.albumArt)}"
+        if (widgetKey != lastSyncedWidgetKey) {
+            lastSyncedWidgetKey = widgetKey
+            MusicWidgetProvider.updateAllWidgets(this)
+        }
     }
 
     private fun startVisualizerLoop() {
-        if (WidgetState.isEcoMode(this)) {
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val canAnimate = !WidgetState.isEcoMode(this) &&
+            MusicWidgetProvider.hasAnyWidgets(this) &&
+            (pm?.isInteractive != false) &&
+            (km?.isKeyguardLocked != true)
+        if (!canAnimate) {
             stopVisualizerLoop()
-            WidgetState.eqBars = FloatArray(20) { 0.14f }
+            if (WidgetState.isEcoMode(this)) {
+                WidgetState.eqBars = FloatArray(20) { 0.14f }
+            }
             return
         }
         if (loopRunning) return

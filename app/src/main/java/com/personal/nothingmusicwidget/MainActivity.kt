@@ -209,6 +209,18 @@ class MainActivity : AppCompatActivity() {
             openLockWidgetPickerDialog(1)
         }
 
+        findViewById<TextView>(R.id.btn_open_lock_preview).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.WHITE)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@MainActivity, it)
+                startActivity(Intent(this@MainActivity, LockScreenPreviewActivity::class.java))
+            }
+        }
+
         findViewById<TextView>(R.id.btn_pick_lyrics_folder).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -812,7 +824,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openLockWidgetPickerDialog(slot: Int) {
-        val entries = LockWidgetHost.listAvailableWidgets(this)
         val curLabel = LockWidgetHost.getSlotDisplayLabel(this, slot)
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -842,7 +853,7 @@ class MainActivity : AppCompatActivity() {
             ).apply { bottomMargin = dp(4) }
         })
         card.addView(TextView(this).apply {
-            text = "Add Nothing (Ear/SmartCenter) or any standard Android widget below the lock player. Note: system-signed Nothing Card widgets are restricted by Nothing OS."
+            text = "Built-in Nothing Clock / Calendar / Screen Time widgets are available inside Preview Studio -> ITEMS. Pick an Android/Nothing OS widget below:"
             textSize = 10f
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
             setTextColor(0xFF8C8C94.toInt())
@@ -859,80 +870,97 @@ class MainActivity : AppCompatActivity() {
             ).apply { bottomMargin = dp(12) }
         }
         val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-
-        if (entries.isEmpty()) {
-            listCol.addView(TextView(this).apply {
-                text = "No external widgets found. Tap SYSTEM PICKER below to browse."
-                textSize = 11.5f
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
-                setTextColor(0xFF9A9AA2.toInt())
-                setPadding(dp(8), dp(16), dp(8), dp(16))
-            })
-        } else {
-            var addedNothingHeader = false
-            var addedOtherHeader = false
-            entries.forEach { entry ->
-                if (entry.isNothingApp && !addedNothingHeader) {
-                    addedNothingHeader = true
-                    listCol.addView(sectionHeaderView("NOTHING OS WIDGETS"))
-                } else if (!entry.isNothingApp && !addedOtherHeader) {
-                    addedOtherHeader = true
-                    listCol.addView(sectionHeaderView("OTHER ANDROID WIDGETS"))
-                }
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.RECTANGLE
-                        cornerRadius = dp(14).toFloat()
-                        setColor(0xFF131317.toInt())
-                        setStroke(dp(1), if (entry.isNothingApp) 0x55FFFFFF else 0xFF25252D.toInt())
-                    }
-                    setPadding(dp(12), dp(10), dp(12), dp(10))
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = dp(8) }
-                    setOnClickListener {
-                        HapticHelper.click(this@MainActivity, it)
-                        dialog.dismiss()
-                        bindSelectedProvider(slot, entry.info)
-                    }
-                }
-                val iconImg = ImageView(this).apply {
-                    val dr = runCatching { entry.info.loadIcon(this@MainActivity, resources.displayMetrics.densityDpi) }
-                        .getOrNull()
-                        ?: runCatching { packageManager.getApplicationIcon(entry.info.provider.packageName) }.getOrNull()
-                    setImageDrawable(dr)
-                    layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(12) }
-                }
-                val txtCol = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                }
-                txtCol.addView(TextView(this).apply {
-                    text = entry.label
-                    textSize = 12.5f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-                    setTextColor(Color.WHITE)
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                })
-                txtCol.addView(TextView(this).apply {
-                    text = "${entry.appName.uppercase()} • ${entry.info.minWidth}x${entry.info.minHeight}dp"
-                    textSize = 10f
-                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
-                    setTextColor(0xFF8C8C94.toInt())
-                    maxLines = 1
-                    ellipsize = TextUtils.TruncateAt.END
-                })
-                row.addView(iconImg)
-                row.addView(txtCol)
-                listCol.addView(row)
-            }
-        }
+        listCol.addView(TextView(this).apply {
+            text = "LOADING WIDGETS..."
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextColor(0xFF9A9AA2.toInt())
+            setPadding(dp(8), dp(16), dp(8), dp(16))
+        })
         scroll.addView(listCol)
         card.addView(scroll)
+
+        LockWidgetHost.loadAvailableWidgetsAsync(this) { entries ->
+            if (!dialog.isShowing) return@loadAvailableWidgetsAsync
+            listCol.removeAllViews()
+            if (entries.isEmpty()) {
+                listCol.addView(TextView(this).apply {
+                    text = "No external widgets found. Tap SYSTEM PICKER below to browse."
+                    textSize = 11.5f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                    setTextColor(0xFF9A9AA2.toInt())
+                    setPadding(dp(8), dp(16), dp(8), dp(16))
+                })
+            } else {
+                var addedNothingHeader = false
+                var addedOtherHeader = false
+                entries.forEach { entry ->
+                    if (entry.isNothingApp && !addedNothingHeader) {
+                        addedNothingHeader = true
+                        listCol.addView(sectionHeaderView("NOTHING OS WIDGETS"))
+                    } else if (!entry.isNothingApp && !addedOtherHeader) {
+                        addedOtherHeader = true
+                        listCol.addView(sectionHeaderView("OTHER ANDROID WIDGETS"))
+                    }
+                    val row = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = dp(14).toFloat()
+                            setColor(0xFF131317.toInt())
+                            setStroke(dp(1), if (entry.isNothingApp) 0x55FFFFFF else 0xFF25252D.toInt())
+                        }
+                        setPadding(dp(12), dp(10), dp(12), dp(10))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = dp(8) }
+                        setOnClickListener {
+                            HapticHelper.click(this@MainActivity, it)
+                            dialog.dismiss()
+                            bindSelectedProvider(slot, entry.info)
+                        }
+                    }
+                    val iconImg = ImageView(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(12) }
+                    }
+                    val densityDpi = resources.displayMetrics.densityDpi
+                    val pkg = entry.info.provider.packageName
+                    val pInfo = entry.info
+                    kotlin.concurrent.thread {
+                        val dr = runCatching { pInfo.loadIcon(applicationContext, densityDpi) }.getOrNull()
+                            ?: runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull()
+                        if (dr != null) {
+                            iconImg.post { iconImg.setImageDrawable(dr) }
+                        }
+                    }
+                    val txtCol = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    }
+                    txtCol.addView(TextView(this).apply {
+                        text = entry.label
+                        textSize = 12.5f
+                        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                        setTextColor(Color.WHITE)
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    })
+                    txtCol.addView(TextView(this).apply {
+                        text = "${entry.appName.uppercase()} • ${entry.info.minWidth}x${entry.info.minHeight}dp"
+                        textSize = 10f
+                        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                        setTextColor(0xFF8C8C94.toInt())
+                        maxLines = 1
+                        ellipsize = TextUtils.TruncateAt.END
+                    })
+                    row.addView(iconImg)
+                    row.addView(txtCol)
+                    listCol.addView(row)
+                }
+            }
+        }
 
         val btnRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL

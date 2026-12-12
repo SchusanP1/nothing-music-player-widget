@@ -13,12 +13,16 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
     <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
     <queries>
@@ -78,26 +82,31 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Material3.Dark.NoActionBar" />
 
+        <activity
+            android:name=".LockScreenPreviewActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Material3.Dark.NoActionBar" />
+
         <receiver
             android:name=".MusicWidgetProvider"
             android:exported="true"
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_PREV" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_PLAY_PAUSE" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_NEXT" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_VOL_UP" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_VOL_DOWN" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_VOL_SET" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_TOGGLE" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_MINUS" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_PLUS" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_REVERT" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_TIMER_EXPIRED" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_OUTPUT_SWITCH" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_OPEN_PLAYER" />
-                <action android:name="com.schusan.nothingmusicplayer.ACTION_TOGGLE_ECO" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_PREV" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_PLAY_PAUSE" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_NEXT" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_VOL_UP" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_VOL_DOWN" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_VOL_SET" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_TIMER_TOGGLE" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_TIMER_MINUS" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_TIMER_PLUS" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_TIMER_REVERT" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_TIMER_EXPIRED" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_OUTPUT_SWITCH" />
+                <action android:name="com.personal.nothingmusicwidget.ACTION_OPEN_PLAYER" />
                 <action android:name="android.media.VOLUME_CHANGED_ACTION" />
                 <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
                 <action android:name="android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" />

@@ -24,6 +24,9 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.MediaRoute2Info
 import android.media.MediaRouter2
@@ -63,7 +66,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -73,34 +75,13 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private data class LyricLine(val timeMs: Long, val text: String)
 
-    private data class ClockTheme(
-        val name: String,
-        val timeFont: Typeface,
-        val dateFont: Typeface,
-        val timeSizeSp: Float,
-        val dateSizeSp: Float,
-        val timeColor: Int,
-        val dateColor: Int,
-        val timeLetterSpacing: Float,
-        val dateLetterSpacing: Float,
-        val datePattern: String,
-        val uppercaseDate: Boolean,
-        val datePrefix: String,
-        val dateSuffix: String,
-        val datePillBg: Boolean,
-        val boxOutline: Boolean,
-        val stackedTime: Boolean = false,
-        val dotTime: Boolean = false,
-        val dotDate: Boolean = false,
-        val squareDots: Boolean = false,
-        val hollowDots: Boolean = false,
-        val dateInvertedPill: Boolean = false
-    )
-
     private val handler = Handler(Looper.getMainLooper())
     private var imgCardBackdrop: ImageView? = null
     private var cardContainer: FrameLayout? = null
     private var clockBox: LinearLayout? = null
+    private var miniClockBox: FrameLayout? = null
+    private var calendarWidgetBox: FrameLayout? = null
+    private var screenTimeWidgetBox: FrameLayout? = null
     private var imgClockDateDots: ImageView? = null
     private var imgClockTimeDots: ImageView? = null
     private var txtClockDate: TextView? = null
@@ -134,10 +115,32 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var lastAppliedEcoAnim: Boolean? = null
     private var lastAppliedCardEco: Boolean? = null
     private var lastAppliedCardTimer: Boolean? = null
+    private var btnUnlockContainer: FrameLayout? = null
     private var btnUnlockRef: View? = null
+    private var btnTorchContainer: FrameLayout? = null
+    private var imgTorchIcon: ImageView? = null
+    private var btnMuteContainer: FrameLayout? = null
+    private var imgMuteIcon: ImageView? = null
+    private var cameraManager: CameraManager? = null
+    private var torchCameraId: String? = null
+    private var isTorchOn: Boolean = false
+    private var isTorchCallbackRegistered: Boolean = false
+    private var appliedConfigGeneration: Long = -1L
+
+    private val torchCallback = object : CameraManager.TorchCallback() {
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            if (torchCameraId == null || cameraId == torchCameraId) {
+                torchCameraId = cameraId
+                isTorchOn = enabled
+                handler.post { updateTorchMuteUi() }
+            }
+        }
+    }
     private var txtBottomBattery: TextView? = null
+    private var btnTimerTopContainer: View? = null
     private var lockWidgetHost: AppWidgetHost? = null
-    private var widgetDockContainer: LinearLayout? = null
+    private var widgetSlot0Container: FrameLayout? = null
+    private var widgetSlot1Container: FrameLayout? = null
     private var isWidgetHostListening = false
 
     private var isLyricMode = false
@@ -152,6 +155,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var isUserSeeking = false
     private var trackDurationMs = 0L
     private var lastArtRef: Bitmap? = null
+    private var lastCleanArtRef: Bitmap? = null
+    private var lastSongUi: String = ""
+    private var lastArtistUi: String = ""
+    private var lastPlayUi: Boolean? = null
+    private var lastBatteryCheckMs: Long = 0L
+    private var cachedBatteryPct: Int = -1
+    private var cachedBatteryCharging: Boolean = false
+    private var lastRouteCheckMs: Long = 0L
+    private var cachedRouteName: String = "Phone"
     private var lastLyricsKey: String = ""
     private var lastSessionLyricToken: String = ""
     private var parsedLyrics: List<LyricLine> = emptyList()
@@ -184,7 +196,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private val refreshRunnable = object : Runnable {
         override fun run() {
             renderUi()
-            val delay = if (WidgetState.isEcoMode(this@LockScreenPlayerActivity)) 3000L else 240L
+            val delay = when {
+                WidgetState.isEcoMode(this@LockScreenPlayerActivity) -> 5000L
+                !WidgetState.isPlaying -> 1500L
+                isLyricMode || isLandscape -> 250L
+                else -> 500L
+            }
             handler.postDelayed(this, delay)
         }
     }
@@ -227,7 +244,18 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     .start()
             } else {
                 // Keep lower portrait group (card + unlock glow + battery %) strictly inside screen bounds
-                val groupViews = listOfNotNull(cardContainer, widgetDockContainer, btnUnlockRef, txtBottomBattery)
+                val groupViews = listOfNotNull(
+                    cardContainer,
+                    miniClockBox,
+                    calendarWidgetBox,
+                    screenTimeWidgetBox,
+                    widgetSlot0Container,
+                    widgetSlot1Container,
+                    btnUnlockContainer,
+                    btnTorchContainer,
+                    btnMuteContainer,
+                    txtBottomBattery
+                )
                 var grpMinTx = -dp(8).toFloat()
                 var grpMaxTx = dp(8).toFloat()
                 var grpMinTy = -dp(14).toFloat()
@@ -305,6 +333,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             ContextCompat.registerReceiver(this, unlockReceiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
         } catch (_: Exception) {
         }
+
+        setupTorchController()
 
         swipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onFling(
@@ -416,6 +446,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         }.apply {
             setBackgroundColor(Color.BLACK)
+            clipChildren = false
+            clipToPadding = false
         }
         outerRoot = outer
 
@@ -552,6 +584,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private fun applyAlwaysOnUi(animate: Boolean) {
         val btn = btnAlwaysOn
+        val stayBaseAlpha = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON).alpha
         if (isAlwaysOn) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             btn?.let {
@@ -563,6 +596,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     setColor(0xFF101012.toInt())
                     setStroke(dp(1), 0x33FFFFFF)
                 }
+                val targetAlpha = (stayBaseAlpha * 0.55f).coerceIn(0.05f, 1f)
                 val tx = if (isLandscape) -dp(12).toFloat() else -dp(6).toFloat()
                 val ty = if (isLandscape) -dp(10).toFloat() else -dp(6).toFloat()
                 if (animate) {
@@ -572,7 +606,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                         .translationY(ty)
                         .scaleX(0.80f)
                         .scaleY(0.80f)
-                        .alpha(0.28f)
+                        .alpha(targetAlpha)
                         .setDuration(260L)
                         .start()
                 } else {
@@ -580,7 +614,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     it.translationY = ty
                     it.scaleX = 0.80f
                     it.scaleY = 0.80f
-                    it.alpha = 0.28f
+                    it.alpha = targetAlpha
                 }
             }
             handler.removeCallbacks(amoledShiftRunnable)
@@ -590,36 +624,50 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             handler.removeCallbacks(amoledShiftRunnable)
             amoledShiftStep = 0
             btn?.let {
+                val stayCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON)
                 it.text = "STAY ON"
                 it.setTextColor(0xFF787880.toInt())
                 it.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 999f
-                    setColor(0xFF0E0E11.toInt())
-                    setStroke(dp(1), 0x22FFFFFF)
+                    setColor(if (stayCfg.aodMode) Color.BLACK else 0xFF0E0E11.toInt())
+                    setStroke(dp(1), if (stayCfg.aodMode) 0x38FFFFFF else 0x22FFFFFF)
                 }
+                val targetAlpha = (stayCfg.alpha * 0.85f).coerceIn(0.05f, 1f)
                 if (animate) {
                     it.animate().cancel()
                     it.animate()
                         .translationX(0f)
                         .translationY(0f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .alpha(0.52f)
+                        .scaleX(stayCfg.scale)
+                        .scaleY(stayCfg.scale)
+                        .alpha(targetAlpha)
                         .setDuration(240L)
                         .start()
                 } else {
                     it.translationX = 0f
                     it.translationY = 0f
-                    it.scaleX = 1f
-                    it.scaleY = 1f
-                    it.alpha = 0.52f
+                    it.scaleX = stayCfg.scale
+                    it.scaleY = stayCfg.scale
+                    it.alpha = targetAlpha
                 }
             }
             val resetViews = if (isLandscape) {
                 listOfNotNull(landscapeContentGroup)
             } else {
-                listOfNotNull(clockBox, cardContainer, widgetDockContainer, btnUnlockRef, txtBottomBattery)
+                listOfNotNull(
+                    clockBox,
+                    miniClockBox,
+                    calendarWidgetBox,
+                    screenTimeWidgetBox,
+                    cardContainer,
+                    widgetSlot0Container,
+                    widgetSlot1Container,
+                    btnUnlockContainer,
+                    btnTorchContainer,
+                    btnMuteContainer,
+                    txtBottomBattery
+                )
             }
             resetViews.forEach { target ->
                 target.animate().cancel()
@@ -642,9 +690,13 @@ class LockScreenPlayerActivity : AppCompatActivity() {
      */
     private fun buildPortraitLayout() {
         val screenH = resources.displayMetrics.heightPixels
-        val boundWidgets = LockWidgetHost.getAllBoundSlots(this)
-        val hasCustomWidgets = boundWidgets.isNotEmpty()
-        val cardH = if (hasCustomWidgets) {
+        val slot0Cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_1)
+        val slot1Cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_2)
+        val slot0Pair = if (slot0Cfg.enabled) LockWidgetHost.getBoundSlotPair(this, 0) else null
+        val slot1Pair = if (slot1Cfg.enabled) LockWidgetHost.getBoundSlotPair(this, 1) else null
+        val hasDefaultBottomWidgets =
+            (slot0Pair != null && !slot0Cfg.hasCustomPos) || (slot1Pair != null && !slot1Cfg.hasCustomPos)
+        val cardH = if (hasDefaultBottomWidgets) {
             (screenH * 0.31f).toInt().coerceAtLeast(dp(224))
         } else {
             (screenH * 0.36f).toInt().coerceAtLeast(dp(250))
@@ -680,6 +732,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         }.apply {
             setBackgroundColor(Color.BLACK)
+            clipChildren = false
+            clipToPadding = false
         }
         outerRoot = outer
 
@@ -781,6 +835,22 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         cBox.addView(txtClockThemeHint)
         attachClockTouchGestures(cBox)
         outer.addView(cBox)
+
+        // Optional built-in Nothing Clock, Calendar & Screen Time widgets
+        val miniBox = NothingWidgetsFactory.buildMiniClockWidget(this).apply { visibility = View.GONE }
+        miniClockBox = miniBox
+        outer.addView(miniBox)
+
+        val calBox = NothingWidgetsFactory.buildCalendarWidget(this).apply { visibility = View.GONE }
+        calendarWidgetBox = calBox
+        outer.addView(calBox)
+
+        val stBox = NothingWidgetsFactory.buildScreenTimeWidget(this, interactiveSettingsOnTap = true).apply {
+            visibility = View.GONE
+        }
+        screenTimeWidgetBox = stBox
+        outer.addView(stBox)
+
         outer.addView(alwaysOnBtn)
         applyAlwaysOnUi(animate = false)
 
@@ -794,7 +864,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             ).apply {
                 marginStart = dp(14)
                 marginEnd = dp(14)
-                if (hasCustomWidgets) {
+                if (hasDefaultBottomWidgets) {
                     bottomMargin = dp(82)
                 }
             }
@@ -851,6 +921,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 marginEnd = dp(8)
             }
         }
+        btnTimerTopContainer = timerTopBtn
         btnPowerSaver = FrameLayout(this).apply {
             background = pillDrawable(0x2EFFFFFF)
             layoutParams = LinearLayout.LayoutParams(dp(40), dp(30))
@@ -1009,63 +1080,74 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         card.addView(content)
         outer.addView(card)
 
-        // Optional real Nothing OS / Android widgets hosted cleanly below the music card
-        if (hasCustomWidgets) {
-            val density = resources.displayMetrics.density
-            val screenW = resources.displayMetrics.widthPixels
-            val dockH = (screenH * 0.175f).toInt().coerceIn(dp(116), dp(146))
-            val dock = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-                layoutParams = FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    dockH,
-                    Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                ).apply {
-                    marginStart = dp(14)
-                    marginEnd = dp(14)
-                    bottomMargin = dp(104)
-                }
-            }
+        // Optional real Nothing OS / Android widgets hosted independently so preview positions apply 1:1
+        widgetSlot0Container = null
+        widgetSlot1Container = null
+        val activeSlots = listOfNotNull(
+            slot0Pair?.let { 0 to it },
+            slot1Pair?.let { 1 to it }
+        )
+        if (activeSlots.isNotEmpty()) {
             val host = LockWidgetHost.createHost(this)
             lockWidgetHost = host
-            val dockHeightDp = (dockH / density).toInt().coerceAtLeast(100)
-            boundWidgets.forEachIndexed { idx, (widgetId, info) ->
+            runCatching { host.startListening() }
+            isWidgetHostListening = true
+
+            activeSlots.forEach { (slotIdx, pair) ->
+                val (widgetId, info) = pair
+                val slotCfg = if (slotIdx == 0) slot0Cfg else slot1Cfg
                 val hostView = runCatching { host.createView(this, widgetId, info) }.getOrNull()
                 if (hostView != null) {
                     hostView.setAppWidget(widgetId, info)
-                    hostView.setPadding(0, 0, 0, 0)
-                    val lp = if (boundWidgets.size >= 2) {
-                        val halfW = (((screenW - dp(38)) / 2f) / density).toInt().coerceAtLeast(110)
-                        updateWidgetHostSizeOptions(hostView, halfW, dockHeightDp)
-                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                            if (idx == 0) marginEnd = dp(5) else marginStart = dp(5)
+                    val twoDefault = (slot0Pair != null && !slot0Cfg.hasCustomPos) &&
+                        (slot1Pair != null && !slot1Cfg.hasCustomPos)
+                    val (targetW, dockH) = LockWidgetHost.computeSlotSizePx(
+                        context = this,
+                        info = info,
+                        twoSlotsDefaultSideBySide = twoDefault,
+                        widgetShape = slotCfg.widgetShape,
+                        customWidthDp = slotCfg.widthDp,
+                        customHeightDp = slotCfg.heightDp
+                    )
+                    LockWidgetHost.applyHostViewSize(this, hostView, targetW, dockH)
+
+                    val wrapper = FrameLayout(this).apply {
+                        clipChildren = false
+                        clipToPadding = false
+                        val grav = when {
+                            twoDefault && slotIdx == 0 -> Gravity.BOTTOM or Gravity.START
+                            twoDefault -> Gravity.BOTTOM or Gravity.END
+                            else -> Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
                         }
-                    } else {
-                        val isCompact = info.minWidth < 210 &&
-                            (info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL) == 0
-                        val targetW = if (isCompact) {
-                            (dockH * 1.15f).toInt().coerceAtMost(dp(186))
-                        } else {
-                            LinearLayout.LayoutParams.MATCH_PARENT
+                        layoutParams = FrameLayout.LayoutParams(targetW, dockH, grav).apply {
+                            marginStart = dp(14)
+                            marginEnd = dp(14)
+                            bottomMargin = dp(104)
                         }
-                        val wDp = if (isCompact) {
-                            (targetW / density).toInt()
-                        } else {
-                            ((screenW - dp(28)) / density).toInt()
-                        }
-                        updateWidgetHostSizeOptions(hostView, wDp, dockHeightDp)
-                        LinearLayout.LayoutParams(targetW, LinearLayout.LayoutParams.MATCH_PARENT)
+                        addView(
+                            hostView,
+                            FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.MATCH_PARENT
+                            )
+                        )
                     }
-                    hostView.layoutParams = lp
-                    dock.addView(hostView)
+                    if (slotIdx == 0) widgetSlot0Container = wrapper else widgetSlot1Container = wrapper
+                    outer.addView(wrapper)
                 }
             }
-            widgetDockContainer = dock
-            outer.addView(dock)
         }
 
-        // Borderless soft glowing gradient circle ~100px lower at fingerprint position
+        // Borderless soft glowing gradient circle wrapped so inner animator never overrides saved alpha
+        val unlockOuter = FrameLayout(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                dp(52),
+                dp(52),
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = dp(40)
+            }
+        }
         val btnUnlock = View(this).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -1076,19 +1158,78 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 gradientRadius = dp(26).toFloat()
             }
             layoutParams = FrameLayout.LayoutParams(
-                dp(52),
-                dp(52),
-                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            ).apply {
-                bottomMargin = dp(40)
-            }
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
             setOnClickListener {
                 HapticHelper.click(this@LockScreenPlayerActivity, it)
                 triggerDirectUnlock()
             }
         }
+        unlockOuter.addView(btnUnlock)
+        btnUnlockContainer = unlockOuter
         btnUnlockRef = btnUnlock
-        outer.addView(btnUnlock)
+        outer.addView(unlockOuter)
+
+        // Bottom-left Torch quick button
+        val torchOuter = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF16161B.toInt())
+                setStroke(dp(1), 0x33FFFFFF)
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                dp(46),
+                dp(46),
+                Gravity.BOTTOM or Gravity.START
+            ).apply {
+                marginStart = dp(24)
+                bottomMargin = dp(42)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@LockScreenPlayerActivity, it)
+                toggleTorch()
+            }
+        }
+        val torchImg = ImageView(this).apply {
+            setImageResource(R.drawable.ic_torch_dot)
+            setColorFilter(Color.WHITE)
+            layoutParams = FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)
+        }
+        torchOuter.addView(torchImg)
+        btnTorchContainer = torchOuter
+        imgTorchIcon = torchImg
+        outer.addView(torchOuter)
+
+        // Bottom-right Mute quick button
+        val muteOuter = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF16161B.toInt())
+                setStroke(dp(1), 0x33FFFFFF)
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                dp(46),
+                dp(46),
+                Gravity.BOTTOM or Gravity.END
+            ).apply {
+                marginEnd = dp(24)
+                bottomMargin = dp(42)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@LockScreenPlayerActivity, it)
+                toggleMediaMute()
+            }
+        }
+        val muteImg = ImageView(this).apply {
+            setImageResource(R.drawable.ic_sound_dot)
+            setColorFilter(Color.WHITE)
+            layoutParams = FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)
+        }
+        muteOuter.addView(muteImg)
+        btnMuteContainer = muteOuter
+        imgMuteIcon = muteImg
+        outer.addView(muteOuter)
 
         val batteryLabel = TextView(this).apply {
             textSize = 10.5f
@@ -1117,7 +1258,78 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
 
         setContentView(outer)
+        appliedConfigGeneration = LockLayoutConfig.configGeneration
+        lastAppliedCardEco = null
         updateSwipePages()
+        applyCustomPortraitLayout()
+        outer.post { applyCustomPortraitLayout() }
+    }
+
+    private fun applyCustomPortraitLayout() {
+        if (isLandscape) return
+        val innerToggles = LockLayoutConfig.getCardInnerToggles(this)
+        btnTimerTopContainer?.apply {
+            visibility = if (innerToggles.showSleepTimer) View.VISIBLE else View.GONE
+            alpha = innerToggles.timerAlpha
+        }
+        btnPowerSaver?.apply {
+            visibility = if (innerToggles.showPowerSaver) View.VISIBLE else View.GONE
+            alpha = innerToggles.ecoAlpha
+        }
+        txtOutputPill?.apply {
+            visibility = if (innerToggles.showOutputPill) View.VISIBLE else View.GONE
+            alpha = innerToggles.outputAlpha
+        }
+
+        val root = outerRoot ?: return
+        val pw = root.width
+        val ph = root.height
+
+        val pairs = listOf(
+            LockLayoutConfig.ELEM_CLOCK to clockBox,
+            LockLayoutConfig.ELEM_MINI_CLOCK to miniClockBox,
+            LockLayoutConfig.ELEM_WIDGET_CALENDAR to calendarWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_SCREENTIME to screenTimeWidgetBox,
+            LockLayoutConfig.ELEM_CARD to cardContainer,
+            LockLayoutConfig.ELEM_STAY_ON to btnAlwaysOn,
+            LockLayoutConfig.ELEM_TORCH to btnTorchContainer,
+            LockLayoutConfig.ELEM_MUTE to btnMuteContainer,
+            LockLayoutConfig.ELEM_WIDGET_1 to widgetSlot0Container,
+            LockLayoutConfig.ELEM_WIDGET_2 to widgetSlot1Container,
+            LockLayoutConfig.ELEM_UNLOCK to btnUnlockContainer,
+            LockLayoutConfig.ELEM_BATTERY to txtBottomBattery
+        )
+        pairs.forEach { (id, v) ->
+            val target = v ?: return@forEach
+            val cfg = LockLayoutConfig.getElement(this, id)
+            if ((id == LockLayoutConfig.ELEM_MINI_CLOCK ||
+                    id == LockLayoutConfig.ELEM_WIDGET_CALENDAR ||
+                    id == LockLayoutConfig.ELEM_WIDGET_SCREENTIME) &&
+                cfg.widthDp > 0 && cfg.heightDp > 0
+            ) {
+                val lp = target.layoutParams as? FrameLayout.LayoutParams
+                if (lp != null && (lp.width != dp(cfg.widthDp) || lp.height != dp(cfg.heightDp))) {
+                    lp.width = dp(cfg.widthDp)
+                    lp.height = dp(cfg.heightDp)
+                    target.layoutParams = lp
+                }
+            }
+            target.visibility = if (cfg.enabled) View.VISIBLE else View.GONE
+            target.alpha = cfg.alpha
+            if (pw > 0 && ph > 0) {
+                LockLayoutConfig.applyElementPositionAndScale(
+                    view = target,
+                    cfg = cfg,
+                    parentW = pw,
+                    parentH = ph,
+                    padH = dp(8),
+                    padTop = dp(10),
+                    padBottom = dp(8)
+                )
+            }
+        }
+        lastAppliedCardEco = null
+        renderUi()
     }
 
     private fun triggerDirectUnlock() {
@@ -1577,23 +1789,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             return
         }
         PocketMistouchController.syncState(this)
-        if (lockWidgetHost != null && !isWidgetHostListening) {
+        if (!isLandscape && appliedConfigGeneration != LockLayoutConfig.configGeneration) {
+            buildPortraitLayout()
+        } else if (lockWidgetHost != null && !isWidgetHostListening) {
             runCatching { lockWidgetHost?.startListening() }
             isWidgetHostListening = true
         }
         applyScreenTimeoutForMode()
+        applyCustomPortraitLayout()
         handler.post(refreshRunnable)
-    }
-
-    private fun updateWidgetHostSizeOptions(hostView: android.appwidget.AppWidgetHostView, wDp: Int, hDp: Int) {
-        val opts = Bundle().apply {
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, wDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, hDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, hDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD)
-        }
-        runCatching { hostView.updateAppWidgetOptions(opts) }
     }
 
     override fun onPause() {
@@ -1616,6 +1820,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             runCatching { lockWidgetHost?.stopListening() }
             isWidgetHostListening = false
         }
+        if (isTorchCallbackRegistered) {
+            runCatching { cameraManager?.unregisterTorchCallback(torchCallback) }
+            isTorchCallbackRegistered = false
+        }
         // Do NOT call finish() here: finishing while Power is turning off the screen
         // un-occludes the keyguard mid-sleep and causes Nothing OS to show the PIN screen.
     }
@@ -1628,6 +1836,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         if (isWidgetHostListening) {
             runCatching { lockWidgetHost?.stopListening() }
             isWidgetHostListening = false
+        }
+        if (isTorchCallbackRegistered) {
+            runCatching { cameraManager?.unregisterTorchCallback(torchCallback) }
+            isTorchCallbackRegistered = false
         }
         orientationListener?.disable()
         PocketMistouchController.syncState(this)
@@ -1738,370 +1950,80 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             .start()
     }
 
-    private fun clockThemes(): List<ClockTheme> = listOf(
-        ClockTheme(
-            name = "Classic Serif",
-            timeFont = Typeface.create(Typeface.SERIF, Typeface.BOLD),
-            dateFont = Typeface.create("sans-serif-medium", Typeface.NORMAL),
-            timeSizeSp = 74f,
-            dateSizeSp = 15f,
-            timeColor = Color.WHITE,
-            dateColor = 0xCCFFFFFF.toInt(),
-            timeLetterSpacing = -0.02f,
-            dateLetterSpacing = 0.04f,
-            datePattern = "EEE, d MMM",
-            uppercaseDate = false,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "Nothing Mono",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 66f,
-            dateSizeSp = 12f,
-            timeColor = Color.WHITE,
-            dateColor = 0xAAFFFFFF.toInt(),
-            timeLetterSpacing = 0.06f,
-            dateLetterSpacing = 0.12f,
-            datePattern = "EEEE · dd MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "Editorial Light",
-            timeFont = Typeface.create("sans-serif-thin", Typeface.NORMAL),
-            dateFont = Typeface.create("sans-serif-light", Typeface.NORMAL),
-            timeSizeSp = 78f,
-            dateSizeSp = 16f,
-            timeColor = Color.WHITE,
-            dateColor = 0xD9FFFFFF.toInt(),
-            timeLetterSpacing = -0.03f,
-            dateLetterSpacing = 0.03f,
-            datePattern = "EEEE, MMM d",
-            uppercaseDate = false,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "Poster Bold",
-            timeFont = Typeface.create("sans-serif-condensed", Typeface.BOLD),
-            dateFont = Typeface.create("sans-serif-condensed", Typeface.BOLD),
-            timeSizeSp = 78f,
-            dateSizeSp = 13.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xE6FFFFFF.toInt(),
-            timeLetterSpacing = -0.03f,
-            dateLetterSpacing = 0.10f,
-            datePattern = "EEEE / d MMMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "Ice Serif",
-            timeFont = Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC),
-            dateFont = Typeface.create(Typeface.SERIF, Typeface.ITALIC),
-            timeSizeSp = 72f,
-            dateSizeSp = 14f,
-            timeColor = 0xFFE4EEFF.toInt(),
-            dateColor = 0xFF9EC0FF.toInt(),
-            timeLetterSpacing = -0.01f,
-            dateLetterSpacing = 0.05f,
-            datePattern = "EEEE · dd.MM",
-            uppercaseDate = false,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "Minimal Box",
-            timeFont = Typeface.create("sans-serif-black", Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 70f,
-            dateSizeSp = 12f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = -0.01f,
-            dateLetterSpacing = 0.10f,
-            datePattern = "EEE d MMM",
-            uppercaseDate = true,
-            datePrefix = "[ ",
-            dateSuffix = " ]",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "N-Dot 5x7",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 66f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xAAFFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.14f,
-            datePattern = "EEE · dd MMM",
-            uppercaseDate = true,
-            datePrefix = "[ ",
-            dateSuffix = " ]",
-            datePillBg = false,
-            boxOutline = false,
-            dotTime = true
-        ),
-        ClockTheme(
-            name = "N-Dot Pixel",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 66f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.14f,
-            datePattern = "EEEE // dd MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            dotTime = true
-        ),
-        ClockTheme(
-            name = "N-Dot Stacked",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 64f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.14f,
-            datePattern = "EEE dd MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            stackedTime = true,
-            dotTime = true
-        ),
-        ClockTheme(
-            name = "N-Dot Halo",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 66f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.12f,
-            datePattern = "EEE · dd.MM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            dotTime = true,
-            hollowDots = true
-        ),
-        ClockTheme(
-            name = "N-Dot Full",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 64f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xB8FFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.12f,
-            datePattern = "EEE dd MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            dotTime = true,
-            dotDate = true
-        ),
-        ClockTheme(
-            name = "N-Dot Ledger",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 64f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xAAFFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.14f,
-            datePattern = "EEE · dd MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            dotTime = true,
-            hollowDots = true
-        ),
-        ClockTheme(
-            name = "N-Dot Matrix Stack",
-            timeFont = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 64f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xB8FFFFFF.toInt(),
-            timeLetterSpacing = 0.04f,
-            dateLetterSpacing = 0.12f,
-            datePattern = "EEEE dd MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            stackedTime = true,
-            dotTime = true,
-            dotDate = true
-        ),
-        ClockTheme(
-            name = "Nothing Tall",
-            timeFont = Typeface.create("sans-serif-condensed", Typeface.BOLD),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 82f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = -0.04f,
-            dateLetterSpacing = 0.16f,
-            datePattern = "EEE · dd.MM",
-            uppercaseDate = true,
-            datePrefix = "[ ",
-            dateSuffix = " ]",
-            datePillBg = false,
-            boxOutline = false
-        ),
-        ClockTheme(
-            name = "Nothing Stacked",
-            timeFont = Typeface.create("sans-serif-thin", Typeface.NORMAL),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 54f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = 0.08f,
-            dateLetterSpacing = 0.12f,
-            datePattern = "EEEE · d MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false,
-            stackedTime = true
-        ),
-        ClockTheme(
-            name = "Minimal Swiss",
-            timeFont = Typeface.create("sans-serif-light", Typeface.NORMAL),
-            dateFont = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL),
-            timeSizeSp = 72f,
-            dateSizeSp = 11.5f,
-            timeColor = Color.WHITE,
-            dateColor = 0xA8FFFFFF.toInt(),
-            timeLetterSpacing = 0.10f,
-            dateLetterSpacing = 0.15f,
-            datePattern = "EEE / d MMM",
-            uppercaseDate = true,
-            datePrefix = "",
-            dateSuffix = "",
-            datePillBg = false,
-            boxOutline = false
-        )
-    )
-
-    private fun attachClockTouchGestures(target: LinearLayout) {
+    private fun attachClockTouchGestures(view: View) {
         var downRawX = 0f
         var downRawY = 0f
-        var lastStepRawX = 0f
-        var longPressed = false
-        var steppedDuringDrag = false
-        val longPressRunnable = Runnable {
-            longPressed = true
-            HapticHelper.heavy(this@LockScreenPlayerActivity, target)
-            enterClockThemeEdit()
-        }
+        var swipedThisTouch = false
+        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent): Boolean = true
 
-        target.setOnTouchListener { v, ev ->
+            override fun onLongPress(e: MotionEvent) {
+                HapticHelper.heavy(this@LockScreenPlayerActivity, view)
+                isClockThemeEdit = true
+                swipedThisTouch = true
+                applyClockThemeUi()
+                handler.removeCallbacks(clockThemeAutoHideRunnable)
+                handler.postDelayed(clockThemeAutoHideRunnable, 6000L)
+            }
+
+            override fun onFling(
+                e1: MotionEvent?,
+                e2: MotionEvent,
+                velocityX: Float,
+                velocityY: Float
+            ): Boolean {
+                if (!isClockThemeEdit || swipedThisTouch) return false
+                val startX = e1?.rawX ?: downRawX
+                val dx = e2.rawX - startX
+                if (abs(dx) > dp(24) && abs(velocityX) > 120f) {
+                    swipedThisTouch = true
+                    cycleClockTheme(if (dx < 0) 1 else -1)
+                    return true
+                }
+                return false
+            }
+        })
+        view.isClickable = true
+        view.isLongClickable = true
+        view.setOnTouchListener { _, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    clockTouchActive = true
-                    v.parent?.requestDisallowInterceptTouchEvent(true)
                     downRawX = ev.rawX
                     downRawY = ev.rawY
-                    lastStepRawX = ev.rawX
-                    longPressed = false
-                    steppedDuringDrag = false
-                    handler.removeCallbacks(longPressRunnable)
-                    handler.postDelayed(longPressRunnable, 380L)
-                    true
+                    swipedThisTouch = false
+                    if (isClockThemeEdit) {
+                        handler.removeCallbacks(clockThemeAutoHideRunnable)
+                        handler.postDelayed(clockThemeAutoHideRunnable, 6000L)
+                    }
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val moveDist = abs(ev.rawX - downRawX) + abs(ev.rawY - downRawY)
-                    if (!longPressed && moveDist > dp(14)) {
-                        handler.removeCallbacks(longPressRunnable)
-                    }
-                    if (longPressed || isClockThemeEdit) {
-                        val dxStep = ev.rawX - lastStepRawX
-                        if (abs(dxStep) >= dp(52)) {
-                            cycleClockTheme(if (dxStep < 0) 1 else -1)
-                            lastStepRawX = ev.rawX
-                            steppedDuringDrag = true
+                    if (isClockThemeEdit && !swipedThisTouch) {
+                        val dx = ev.rawX - downRawX
+                        val dy = ev.rawY - downRawY
+                        if (abs(dx) > dp(42) && abs(dx) > abs(dy) * 1.25f) {
+                            swipedThisTouch = true
+                            cycleClockTheme(if (dx < 0) 1 else -1)
                         }
                     }
-                    true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    handler.removeCallbacks(longPressRunnable)
-                    if (ev.actionMasked == MotionEvent.ACTION_UP && isClockThemeEdit && !steppedDuringDrag) {
-                        val totalDx = ev.rawX - downRawX
-                        if (abs(totalDx) >= dp(26)) {
-                            cycleClockTheme(if (totalDx < 0) 1 else -1)
-                        }
-                    }
                     clockTouchActive = false
-                    v.parent?.requestDisallowInterceptTouchEvent(false)
-                    true
                 }
-                else -> false
             }
+            detector.onTouchEvent(ev)
+            true
         }
-    }
-
-    private fun enterClockThemeEdit() {
-        isClockThemeEdit = true
-        lastAppliedClockTheme = -1
-        applyClockThemeUi()
-        handler.removeCallbacks(clockThemeAutoHideRunnable)
-        handler.postDelayed(clockThemeAutoHideRunnable, 6000L)
     }
 
     private fun exitClockThemeEdit() {
         if (!isClockThemeEdit) return
         isClockThemeEdit = false
-        lastAppliedClockTheme = -1
+        handler.removeCallbacks(clockThemeAutoHideRunnable)
         applyClockThemeUi()
     }
 
     private fun cycleClockTheme(delta: Int) {
-        val themes = clockThemes()
+        val themes = LockLayoutConfig.clockThemes()
         val cur = WidgetState.getClockTheme(this).mod(themes.size)
         val next = (cur + delta).mod(themes.size)
         WidgetState.setClockTheme(this, next)
@@ -2113,90 +2035,37 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     private fun applyClockThemeUi(now: Date = Date()) {
-        val themes = clockThemes()
+        val themes = LockLayoutConfig.clockThemes()
         val idx = WidgetState.getClockTheme(this).mod(themes.size)
         val theme = themes[idx]
-
-        val formattedDate = SimpleDateFormat(theme.datePattern, Locale.getDefault()).format(now).let {
-            val base = if (theme.uppercaseDate) it.uppercase(Locale.getDefault()) else it
-            "${theme.datePrefix}$base${theme.dateSuffix}"
+        val (k, t) = LockLayoutConfig.renderClockViews(
+            context = this,
+            themeIndex = idx,
+            now = now,
+            lastKey = lastClockKey,
+            lastAppliedTheme = lastAppliedClockTheme,
+            imgDateDots = imgClockDateDots,
+            txtDate = txtClockDate,
+            imgTimeDots = imgClockTimeDots,
+            txtTime = txtClockTime
+        )
+        if (lastClockKey != k || lastAppliedClockTheme != t) {
+            lastClockKey = k
+            lastAppliedClockTheme = t
         }
-        val hourText = SimpleDateFormat("HH", Locale.getDefault()).format(now)
-        val minText = SimpleDateFormat("mm", Locale.getDefault()).format(now)
-        val timeSingle = "$hourText:$minText"
-
-        if (theme.dotDate) {
-            imgClockDateDots?.visibility = View.VISIBLE
-            txtClockDate?.visibility = View.GONE
-        } else {
-            imgClockDateDots?.visibility = View.GONE
-            txtClockDate?.visibility = View.VISIBLE
-            txtClockDate?.text = formattedDate
+        miniClockBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val aod = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK).aodMode
+            NothingWidgetsFactory.updateMiniClockWidget(box, now, aod)
         }
-
-        if (theme.dotTime) {
-            imgClockTimeDots?.visibility = View.VISIBLE
-            txtClockTime?.visibility = View.GONE
-        } else {
-            imgClockTimeDots?.visibility = View.GONE
-            txtClockTime?.visibility = View.VISIBLE
-            txtClockTime?.text = if (theme.stackedTime) "$hourText\n$minText" else timeSingle
-            txtClockTime?.setLineSpacing(0f, if (theme.stackedTime) 0.84f else 1.0f)
+        calendarWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val aod = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR).aodMode
+            NothingWidgetsFactory.updateCalendarWidget(box, now, aod)
         }
-
-        val clockKey = "$idx|$timeSingle|$formattedDate"
-        if (lastClockKey != clockKey) {
-            lastClockKey = clockKey
-            if (theme.dotTime) {
-                val lines = if (theme.stackedTime) listOf(hourText, minText) else listOf(timeSingle)
-                val rowH = if (theme.stackedTime) dp(62) else dp(86)
-                val gap = if (theme.stackedTime) dp(8) else 0
-                imgClockTimeDots?.layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    if (theme.stackedTime) dp(132) else dp(86)
-                ).apply { topMargin = dp(2) }
-                imgClockTimeDots?.setImageBitmap(
-                    DotMatrixRenderer.renderDotMatrixClockLines(
-                        lines = lines,
-                        rowHeightPx = rowH,
-                        color = theme.timeColor,
-                        squareDots = theme.squareDots,
-                        hollowRing = theme.hollowDots,
-                        lineGapPx = gap
-                    )
-                )
-            }
-            if (theme.dotDate) {
-                imgClockDateDots?.setImageBitmap(
-                    DotMatrixRenderer.renderDotMatrixClockLines(
-                        lines = listOf(formattedDate),
-                        rowHeightPx = dp(19),
-                        color = theme.dateColor,
-                        squareDots = theme.squareDots,
-                        hollowRing = false
-                    )
-                )
-            }
+        screenTimeWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val aod = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME).aodMode
+            NothingWidgetsFactory.updateScreenTimeWidget(this, box, aod)
         }
-
-        if (lastAppliedClockTheme != idx) {
-            lastAppliedClockTheme = idx
-            txtClockTime?.apply {
-                typeface = theme.timeFont
-                textSize = theme.timeSizeSp
-                setTextColor(theme.timeColor)
-                letterSpacing = theme.timeLetterSpacing
-            }
-            txtClockDate?.apply {
-                typeface = theme.dateFont
-                textSize = theme.dateSizeSp
-                setTextColor(theme.dateColor)
-                letterSpacing = theme.dateLetterSpacing
-                background = null
-                setPadding(0, 0, 0, 0)
-            }
-            clockBox?.background = null
-        }
+        clockBox?.background = null
 
         if (isClockThemeEdit) {
             txtClockThemeHint?.text = "‹  ${idx + 1}/${themes.size}  ${theme.name.uppercase(Locale.getDefault())}  ›"
@@ -2213,64 +2082,130 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         if (lastArtRef !== WidgetState.albumArt) {
             lastArtRef = WidgetState.albumArt
             imgCardBackdrop?.setImageBitmap(
-                DotMatrixRenderer.renderAppleGradientBackdrop(WidgetState.albumArt, 720, 480)
+                DotMatrixRenderer.renderAppleGradientBackdrop(WidgetState.albumArt, 540, 360)
             )
         }
+        if (lastCleanArtRef !== WidgetState.albumArt) {
+            lastCleanArtRef = WidgetState.albumArt
+            imgAlbum.setImageBitmap(DotMatrixRenderer.renderCleanRoundedArt(WidgetState.albumArt, 320, 250))
+        }
 
-        txtSong?.text = WidgetState.songTitle
-        txtArtist?.text = WidgetState.artistName
-        imgAlbum.setImageBitmap(DotMatrixRenderer.renderCleanRoundedArt(WidgetState.albumArt, 360, 280))
-        btnPlayPause?.setImageResource(if (WidgetState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+        if (lastSongUi != WidgetState.songTitle) {
+            lastSongUi = WidgetState.songTitle
+            txtSong?.text = WidgetState.songTitle
+        }
+        if (lastArtistUi != WidgetState.artistName) {
+            lastArtistUi = WidgetState.artistName
+            txtArtist?.text = WidgetState.artistName
+        }
+        if (lastPlayUi != WidgetState.isPlaying) {
+            lastPlayUi = WidgetState.isPlaying
+            btnPlayPause?.setImageResource(if (WidgetState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+        }
         txtOutputPill?.text = resolveActiveRouteName()
 
         val timerOn = WidgetState.isTimerEnabled(this)
         val ecoOn = isPowerSaverActive()
-        if (lastAppliedCardEco != ecoOn || lastAppliedCardTimer != timerOn) {
-            lastAppliedCardEco = ecoOn
+        val cardCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CARD)
+        val innerToggles = LockLayoutConfig.getCardInnerToggles(this)
+        val cardDarkMode = ecoOn || cardCfg.aodMode
+        if (lastAppliedCardEco != cardDarkMode || lastAppliedCardTimer != timerOn) {
+            lastAppliedCardEco = cardDarkMode
             lastAppliedCardTimer = timerOn
 
-            btnPowerSaver?.background = pillDrawable(if (ecoOn) 0xFFFFFFFF.toInt() else 0x2EFFFFFF)
+            btnPowerSaver?.background = when {
+                ecoOn -> pillDrawable(0xFFFFFFFF.toInt())
+                innerToggles.ecoAod -> GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f
+                    setColor(Color.BLACK)
+                    setStroke(dp(1), 0x44FFFFFF)
+                }
+                else -> pillDrawable(0x2EFFFFFF)
+            }
             imgPowerSaver?.setColorFilter(if (ecoOn) Color.BLACK else Color.WHITE)
+            imgTimerCenter?.setImageResource(R.drawable.ic_sleep_timer)
             imgTimerCenter?.setColorFilter(if (timerOn) Color.BLACK else Color.WHITE)
 
-            // Samsung Ultra Power Saving style: pitch-black AMOLED card/pills, muted text, 0.01f brightness, zero animations
+            // Pitch-black AMOLED card/pills for Eco or AOD mode
             cardContainer?.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(24).toFloat()
-                setColor(if (ecoOn) Color.BLACK else Color.parseColor("#141414"))
+                setColor(if (cardDarkMode) Color.BLACK else Color.parseColor("#141414"))
+                if (cardCfg.aodMode && !ecoOn) {
+                    setStroke(dp(1), 0x36FFFFFF)
+                }
             }
             txtOutputPill?.apply {
-                background = if (ecoOn) getDrawable(R.drawable.pill_eco_bg) else pillDrawable(0x33FFFFFF)
-                setTextColor(if (ecoOn) 0xFF9C9C9C.toInt() else Color.WHITE)
+                background = when {
+                    ecoOn -> getDrawable(R.drawable.pill_eco_bg)
+                    innerToggles.outputAod -> GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 999f
+                        setColor(Color.BLACK)
+                        setStroke(dp(1), 0x44FFFFFF)
+                    }
+                    else -> pillDrawable(0x33FFFFFF)
+                }
+                setTextColor(if (cardDarkMode || innerToggles.outputAod) 0xFF9C9C9C.toInt() else Color.WHITE)
             }
             btnTimerToggle?.background = when {
-                timerOn && ecoOn -> pillDrawable(0xFF9E9E9E.toInt())
+                timerOn && cardDarkMode -> pillDrawable(0xFF9E9E9E.toInt())
                 timerOn -> pillDrawable(0xFFFFFFFF.toInt())
-                ecoOn -> getDrawable(R.drawable.pill_eco_bg)
+                ecoOn || innerToggles.timerAod -> getDrawable(R.drawable.pill_eco_bg)
                 else -> pillDrawable(0x33FFFFFF)
             }
-            btnPlayPause?.background = if (ecoOn) getDrawable(R.drawable.pill_eco_bg) else pillDrawable(0x38FFFFFF)
+            btnPlayPause?.background = if (cardDarkMode) getDrawable(R.drawable.pill_eco_bg) else pillDrawable(0x38FFFFFF)
             seekBar?.apply {
-                val fg = if (ecoOn) 0xFF8C8C8C.toInt() else Color.WHITE
+                val fg = if (cardDarkMode) 0xFF8C8C8C.toInt() else Color.WHITE
                 progressTintList = ColorStateList.valueOf(fg)
                 thumbTintList = ColorStateList.valueOf(fg)
             }
         }
-        imgTimerCenter?.setImageResource(R.drawable.ic_sleep_timer)
 
         if (ecoOn && isLyricMode) {
             isLyricMode = false
             updateSwipePages()
         }
-        imgCardBackdrop?.visibility = if (ecoOn) View.GONE else View.VISIBLE
+        val s0Cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_1)
+        val s1Cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_2)
+        val clockCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CLOCK)
+        val miniCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK)
+        val calCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR)
+        val stCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
+        val unlockCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_UNLOCK)
+        val batCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_BATTERY)
+        val stayCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON)
+        val torchCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TORCH)
+        val muteCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MUTE)
+        val ecoScale = if (ecoOn) 0.65f else 1f
+
+        imgCardBackdrop?.visibility = if (ecoOn || cardCfg.aodMode) View.GONE else View.VISIBLE
         imgAlbum.visibility = if (ecoOn) View.GONE else View.VISIBLE
-        widgetDockContainer?.visibility = if (ecoOn) View.GONE else View.VISIBLE
-        imgClockTimeDots?.alpha = if (ecoOn) 0.65f else 1f
-        imgClockDateDots?.alpha = if (ecoOn) 0.58f else 1f
-        txtClockTime?.alpha = if (ecoOn) 0.65f else 1f
-        txtClockDate?.alpha = if (ecoOn) 0.58f else 1f
-        txtSong?.alpha = if (ecoOn) 0.72f else 1f
-        txtArtist?.alpha = if (ecoOn) 0.60f else 1f
+        imgAlbum.alpha = if (cardCfg.aodMode) 0.45f else 1f
+        widgetSlot0Container?.visibility = if (!ecoOn && s0Cfg.enabled) View.VISIBLE else View.GONE
+        widgetSlot1Container?.visibility = if (!ecoOn && s1Cfg.enabled) View.VISIBLE else View.GONE
+
+        clockBox?.alpha = (clockCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        miniClockBox?.alpha = (miniCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        calendarWidgetBox?.alpha = (calCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        screenTimeWidgetBox?.alpha = (stCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        cardContainer?.alpha = (cardCfg.alpha * if (ecoOn) 0.85f else 1f).coerceIn(0.05f, 1f)
+        widgetSlot0Container?.alpha = s0Cfg.alpha.coerceIn(0.05f, 1f)
+        widgetSlot1Container?.alpha = s1Cfg.alpha.coerceIn(0.05f, 1f)
+        btnUnlockContainer?.alpha = (unlockCfg.alpha * if (ecoOn) 0.55f else 1f).coerceIn(0.05f, 1f)
+        txtBottomBattery?.alpha = (batCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        btnTorchContainer?.alpha = (torchCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        btnMuteContainer?.alpha = (muteCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        updateTorchMuteUi()
+        if (!isAlwaysOn) {
+            btnAlwaysOn?.alpha = (stayCfg.alpha * 0.85f).coerceIn(0.05f, 1f)
+        }
+        btnTimerTopContainer?.alpha = innerToggles.timerAlpha.coerceIn(0.05f, 1f)
+        btnPowerSaver?.alpha = innerToggles.ecoAlpha.coerceIn(0.05f, 1f)
+        txtOutputPill?.alpha = innerToggles.outputAlpha.coerceIn(0.05f, 1f)
+        txtSong?.alpha = if (cardDarkMode) 0.72f else 1f
+        txtArtist?.alpha = if (cardDarkMode) 0.60f else 1f
         if (lastAppliedEcoAnim != ecoOn) {
             lastAppliedEcoAnim = ecoOn
             if (ecoOn) {
@@ -2308,17 +2243,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         txtTimeTotal?.text = formatTime(duration)
 
         txtBottomBattery?.let { batView ->
-            val batIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            val level = batIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-            val scale = batIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-            val status = batIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-            val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else -1
-            val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
-            batView.text = if (pct >= 0) "$pct%" else ""
+            val nowMs = SystemClock.elapsedRealtime()
+            if (cachedBatteryPct < 0 || nowMs - lastBatteryCheckMs >= 15_000L) {
+                lastBatteryCheckMs = nowMs
+                val batIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                val level = batIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val scale = batIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+                val status = batIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+                cachedBatteryPct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else -1
+                cachedBatteryCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+            }
+            batView.text = if (cachedBatteryPct >= 0) "$cachedBatteryPct%" else ""
             batView.setTextColor(
                 when {
                     ecoOn -> 0xFF6E6E74.toInt()
-                    charging -> 0xFFD8D8E0.toInt()
+                    cachedBatteryCharging -> 0xFFD8D8E0.toInt()
                     else -> 0xFFA0A0A8.toInt()
                 }
             )
@@ -2341,27 +2280,30 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     private fun resolveActiveRouteName(): String {
+        val nowMs = SystemClock.elapsedRealtime()
+        if (nowMs - lastRouteCheckMs < 4000L) return cachedRouteName
+        lastRouteCheckMs = nowMs
+        var name = "Phone"
         try {
             val routes = MediaRouter2.getInstance(this).systemController.selectedRoutes
             if (routes.isNotEmpty()) {
                 val active = routes.first()
                 val id = active.id
                 val rawName = active.name?.toString()?.trim().orEmpty()
-                if (id.contains("BUILTIN_SPEAKER", ignoreCase = true) ||
-                    active.type == MediaRoute2Info.TYPE_BUILTIN_SPEAKER ||
-                    rawName.equals("Phone", ignoreCase = true) ||
-                    rawName.equals("This phone", ignoreCase = true)
-                ) {
-                    return "Phone"
+                name = when {
+                    id.contains("BUILTIN_SPEAKER", ignoreCase = true) ||
+                        active.type == MediaRoute2Info.TYPE_BUILTIN_SPEAKER ||
+                        rawName.equals("Phone", ignoreCase = true) ||
+                        rawName.equals("This phone", ignoreCase = true) -> "Phone"
+                    rawName.contains("OnePlus", ignoreCase = true) || rawName.contains("1+", ignoreCase = true) -> "OnePlus"
+                    rawName.isNotBlank() -> rawName
+                    else -> "Phone"
                 }
-                if (rawName.contains("OnePlus", ignoreCase = true) || rawName.contains("1+", ignoreCase = true)) {
-                    return "OnePlus"
-                }
-                if (rawName.isNotBlank()) return rawName
             }
         } catch (_: Exception) {
         }
-        return "Phone"
+        cachedRouteName = name
+        return name
     }
 
     private fun maybeFetchLyrics() {
@@ -2612,6 +2554,108 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         } else if (plainLyricsText.isNotEmpty() && txtLyrics.text != plainLyricsText) {
             showPlainOrStatusLyrics(plainLyricsText)
         }
+    }
+
+    private fun setupTorchController() {
+        val cm = getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return
+        cameraManager = cm
+        torchCameraId = runCatching {
+            cm.cameraIdList.firstOrNull { id ->
+                cm.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        }.getOrNull()
+        if (torchCameraId != null && !isTorchCallbackRegistered) {
+            runCatching {
+                cm.registerTorchCallback(torchCallback, handler)
+                isTorchCallbackRegistered = true
+            }
+        }
+    }
+
+    private fun toggleTorch() {
+        val cm = cameraManager ?: (getSystemService(Context.CAMERA_SERVICE) as? CameraManager)?.also { cameraManager = it } ?: return
+        val id = torchCameraId ?: runCatching {
+            cm.cameraIdList.firstOrNull { cid ->
+                cm.getCameraCharacteristics(cid).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            }
+        }.getOrNull()?.also { torchCameraId = it } ?: return
+
+        val next = !isTorchOn
+        runCatching {
+            cm.setTorchMode(id, next)
+            isTorchOn = next
+            updateTorchMuteUi()
+        }
+    }
+
+    private fun isAudioMuted(): Boolean {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return am.isStreamMute(AudioManager.STREAM_MUSIC) ||
+            am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
+    }
+
+    private fun toggleMediaMute() {
+        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        val curVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (isAudioMuted()) {
+            runCatching { am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0) }
+            if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
+                val restore = WidgetState.getPreMuteVolume(this).takeIf { it > 0 } ?: (maxVol / 3).coerceAtLeast(1)
+                runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, restore.coerceIn(1, maxVol), 0) }
+            }
+        } else {
+            if (curVol > 0) WidgetState.savePreMuteVolume(this, curVol)
+            runCatching { am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0) }
+            if (!am.isStreamMute(AudioManager.STREAM_MUSIC) && am.getStreamVolume(AudioManager.STREAM_MUSIC) > 0) {
+                runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0) }
+            }
+        }
+        updateTorchMuteUi()
+        MusicWidgetProvider.updateAllWidgets(this)
+    }
+
+    private fun updateTorchMuteUi() {
+        val torchCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TORCH)
+        val muteCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MUTE)
+
+        btnTorchContainer?.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            when {
+                isTorchOn -> {
+                    setColor(0xFFFFFFFF.toInt())
+                }
+                torchCfg.aodMode -> {
+                    setColor(Color.BLACK)
+                    setStroke(dp(1), 0x48FFFFFF)
+                }
+                else -> {
+                    setColor(0xFF16161B.toInt())
+                    setStroke(dp(1), 0x33FFFFFF)
+                }
+            }
+        }
+        imgTorchIcon?.setColorFilter(if (isTorchOn) Color.BLACK else Color.WHITE)
+
+        val muted = isAudioMuted()
+        btnMuteContainer?.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            when {
+                muted -> {
+                    setColor(0xFFFFFFFF.toInt())
+                }
+                muteCfg.aodMode -> {
+                    setColor(Color.BLACK)
+                    setStroke(dp(1), 0x48FFFFFF)
+                }
+                else -> {
+                    setColor(0xFF16161B.toInt())
+                    setStroke(dp(1), 0x33FFFFFF)
+                }
+            }
+        }
+        imgMuteIcon?.setImageResource(if (muted) R.drawable.ic_mute_dot else R.drawable.ic_sound_dot)
+        imgMuteIcon?.setColorFilter(if (muted) Color.BLACK else Color.WHITE)
     }
 
     private fun formatTime(ms: Long): String {

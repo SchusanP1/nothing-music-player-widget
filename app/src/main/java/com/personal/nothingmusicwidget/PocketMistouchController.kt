@@ -154,7 +154,7 @@ object PocketMistouchController {
         val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
         hasGravitySample = false
         pocketMatchCount = 0
-        if (sm.registerListener(accelListener, accel, SensorManager.SENSOR_DELAY_UI)) {
+        if (sm.registerListener(accelListener, accel, SensorManager.SENSOR_DELAY_NORMAL)) {
             isListening = true
         }
     }

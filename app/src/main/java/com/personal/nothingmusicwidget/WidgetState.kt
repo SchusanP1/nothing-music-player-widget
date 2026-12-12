@@ -15,6 +15,7 @@ object WidgetState {
     private const val KEY_ORIG_REFRESH_RATE = "orig_peak_refresh_rate"
     private const val KEY_ORIG_MASTER_SYNC = "orig_master_sync"
     private const val KEY_CLOCK_THEME = "clock_theme_index"
+    private const val KEY_PRE_MUTE_VOL = "pre_mute_volume"
 
     @Volatile
     var songTitle: String = "No Track Playing"
@@ -154,6 +155,18 @@ object WidgetState {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putInt(KEY_CLOCK_THEME, index)
+            .apply()
+    }
+
+    fun getPreMuteVolume(context: Context): Int {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_PRE_MUTE_VOL, -1)
+    }
+
+    fun savePreMuteVolume(context: Context, vol: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_PRE_MUTE_VOL, vol)
             .apply()
     }
 }

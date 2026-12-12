@@ -61,7 +61,7 @@
             android:id="@+id/txt_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="10dp"
             android:background="#0A0A0C"
             android:fontFamily="monospace"
             android:lineSpacingExtra="4dp"
@@ -69,6 +69,23 @@
             android:text="Checking permissions..."
             android:textColor="#E2E2E8"
             android:textSize="11.5sp" />
+
+        <TextView
+            android:id="@+id/btn_open_lock_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:letterSpacing="0.10"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp"
+            android:text="OPEN LOCK SCREEN PREVIEW &amp; STUDIO"
+            android:textColor="#000000"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
         <!-- Row 1: Top 2 Square Cards -->
         <LinearLayout

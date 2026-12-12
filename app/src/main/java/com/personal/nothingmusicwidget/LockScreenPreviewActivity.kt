@@ -1,0 +1,2146 @@
+package com.personal.nothingmusicwidget
+
+import android.annotation.SuppressLint
+import android.app.Dialog
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.BatteryManager
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.Window
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import java.text.SimpleDateFormat
+import java.util.Locale
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import java.util.Date
+import kotlin.math.abs
+
+/**
+ * Fullscreen interactive Nothing-style Lock Screen Studio:
+ * Allows adding, removing, dragging freely, centering, resizing, cycling clock styles,
+ * toggling inner card icons (including Sleep Timer / Battery Saver / Output Pill),
+ * and binding/placing real Android/Nothing widgets before pressing OK to apply live.
+ */
+class LockScreenPreviewActivity : AppCompatActivity() {
+
+    private lateinit var previewCanvas: FrameLayout
+    private lateinit var centerGuideV: View
+    private lateinit var studioHud: LinearLayout
+    private lateinit var hudFullRow: LinearLayout
+    private lateinit var hudCollapsedBtn: TextView
+    private lateinit var contextBar: LinearLayout
+    private lateinit var txtSelectedTitle: TextView
+    private lateinit var btnModeNormal: TextView
+    private lateinit var btnModeAod: TextView
+    private lateinit var seekBrightness: SeekBar
+    private lateinit var txtBrightnessPct: TextView
+    private lateinit var btnPrevClock: TextView
+    private lateinit var btnNextClock: TextView
+    private lateinit var btnPickWidget: TextView
+    private lateinit var btnWidgetShape: TextView
+    private lateinit var btnWMinus: TextView
+    private lateinit var btnWPlus: TextView
+    private lateinit var btnHMinus: TextView
+    private lateinit var btnHPlus: TextView
+    private lateinit var btnScaleMinus: TextView
+    private lateinit var btnScalePlus: TextView
+    private lateinit var btnCenterX: TextView
+    private lateinit var btnRemoveElem: TextView
+    private lateinit var btnResetHud: TextView
+    private var suppressBriSeek = false
+
+    private val elementViews = linkedMapOf<String, View>()
+    private val draftLayouts = linkedMapOf<String, LockLayoutConfig.ElementLayout>()
+    private lateinit var draftInnerToggles: LockLayoutConfig.CardInnerToggles
+    private var draftClockTheme: Int = 0
+    private var selectedId: String? = LockLayoutConfig.ELEM_CLOCK
+    private var hudCollapsed = false
+    private var hudDockedBottom = true
+    private var hudManualOverride = false
+
+    private var imgClockDateDots: ImageView? = null
+    private var txtClockDate: TextView? = null
+    private var imgClockTimeDots: ImageView? = null
+    private var txtClockTime: TextView? = null
+    private var lastClockKey = ""
+    private var lastAppliedTheme = -1
+    private var miniClockWidget: FrameLayout? = null
+    private var calendarWidget: FrameLayout? = null
+    private var screenTimeWidget: FrameLayout? = null
+    private var cardBackdropImg: ImageView? = null
+    private var cardAlbumImg: ImageView? = null
+    private var stayOnBtnRef: TextView? = null
+    private var unlockViewRef: View? = null
+    private var batteryViewRef: TextView? = null
+    private var torchPreviewRef: FrameLayout? = null
+    private var mutePreviewRef: FrameLayout? = null
+
+    private var timerPreviewBtn: FrameLayout? = null
+    private var ecoPreviewBtn: FrameLayout? = null
+    private var outputPreviewPill: TextView? = null
+    private var cardPreviewContainer: FrameLayout? = null
+
+    private var widgetHost: AppWidgetHost? = null
+    private var isHostListening = false
+    private var pendingSlot = -1
+    private var pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var pendingProvider: AppWidgetProviderInfo? = null
+
+    private val bindWidgetLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val slot = pendingSlot
+        val wid = pendingWidgetId
+        val pInfo = pendingProvider
+        if (res.resultCode == RESULT_OK && slot in 0..1 && wid != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            val resolved = pInfo ?: AppWidgetManager.getInstance(this).getAppWidgetInfo(wid)
+            proceedAfterBind(slot, wid, resolved)
+        } else {
+            if (wid != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                runCatching { widgetHost?.deleteAppWidgetId(wid) }
+            }
+            resetPendingBind()
+        }
+    }
+
+    private val systemPickLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { res ->
+        val slot = pendingSlot
+        val dataId = res.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            ?: pendingWidgetId
+        if (res.resultCode == RESULT_OK && slot in 0..1 && dataId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            val resolved = AppWidgetManager.getInstance(this).getAppWidgetInfo(dataId)
+            proceedAfterBind(slot, dataId, resolved)
+        } else {
+            if (pendingWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                runCatching { widgetHost?.deleteAppWidgetId(pendingWidgetId) }
+            }
+            resetPendingBind()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        applyImmersiveSystemBars()
+
+        widgetHost = LockWidgetHost.createHost(this)
+        runCatching { widgetHost?.startListening() }
+        isHostListening = true
+        draftClockTheme = WidgetState.getClockTheme(this)
+        draftInnerToggles = LockLayoutConfig.getCardInnerToggles(this)
+        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+            draftLayouts[id] = LockLayoutConfig.getElement(this, id)
+        }
+
+        buildUi()
+        refreshAllDraftViews()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!isHostListening) {
+            runCatching { widgetHost?.startListening() }
+            isHostListening = true
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (isHostListening) {
+            runCatching { widgetHost?.stopListening() }
+            isHostListening = false
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyImmersiveSystemBars()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_CONFIG_PREVIEW_WIDGET) {
+            val slot = pendingSlot
+            val wid = data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+            if (resultCode == RESULT_OK && slot in 0..1 && wid != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                commitSlotWidgetInPreview(slot, wid)
+            } else if (wid != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                runCatching { widgetHost?.deleteAppWidgetId(wid) }
+            }
+            resetPendingBind()
+        }
+    }
+
+    private fun applyImmersiveSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    private fun buildUi() {
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            clipChildren = false
+            clipToPadding = false
+            setOnClickListener { selectElement(null) }
+        }
+        previewCanvas = root
+
+        centerGuideV = View(this).apply {
+            setBackgroundColor(0x66FFFFFF)
+            visibility = View.GONE
+            layoutParams = FrameLayout.LayoutParams(dp(1), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL)
+        }
+        root.addView(centerGuideV)
+
+        // 1. STAY ON button
+        val stayOnBtn = TextView(this).apply {
+            text = "STAY ON"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            minHeight = dp(30)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setTextColor(0xFF787880.toInt())
+            alpha = 0.52f
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF0E0E11.toInt())
+                setStroke(dp(1), 0x22FFFFFF)
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            ).apply {
+                leftMargin = dp(16)
+                topMargin = dp(18)
+            }
+        }
+        stayOnBtnRef = stayOnBtn
+        registerPreviewElement(LockLayoutConfig.ELEM_STAY_ON, stayOnBtn)
+        root.addView(stayOnBtn)
+
+        // 2. CLOCK & DATE box
+        val clockBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            minimumWidth = dp(240)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                topMargin = dp(48)
+            }
+        }
+        imgClockDateDots = ImageView(this).apply {
+            visibility = View.GONE
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(19)).apply {
+                bottomMargin = dp(8)
+            }
+        }
+        txtClockDate = TextView(this).apply {
+            textSize = 15f
+            gravity = Gravity.CENTER
+        }
+        imgClockTimeDots = ImageView(this).apply {
+            visibility = View.GONE
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(86)).apply {
+                topMargin = dp(2)
+            }
+        }
+        txtClockTime = TextView(this).apply {
+            textSize = 74f
+            gravity = Gravity.CENTER
+        }
+        clockBox.addView(imgClockDateDots)
+        clockBox.addView(txtClockDate)
+        clockBox.addView(imgClockTimeDots)
+        clockBox.addView(txtClockTime)
+        registerPreviewElement(LockLayoutConfig.ELEM_CLOCK, clockBox)
+        root.addView(clockBox)
+
+        // 2B. Built-in Nothing Dot Clock, Calendar & Screen Time Widgets (toggleable + freely resizable W x H)
+        val miniClock = NothingWidgetsFactory.buildMiniClockWidget(this)
+        miniClockWidget = miniClock
+        registerPreviewElement(LockLayoutConfig.ELEM_MINI_CLOCK, miniClock)
+        root.addView(miniClock)
+
+        val calWidget = NothingWidgetsFactory.buildCalendarWidget(this)
+        calendarWidget = calWidget
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_CALENDAR, calWidget)
+        root.addView(calWidget)
+
+        val stWidget = NothingWidgetsFactory.buildScreenTimeWidget(this, interactiveSettingsOnTap = false)
+        screenTimeWidget = stWidget
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_SCREENTIME, stWidget)
+        root.addView(stWidget)
+
+        // 3. MUSIC PLAYER CARD preview
+        val cardView = buildCardPreviewView()
+        cardPreviewContainer = cardView
+        registerPreviewElement(LockLayoutConfig.ELEM_CARD, cardView)
+        root.addView(cardView)
+
+        // 4. HOSTED WIDGET SLOTS 1 & 2 (wrapped cleanly so any tap/drag moves them smoothly)
+        val widgetSlot0 = buildWidgetSlotContainer(0)
+        val widgetSlot1 = buildWidgetSlotContainer(1)
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_1, widgetSlot0)
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_2, widgetSlot1)
+        root.addView(widgetSlot0)
+        root.addView(widgetSlot1)
+
+        // 5. FINGERPRINT GLOW disc
+        val unlockView = View(this).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x66FFFFFF, 0x20FFFFFF, 0x00000000)
+            ).apply {
+                shape = GradientDrawable.OVAL
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = dp(26).toFloat()
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                dp(52),
+                dp(52),
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = dp(40)
+            }
+        }
+        unlockViewRef = unlockView
+        registerPreviewElement(LockLayoutConfig.ELEM_UNLOCK, unlockView)
+        root.addView(unlockView)
+
+        // 5B. TORCH & MUTE circular quick action buttons (bottom corners)
+        val torchBtn = buildQuickCircleButtonPreview(R.drawable.ic_torch_dot, Gravity.BOTTOM or Gravity.START)
+        torchPreviewRef = torchBtn
+        registerPreviewElement(LockLayoutConfig.ELEM_TORCH, torchBtn)
+        root.addView(torchBtn)
+
+        val muteBtn = buildQuickCircleButtonPreview(R.drawable.ic_sound_dot, Gravity.BOTTOM or Gravity.END)
+        mutePreviewRef = muteBtn
+        registerPreviewElement(LockLayoutConfig.ELEM_MUTE, muteBtn)
+        root.addView(muteBtn)
+
+        // 6. BOTTOM BATTERY %
+        val batteryView = TextView(this).apply {
+            text = currentBatteryLabel()
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            setTextColor(0xFFA4A4AC.toInt())
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = dp(12)
+            }
+        }
+        batteryViewRef = batteryView
+        registerPreviewElement(LockLayoutConfig.ELEM_BATTERY, batteryView)
+        root.addView(batteryView)
+
+        // 7. STUDIO HUD (floating top bar + selected element toolbar)
+        buildStudioHud(root)
+
+        setContentView(root)
+    }
+
+    private fun buildQuickCircleButtonPreview(iconRes: Int, gravityFlags: Int): FrameLayout {
+        return FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF16161B.toInt())
+                setStroke(dp(1), 0x33FFFFFF)
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                dp(46),
+                dp(46),
+                gravityFlags
+            ).apply {
+                marginStart = dp(24)
+                marginEnd = dp(24)
+                bottomMargin = dp(42)
+            }
+            addView(ImageView(this@LockScreenPreviewActivity).apply {
+                setImageResource(iconRes)
+                setColorFilter(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)
+            })
+        }
+    }
+
+    private fun currentBatteryLabel(): String {
+        val batIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = batIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt().coerceIn(0, 100) else 85
+        return "$pct%"
+    }
+
+    private fun buildCardPreviewView(): FrameLayout {
+        val screenH = resources.displayMetrics.heightPixels
+        val boundWidgets = LockWidgetHost.getAllBoundSlots(this)
+        val cardH = if (boundWidgets.isNotEmpty()) {
+            (screenH * 0.31f).toInt().coerceAtLeast(dp(224))
+        } else {
+            (screenH * 0.36f).toInt().coerceAtLeast(dp(250))
+        }
+
+        val card = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(0xFF141414.toInt())
+            }
+            clipToOutline = true
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                cardH,
+                Gravity.CENTER
+            ).apply {
+                marginStart = dp(14)
+                marginEnd = dp(14)
+                if (boundWidgets.isNotEmpty()) bottomMargin = dp(82)
+            }
+        }
+
+        val artBackdrop = ImageView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setImageBitmap(DotMatrixRenderer.renderAppleGradientBackdrop(WidgetState.albumArt, 540, 360))
+        }
+        cardBackdropImg = artBackdrop
+        card.addView(artBackdrop)
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val topRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        outputPreviewPill = TextView(this).apply {
+            text = "Phone"
+            textSize = 10.5f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = pillDrawable(0x33FFFFFF)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+        }
+        val topSpacer = View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }
+        timerPreviewBtn = FrameLayout(this).apply {
+            background = pillDrawable(0x33FFFFFF)
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(30)).apply { marginEnd = dp(8) }
+            addView(ImageView(this@LockScreenPreviewActivity).apply {
+                setImageResource(R.drawable.ic_sleep_timer)
+                setColorFilter(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(17), dp(17), Gravity.CENTER)
+            })
+        }
+        ecoPreviewBtn = FrameLayout(this).apply {
+            background = pillDrawable(0x2EFFFFFF)
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(30))
+            addView(ImageView(this@LockScreenPreviewActivity).apply {
+                setImageResource(R.drawable.ic_power_saver)
+                setColorFilter(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER)
+            })
+        }
+        topRow.addView(outputPreviewPill)
+        topRow.addView(topSpacer)
+        topRow.addView(timerPreviewBtn)
+        topRow.addView(ecoPreviewBtn)
+        attachInnerPillSelector(ecoPreviewBtn, LockLayoutConfig.INNER_ECO)
+        attachInnerPillSelector(timerPreviewBtn, LockLayoutConfig.INNER_TIMER)
+        attachInnerPillSelector(outputPreviewPill, LockLayoutConfig.INNER_OUTPUT)
+        content.addView(topRow)
+
+        val midRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            ).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(6)
+            }
+        }
+        val albumImg = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(120), dp(92)).apply { marginEnd = dp(12) }
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageBitmap(DotMatrixRenderer.renderCleanRoundedArt(WidgetState.albumArt, 320, 250))
+        }
+        cardAlbumImg = albumImg
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(TextView(this).apply {
+            text = WidgetState.songTitle.ifBlank { "Now Playing Preview" }
+            textSize = 15.5f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        })
+        titleCol.addView(TextView(this).apply {
+            text = WidgetState.artistName.ifBlank { "Artist Name" }
+            textSize = 12.5f
+            setTextColor(0xB8FFFFFF.toInt())
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(3) }
+        })
+        midRow.addView(albumImg)
+        midRow.addView(titleCol)
+        content.addView(midRow)
+
+        val seek = SeekBar(this).apply {
+            max = 100
+            progress = 38
+            isEnabled = false
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(0x4DFFFFFF)
+        }
+        content.addView(seek)
+
+        val ctrlRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6) }
+        }
+        ctrlRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_prev_dot)
+            layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        })
+        ctrlRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_play)
+            background = pillDrawable(0x38FFFFFF)
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                marginStart = dp(14)
+                marginEnd = dp(14)
+            }
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        })
+        ctrlRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_next_dot)
+            layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        })
+        content.addView(ctrlRow)
+        card.addView(content)
+        return card
+    }
+
+    private fun buildWidgetSlotContainer(slot: Int): FrameLayout {
+        // Drag-intercepting wrapper so dragging a live widget never gets swallowed by its RemoteViews
+        val wrapper = object : FrameLayout(this) {
+            override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = true
+        }.apply {
+            clipChildren = false
+            clipToPadding = false
+        }
+        rebuildWidgetSlotLayout(wrapper, slot)
+        return wrapper
+    }
+
+    private fun rebuildWidgetSlotLayout(wrapper: FrameLayout, slot: Int) {
+        val elemId = if (slot == 0) LockLayoutConfig.ELEM_WIDGET_1 else LockLayoutConfig.ELEM_WIDGET_2
+        val pair = LockWidgetHost.getBoundSlotPair(this, slot)
+        val cfg = draftLayouts[elemId] ?: LockLayoutConfig.ElementLayout()
+        val s0 = draftLayouts[LockLayoutConfig.ELEM_WIDGET_1]
+        val s1 = draftLayouts[LockLayoutConfig.ELEM_WIDGET_2]
+        val twoDefault = (LockWidgetHost.getBoundSlotPair(this, 0) != null && s0?.hasCustomPos != true) &&
+            (LockWidgetHost.getBoundSlotPair(this, 1) != null && s1?.hasCustomPos != true)
+        val (slotW, slotH) = LockWidgetHost.computeSlotSizePx(
+            context = this,
+            info = pair?.second,
+            twoSlotsDefaultSideBySide = twoDefault,
+            widgetShape = cfg.widgetShape,
+            customWidthDp = cfg.widthDp,
+            customHeightDp = cfg.heightDp
+        )
+        val existingLp = wrapper.layoutParams as? FrameLayout.LayoutParams
+        val lp = existingLp?.apply {
+            width = slotW
+            height = slotH
+        } ?: FrameLayout.LayoutParams(
+            slotW,
+            slotH,
+            Gravity.BOTTOM or if (slot == 0) Gravity.START else Gravity.END
+        ).apply {
+            marginStart = dp(14)
+            marginEnd = dp(14)
+            bottomMargin = dp(104)
+        }
+        wrapper.layoutParams = lp
+        populateWidgetSlotContent(wrapper, slot, slotW, slotH)
+    }
+
+    private fun populateWidgetSlotContent(wrapper: FrameLayout, slot: Int, slotW: Int, dockH: Int) {
+        wrapper.removeAllViews()
+        val pair = LockWidgetHost.getBoundSlotPair(this, slot)
+        val host = widgetHost
+        if (pair != null && host != null) {
+            val (widgetId, info) = pair
+            val hostView = runCatching { host.createView(this, widgetId, info) }.getOrNull()
+            if (hostView != null) {
+                hostView.setAppWidget(widgetId, info)
+                LockWidgetHost.applyHostViewSize(this, hostView, slotW, dockH)
+                hostView.layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+                wrapper.addView(hostView)
+                return
+            }
+        }
+
+        // Unbound slot placeholder inside Studio Preview (only shown if enabled & selected/previewed)
+        wrapper.addView(TextView(this).apply {
+            text = "+ WIDGET ${slot + 1}\n(TAP PICK)"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF9898A2.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(18).toFloat()
+                setColor(0xFF101014.toInt())
+                setStroke(dp(1), 0x44FFFFFF, dp(5).toFloat(), dp(4).toFloat())
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        })
+    }
+
+    private fun buildStudioHud(root: FrameLayout) {
+        studioHud = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP
+            ).apply {
+                topMargin = dp(12)
+                marginStart = dp(10)
+                marginEnd = dp(10)
+            }
+        }
+
+        // Top Action Bar
+        hudFullRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xE60B0B0E.toInt())
+                setStroke(dp(1), 0x44FFFFFF)
+            }
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+        }
+
+        val btnItems = hudChip("ITEMS", filledWhite = false) {
+            HapticHelper.click(this, it)
+            openItemsChecklistDialog()
+        }
+        val btnHide = hudChip("HIDE", filledWhite = false) {
+            HapticHelper.tick(this, it)
+            toggleHudCollapsed(true)
+        }
+        btnResetHud = hudChip("RESET", filledWhite = false) {
+            HapticHelper.click(this, it)
+            resetDraftToDefault()
+        }
+        val btnCancel = hudChip("CANCEL", filledWhite = false) {
+            HapticHelper.tick(this, it)
+            finish()
+        }
+        val btnFlipHud = hudChip("↕", filledWhite = false) {
+            HapticHelper.tick(this, it)
+            hudManualOverride = true
+            hudDockedBottom = !hudDockedBottom
+            applyHudDockPosition()
+        }
+        val btnOk = hudChip("OK", filledWhite = true) {
+            HapticHelper.heavy(this, it)
+            saveAndExit()
+        }
+
+        hudFullRow.addView(btnItems)
+        hudFullRow.addView(btnHide)
+        hudFullRow.addView(btnResetHud)
+        hudFullRow.addView(btnCancel)
+        hudFullRow.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+        hudFullRow.addView(btnFlipHud)
+        hudFullRow.addView(btnOk)
+        studioHud.addView(hudFullRow)
+
+        // Selected Item Context Bar
+        contextBar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(16).toFloat()
+                setColor(0xE60B0B0E.toInt())
+                setStroke(dp(1), 0x33FFFFFF)
+            }
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(6)
+            }
+        }
+
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(6) }
+        }
+        txtSelectedTitle = TextView(this).apply {
+            text = "DRAG ANY ITEM • TAP TO ADJUST"
+            textSize = 10f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleRow.addView(txtSelectedTitle)
+        btnModeNormal = hudChip("NORMAL", filledWhite = true) {
+            setSelectedAodMode(false)
+        }
+        btnModeAod = hudChip("AOD", filledWhite = false) {
+            setSelectedAodMode(true)
+        }
+        val btnCloseCtx = hudChip("✕", filledWhite = false) {
+            HapticHelper.tick(this, it)
+            selectElement(null)
+        }.apply { setPadding(dp(8), dp(3), dp(8), dp(3)) }
+        titleRow.addView(btnModeNormal)
+        titleRow.addView(btnModeAod)
+        titleRow.addView(btnCloseCtx)
+
+        // Per-item Brightness / Dullness control row (5% .. 100%)
+        val briRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(6) }
+        }
+        briRow.addView(TextView(this).apply {
+            text = "DIM"
+            textSize = 9.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setTextColor(0xFF90909A.toInt())
+        })
+        seekBrightness = SeekBar(this).apply {
+            max = 95 // 0 -> 5%, 95 -> 100%
+            progress = 95
+            isHapticFeedbackEnabled = false
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(0x38FFFFFF)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(6)
+                marginEnd = dp(6)
+            }
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (suppressBriSeek || !fromUser) return
+                    applySelectedBrightness((5 + progress) / 100f)
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {
+                    HapticHelper.tick(this@LockScreenPreviewActivity, sb)
+                }
+            })
+        }
+        txtBrightnessPct = TextView(this).apply {
+            text = "100%"
+            textSize = 10f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            minWidth = dp(38)
+            gravity = Gravity.END
+        }
+        briRow.addView(seekBrightness)
+        briRow.addView(txtBrightnessPct)
+
+        val toolsScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val toolsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        btnPrevClock = hudChip("< STYLE", filledWhite = false) {
+            cycleClockThemeInPreview(-1)
+        }
+        btnNextClock = hudChip("STYLE >", filledWhite = false) {
+            cycleClockThemeInPreview(1)
+        }
+        btnPickWidget = hudChip("PICK", filledWhite = true) {
+            val slot = if (selectedId == LockLayoutConfig.ELEM_WIDGET_1) 0 else 1
+            openWidgetPickerForPreviewSlot(slot)
+        }
+        btnWidgetShape = hudChip("SIZE: AUTO", filledWhite = false) {
+            cycleSelectedWidgetShape()
+        }
+        btnWMinus = hudChip("W-", filledWhite = false) {
+            adjustSelectedWidgetBox(-22, 0)
+        }
+        btnWPlus = hudChip("W+", filledWhite = false) {
+            adjustSelectedWidgetBox(22, 0)
+        }
+        btnHMinus = hudChip("H-", filledWhite = false) {
+            adjustSelectedWidgetBox(0, -20)
+        }
+        btnHPlus = hudChip("H+", filledWhite = false) {
+            adjustSelectedWidgetBox(0, 20)
+        }
+        btnScaleMinus = hudChip("-", filledWhite = false) {
+            adjustSelectedScale(-0.06f)
+        }
+        btnScalePlus = hudChip("+", filledWhite = false) {
+            adjustSelectedScale(0.06f)
+        }
+        btnCenterX = hudChip("CENTER", filledWhite = false) {
+            centerSelectedHorizontally()
+        }
+        btnRemoveElem = hudChip("REMOVE", filledWhite = false) {
+            removeSelectedElement()
+        }
+
+        toolsRow.addView(btnPrevClock)
+        toolsRow.addView(btnNextClock)
+        toolsRow.addView(btnPickWidget)
+        toolsRow.addView(btnWidgetShape)
+        toolsRow.addView(btnWMinus)
+        toolsRow.addView(btnWPlus)
+        toolsRow.addView(btnHMinus)
+        toolsRow.addView(btnHPlus)
+        toolsRow.addView(btnScaleMinus)
+        toolsRow.addView(btnScalePlus)
+        toolsRow.addView(btnCenterX)
+        toolsRow.addView(btnRemoveElem)
+        toolsScroll.addView(toolsRow)
+        contextBar.addView(titleRow)
+        contextBar.addView(briRow)
+        contextBar.addView(toolsScroll)
+        studioHud.addView(contextBar)
+
+        root.addView(studioHud)
+
+        hudCollapsedBtn = TextView(this).apply {
+            text = "STUDIO"
+            textSize = 10f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            setTextColor(Color.BLACK)
+            background = pillDrawable(Color.WHITE)
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            visibility = View.GONE
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.END
+            ).apply {
+                topMargin = dp(14)
+                marginEnd = dp(12)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@LockScreenPreviewActivity, it)
+                toggleHudCollapsed(false)
+            }
+        }
+        root.addView(hudCollapsedBtn)
+    }
+
+    private fun hudChip(label: String, filledWhite: Boolean, onClick: (View) -> Unit): TextView {
+        return TextView(this).apply {
+            text = label
+            textSize = 10f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.06f
+            gravity = Gravity.CENTER
+            setTextColor(if (filledWhite) Color.BLACK else 0xFFDCDCE2.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                if (filledWhite) {
+                    setColor(Color.WHITE)
+                } else {
+                    setColor(0xFF1A1A20.toInt())
+                    setStroke(dp(1), 0xFF34343C.toInt())
+                }
+            }
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginEnd = dp(4)
+            }
+            setOnClickListener(onClick)
+        }
+    }
+
+    private fun toggleHudCollapsed(collapse: Boolean) {
+        hudCollapsed = collapse
+        studioHud.visibility = if (collapse) View.GONE else View.VISIBLE
+        hudCollapsedBtn.visibility = if (collapse) View.VISIBLE else View.GONE
+        refreshSelectionBorders()
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun attachInnerPillSelector(pill: View?, innerId: String) {
+        if (pill == null) return
+        var downRawX = 0f
+        var downRawY = 0f
+        var moved = false
+        pill.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    moved = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!moved && (abs(ev.rawX - downRawX) > dp(6) || abs(ev.rawY - downRawY) > dp(6))) {
+                        moved = true
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (!moved) {
+                        HapticHelper.tick(this, v)
+                        selectElement(innerId)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun registerPreviewElement(id: String, view: View) {
+        elementViews[id] = view
+        var downRawX = 0f
+        var downRawY = 0f
+        var startLeft = 0
+        var startTop = 0
+        var moved = false
+        var wasSnappedCenter = false
+
+        view.setOnTouchListener { v, ev ->
+            val parentW = previewCanvas.width
+            val parentH = previewCanvas.height
+            if (parentW <= 0 || parentH <= 0) return@setOnTouchListener true
+
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                    selectElement(id)
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    startLeft = v.left
+                    startTop = v.top
+                    moved = false
+                    wasSnappedCenter = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = ev.rawX - downRawX
+                    val dy = ev.rawY - downRawY
+                    if (!moved && (abs(dx) > dp(4) || abs(dy) > dp(4))) {
+                        moved = true
+                    }
+                    if (moved) {
+                        if (studioHud.alpha > 0.5f) {
+                            studioHud.animate().alpha(0.22f).setDuration(140L).start()
+                        }
+                        val cfg = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+                        val padH = dp(8)
+                        val padTop = dp(10)
+                        val padBot = dp(8)
+                        val vw = v.width.coerceAtLeast(1)
+                        val vh = v.height.coerceAtLeast(1)
+                        val halfOverflowX = (((vw * cfg.scale) - vw) * 0.5f).coerceAtLeast(0f).toInt()
+                        val halfOverflowY = (((vh * cfg.scale) - vh) * 0.5f).coerceAtLeast(0f).toInt()
+                        val minLeft = padH + halfOverflowX
+                        val maxLeft = (parentW - padH - halfOverflowX - vw).coerceAtLeast(minLeft)
+                        val minTop = padTop + halfOverflowY
+                        val maxTop = (parentH - padBot - halfOverflowY - vh).coerceAtLeast(minTop)
+
+                        var targetLeft = (startLeft + dx).toInt().coerceIn(minLeft, maxLeft)
+                        val targetTop = (startTop + dy).toInt().coerceIn(minTop, maxTop)
+
+                        val centerTargetLeft = ((parentW - vw) / 2f).toInt().coerceIn(minLeft, maxLeft)
+                        val nearCenter = abs(targetLeft - centerTargetLeft) <= dp(10)
+                        if (nearCenter) {
+                            targetLeft = centerTargetLeft
+                            centerGuideV.visibility = View.VISIBLE
+                            if (!wasSnappedCenter) {
+                                HapticHelper.tick(this, v)
+                                wasSnappedCenter = true
+                            }
+                        } else {
+                            centerGuideV.visibility = View.GONE
+                            wasSnappedCenter = false
+                        }
+
+                        val availW = (maxLeft - minLeft).coerceAtLeast(1)
+                        val availH = (maxTop - minTop).coerceAtLeast(1)
+                        val fx = ((targetLeft - minLeft).toFloat() / availW.toFloat()).coerceIn(0f, 1f)
+                        val fy = ((targetTop - minTop).toFloat() / availH.toFloat()).coerceIn(0f, 1f)
+
+                        val cur = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+                        draftLayouts[id] = cur.copy(hasCustomPos = true, fracX = fx, fracY = fy)
+
+                        val lp = (v.layoutParams as? FrameLayout.LayoutParams)
+                            ?: FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.WRAP_CONTENT,
+                                FrameLayout.LayoutParams.WRAP_CONTENT
+                            )
+                        lp.gravity = Gravity.TOP or Gravity.START
+                        lp.leftMargin = targetLeft
+                        lp.topMargin = targetTop
+                        lp.rightMargin = 0
+                        lp.bottomMargin = 0
+                        lp.marginStart = targetLeft
+                        lp.marginEnd = 0
+                        v.layoutParams = lp
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    centerGuideV.visibility = View.GONE
+                    studioHud.animate().alpha(1f).setDuration(160L).start()
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    if (!moved) {
+                        HapticHelper.tick(this, v)
+                    } else if (!hudManualOverride) {
+                        dockHudForSelectedElement(id)
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    private fun selectElement(id: String?) {
+        selectedId = id
+        hudManualOverride = false
+        dockHudForSelectedElement(id)
+        refreshContextBar()
+        refreshSelectionBorders()
+    }
+
+    private fun dockHudForSelectedElement(id: String?) {
+        val ph = previewCanvas.height
+        hudDockedBottom = if (id == null) {
+            true
+        } else {
+            val v = when (id) {
+                LockLayoutConfig.INNER_ECO,
+                LockLayoutConfig.INNER_TIMER,
+                LockLayoutConfig.INNER_OUTPUT -> elementViews[LockLayoutConfig.ELEM_CARD]
+                else -> elementViews[id]
+            }
+            val cy = if (v != null && v.height > 0 && ph > 0) {
+                v.top + v.height / 2f
+            } else {
+                when (id) {
+                    LockLayoutConfig.ELEM_STAY_ON,
+                    LockLayoutConfig.ELEM_CLOCK,
+                    LockLayoutConfig.ELEM_MINI_CLOCK,
+                    LockLayoutConfig.ELEM_CARD,
+                    LockLayoutConfig.INNER_ECO,
+                    LockLayoutConfig.INNER_TIMER,
+                    LockLayoutConfig.INNER_OUTPUT -> 0f
+                    else -> ph.toFloat().coerceAtLeast(1f)
+                }
+            }
+            if (ph > 0) cy < ph * 0.52f else true
+        }
+        applyHudDockPosition()
+    }
+
+    private fun applyHudDockPosition() {
+        val lp = (studioHud.layoutParams as? FrameLayout.LayoutParams) ?: return
+        lp.gravity = if (hudDockedBottom) Gravity.BOTTOM else Gravity.TOP
+        lp.topMargin = if (hudDockedBottom) 0 else dp(12)
+        lp.bottomMargin = if (hudDockedBottom) dp(18) else 0
+        studioHud.layoutParams = lp
+    }
+
+    private fun refreshSelectionBorders() {
+        val cardInnerHighlight = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f
+            setColor(Color.TRANSPARENT)
+            setStroke(dp(2), 0xEEFFFFFF.toInt())
+        }
+        ecoPreviewBtn?.foreground = if (!hudCollapsed && selectedId == LockLayoutConfig.INNER_ECO) cardInnerHighlight else null
+        timerPreviewBtn?.foreground = if (!hudCollapsed && selectedId == LockLayoutConfig.INNER_TIMER) cardInnerHighlight else null
+        outputPreviewPill?.foreground = if (!hudCollapsed && selectedId == LockLayoutConfig.INNER_OUTPUT) cardInnerHighlight else null
+
+        elementViews.forEach { (id, v) ->
+            if (!hudCollapsed && id == selectedId && v.visibility == View.VISIBLE) {
+                val radiusDp = when (id) {
+                    LockLayoutConfig.ELEM_CARD, LockLayoutConfig.ELEM_MINI_CLOCK,
+                    LockLayoutConfig.ELEM_WIDGET_CALENDAR, LockLayoutConfig.ELEM_WIDGET_SCREENTIME -> 24
+                    LockLayoutConfig.ELEM_WIDGET_1, LockLayoutConfig.ELEM_WIDGET_2 -> 18
+                    LockLayoutConfig.ELEM_TORCH, LockLayoutConfig.ELEM_MUTE, LockLayoutConfig.ELEM_UNLOCK -> 99
+                    else -> 14
+                }
+                v.foreground = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(radiusDp).toFloat()
+                    setColor(Color.TRANSPARENT)
+                    setStroke(dp(2), 0xD8FFFFFF.toInt())
+                }
+            } else {
+                v.foreground = null
+            }
+        }
+    }
+
+    private fun refreshContextBar() {
+        val id = selectedId
+        if (id == null) {
+            contextBar.visibility = View.GONE
+            return
+        }
+        contextBar.visibility = View.VISIBLE
+        val isInner = LockLayoutConfig.isInnerId(id)
+        val alphaVal = when (id) {
+            LockLayoutConfig.INNER_ECO -> draftInnerToggles.ecoAlpha
+            LockLayoutConfig.INNER_TIMER -> draftInnerToggles.timerAlpha
+            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles.outputAlpha
+            else -> (draftLayouts[id]?.alpha ?: 1.0f)
+        }.coerceIn(0.05f, 1.0f)
+
+        val isAod = when (id) {
+            LockLayoutConfig.INNER_ECO -> draftInnerToggles.ecoAod
+            LockLayoutConfig.INNER_TIMER -> draftInnerToggles.timerAod
+            LockLayoutConfig.INNER_OUTPUT -> draftInnerToggles.outputAod
+            else -> draftLayouts[id]?.aodMode == true
+        }
+        styleChipSelected(btnModeNormal, !isAod)
+        styleChipSelected(btnModeAod, isAod)
+
+        val briPct = (alphaVal * 100f).toInt()
+        suppressBriSeek = true
+        seekBrightness.progress = (briPct - 5).coerceIn(0, 95)
+        suppressBriSeek = false
+        txtBrightnessPct.text = "$briPct%"
+
+        if (isInner) {
+            val enabledNow = when (id) {
+                LockLayoutConfig.INNER_ECO -> draftInnerToggles.showPowerSaver
+                LockLayoutConfig.INNER_TIMER -> draftInnerToggles.showSleepTimer
+                else -> draftInnerToggles.showOutputPill
+            }
+            txtSelectedTitle.text = "${LockLayoutConfig.displayName(id)} • ${if (enabledNow) "ON" else "OFF"}"
+            btnPrevClock.visibility = View.GONE
+            btnNextClock.visibility = View.GONE
+            btnPickWidget.visibility = View.GONE
+            btnWidgetShape.visibility = View.GONE
+            btnWMinus.visibility = View.GONE
+            btnWPlus.visibility = View.GONE
+            btnHMinus.visibility = View.GONE
+            btnHPlus.visibility = View.GONE
+            btnScaleMinus.visibility = View.GONE
+            btnScalePlus.visibility = View.GONE
+            btnCenterX.visibility = View.GONE
+            btnRemoveElem.text = if (enabledNow) "HIDE ICON" else "SHOW ICON"
+            return
+        }
+
+        btnScaleMinus.visibility = View.VISIBLE
+        btnScalePlus.visibility = View.VISIBLE
+        btnCenterX.visibility = View.VISIBLE
+        btnRemoveElem.text = "REMOVE"
+
+        val cfg = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+        val pct = (cfg.scale * 100).toInt()
+        val clockName = if (id == LockLayoutConfig.ELEM_CLOCK) {
+            val themes = LockLayoutConfig.clockThemes()
+            " • ${themes[draftClockTheme.mod(themes.size)].name.uppercase()}"
+        } else {
+            ""
+        }
+        val modeTag = if (isAod) "AOD" else "NORMAL"
+        txtSelectedTitle.text = "${LockLayoutConfig.displayName(id)}$clockName • $modeTag • $pct%"
+
+        val isClock = (id == LockLayoutConfig.ELEM_CLOCK)
+        val isExternalWidget = (id == LockLayoutConfig.ELEM_WIDGET_1 || id == LockLayoutConfig.ELEM_WIDGET_2)
+        val isAnyResizableWidget = LockLayoutConfig.isResizableWidgetId(id)
+        btnPrevClock.visibility = if (isClock) View.VISIBLE else View.GONE
+        btnNextClock.visibility = if (isClock) View.VISIBLE else View.GONE
+        btnPickWidget.visibility = if (isExternalWidget) View.VISIBLE else View.GONE
+        btnWidgetShape.visibility = if (isExternalWidget) View.VISIBLE else View.GONE
+        btnWMinus.visibility = if (isAnyResizableWidget) View.VISIBLE else View.GONE
+        btnWPlus.visibility = if (isAnyResizableWidget) View.VISIBLE else View.GONE
+        btnHMinus.visibility = if (isAnyResizableWidget) View.VISIBLE else View.GONE
+        btnHPlus.visibility = if (isAnyResizableWidget) View.VISIBLE else View.GONE
+        if (isExternalWidget) {
+            btnWidgetShape.text = if (cfg.widthDp > 0 || cfg.heightDp > 0) "SIZE: RESET" else LockLayoutConfig.shapeLabel(cfg.widgetShape)
+        }
+    }
+
+    private fun styleChipSelected(chip: TextView, selected: Boolean) {
+        chip.setTextColor(if (selected) Color.BLACK else 0xFFDCDCE2.toInt())
+        chip.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f
+            if (selected) {
+                setColor(Color.WHITE)
+            } else {
+                setColor(0xFF1A1A20.toInt())
+                setStroke(dp(1), 0xFF34343C.toInt())
+            }
+        }
+    }
+
+    private fun setSelectedAodMode(enableAod: Boolean) {
+        val id = selectedId ?: return
+        HapticHelper.click(this, studioHud)
+        when (id) {
+            LockLayoutConfig.INNER_ECO -> {
+                val curBri = draftInnerToggles.ecoAlpha
+                val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
+                draftInnerToggles = draftInnerToggles.copy(ecoAod = enableAod, ecoAlpha = nextBri)
+            }
+            LockLayoutConfig.INNER_TIMER -> {
+                val curBri = draftInnerToggles.timerAlpha
+                val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
+                draftInnerToggles = draftInnerToggles.copy(timerAod = enableAod, timerAlpha = nextBri)
+            }
+            LockLayoutConfig.INNER_OUTPUT -> {
+                val curBri = draftInnerToggles.outputAlpha
+                val nextBri = if (enableAod) curBri.coerceAtMost(0.32f) else if (curBri < 0.45f) 1.0f else curBri
+                draftInnerToggles = draftInnerToggles.copy(outputAod = enableAod, outputAlpha = nextBri)
+            }
+            else -> {
+                val cur = draftLayouts[id] ?: return
+                val nextBri = if (enableAod) cur.alpha.coerceAtMost(0.32f) else if (cur.alpha < 0.45f) 1.0f else cur.alpha
+                draftLayouts[id] = cur.copy(aodMode = enableAod, alpha = nextBri)
+            }
+        }
+        refreshAllDraftViews()
+    }
+
+    private fun applySelectedBrightness(alpha: Float) {
+        val id = selectedId ?: return
+        val clamped = alpha.coerceIn(0.05f, 1.0f)
+        val pct = (clamped * 100f).toInt()
+        txtBrightnessPct.text = "$pct%"
+        when (id) {
+            LockLayoutConfig.INNER_ECO -> {
+                draftInnerToggles = draftInnerToggles.copy(ecoAlpha = clamped)
+                ecoPreviewBtn?.alpha = clamped
+            }
+            LockLayoutConfig.INNER_TIMER -> {
+                draftInnerToggles = draftInnerToggles.copy(timerAlpha = clamped)
+                timerPreviewBtn?.alpha = clamped
+            }
+            LockLayoutConfig.INNER_OUTPUT -> {
+                draftInnerToggles = draftInnerToggles.copy(outputAlpha = clamped)
+                outputPreviewPill?.alpha = clamped
+            }
+            else -> {
+                val cur = draftLayouts[id] ?: return
+                draftLayouts[id] = cur.copy(alpha = clamped)
+                elementViews[id]?.alpha = clamped
+            }
+        }
+    }
+
+    private fun adjustSelectedWidgetBox(deltaWdp: Int, deltaHdp: Int) {
+        val id = selectedId ?: return
+        if (!LockLayoutConfig.isResizableWidgetId(id)) return
+        val v = elementViews[id] ?: return
+        val cur = draftLayouts[id] ?: return
+        val d = resources.displayMetrics.density
+        val curWdp = if (cur.widthDp > 0) cur.widthDp else ((v.width.takeIf { it > 0 } ?: dp(164)) / d).toInt()
+        val curHdp = if (cur.heightDp > 0) cur.heightDp else ((v.height.takeIf { it > 0 } ?: dp(156)) / d).toInt()
+        val maxWdp = ((resources.displayMetrics.widthPixels - dp(16)) / d).toInt().coerceAtLeast(160)
+        val maxHdp = ((resources.displayMetrics.heightPixels * 0.55f) / d).toInt().coerceAtLeast(160)
+        val nextWdp = (curWdp + deltaWdp).coerceIn(92, maxWdp)
+        val nextHdp = (curHdp + deltaHdp).coerceIn(76, maxHdp)
+        draftLayouts[id] = cur.copy(widthDp = nextWdp, heightDp = nextHdp)
+        HapticHelper.tick(this, studioHud)
+
+        if (id == LockLayoutConfig.ELEM_WIDGET_1) {
+            (v as? FrameLayout)?.let { rebuildWidgetSlotLayout(it, 0) }
+        } else if (id == LockLayoutConfig.ELEM_WIDGET_2) {
+            (v as? FrameLayout)?.let { rebuildWidgetSlotLayout(it, 1) }
+        } else {
+            val lp = (v.layoutParams as? FrameLayout.LayoutParams)
+                ?: FrameLayout.LayoutParams(dp(nextWdp), dp(nextHdp), Gravity.TOP or Gravity.START)
+            lp.width = dp(nextWdp)
+            lp.height = dp(nextHdp)
+            v.layoutParams = lp
+        }
+        refreshAllDraftViews()
+    }
+
+    private fun cycleSelectedWidgetShape() {
+        val id = selectedId ?: return
+        val slot = if (id == LockLayoutConfig.ELEM_WIDGET_1) 0 else if (id == LockLayoutConfig.ELEM_WIDGET_2) 1 else return
+        val cur = draftLayouts[id] ?: return
+        val nextCfg = if (cur.widthDp > 0 || cur.heightDp > 0) {
+            cur.copy(widthDp = 0, heightDp = 0, widgetShape = LockLayoutConfig.SHAPE_AUTO)
+        } else {
+            cur.copy(widgetShape = (cur.widgetShape + 1) % 4, widthDp = 0, heightDp = 0)
+        }
+        draftLayouts[id] = nextCfg
+        HapticHelper.click(this, studioHud)
+        (elementViews[id] as? FrameLayout)?.let { wrapper ->
+            rebuildWidgetSlotLayout(wrapper, slot)
+        }
+        refreshAllDraftViews()
+    }
+
+    private fun cycleClockThemeInPreview(delta: Int) {
+        val themes = LockLayoutConfig.clockThemes()
+        draftClockTheme = (draftClockTheme + delta).mod(themes.size)
+        HapticHelper.tick(this, studioHud)
+        lastAppliedTheme = -1
+        renderClockPreview()
+        refreshContextBar()
+    }
+
+    private fun adjustSelectedScale(delta: Float) {
+        val id = selectedId ?: return
+        val cur = draftLayouts[id] ?: return
+        val nextScale = (cur.scale + delta).coerceIn(0.60f, 1.45f)
+        draftLayouts[id] = cur.copy(scale = nextScale)
+        HapticHelper.tick(this, studioHud)
+        elementViews[id]?.apply {
+            scaleX = nextScale
+            scaleY = nextScale
+        }
+        refreshContextBar()
+    }
+
+    private fun centerSelectedHorizontally() {
+        val id = selectedId ?: return
+        val v = elementViews[id] ?: return
+        val cur = draftLayouts[id] ?: return
+        val pw = previewCanvas.width
+        val vw = v.width
+        if (pw <= 0 || vw <= 0) return
+
+        val padH = dp(8)
+        val minLeft = padH
+        val maxLeft = (pw - padH - vw).coerceAtLeast(minLeft)
+        val targetLeft = ((pw - vw) / 2f).toInt().coerceIn(minLeft, maxLeft)
+        val availW = (maxLeft - minLeft).coerceAtLeast(1)
+        val fx = ((targetLeft - minLeft).toFloat() / availW.toFloat()).coerceIn(0f, 1f)
+
+        val padTop = dp(10)
+        val padBot = dp(8)
+        val minTop = padTop
+        val maxTop = (previewCanvas.height - padBot - v.height).coerceAtLeast(minTop)
+        val curTop = v.top.coerceIn(minTop, maxTop)
+        val availH = (maxTop - minTop).coerceAtLeast(1)
+        val fy = if (cur.hasCustomPos) cur.fracY else ((curTop - minTop).toFloat() / availH.toFloat()).coerceIn(0f, 1f)
+
+        draftLayouts[id] = cur.copy(hasCustomPos = true, fracX = fx, fracY = fy)
+        val lp = (v.layoutParams as? FrameLayout.LayoutParams)
+            ?: FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+        lp.gravity = Gravity.TOP or Gravity.START
+        lp.leftMargin = targetLeft
+        lp.topMargin = curTop
+        lp.rightMargin = 0
+        lp.bottomMargin = 0
+        lp.marginStart = targetLeft
+        lp.marginEnd = 0
+        v.layoutParams = lp
+        HapticHelper.click(this, v)
+    }
+
+    private fun removeSelectedElement() {
+        val id = selectedId ?: return
+        HapticHelper.click(this, studioHud)
+        when (id) {
+            LockLayoutConfig.INNER_ECO -> {
+                draftInnerToggles = draftInnerToggles.copy(showPowerSaver = !draftInnerToggles.showPowerSaver)
+                refreshAllDraftViews()
+                return
+            }
+            LockLayoutConfig.INNER_TIMER -> {
+                draftInnerToggles = draftInnerToggles.copy(showSleepTimer = !draftInnerToggles.showSleepTimer)
+                refreshAllDraftViews()
+                return
+            }
+            LockLayoutConfig.INNER_OUTPUT -> {
+                draftInnerToggles = draftInnerToggles.copy(showOutputPill = !draftInnerToggles.showOutputPill)
+                refreshAllDraftViews()
+                return
+            }
+        }
+        val cur = draftLayouts[id] ?: return
+        draftLayouts[id] = cur.copy(enabled = false)
+        if (id == LockLayoutConfig.ELEM_WIDGET_1) LockWidgetHost.clearSlot(this, 0)
+        if (id == LockLayoutConfig.ELEM_WIDGET_2) LockWidgetHost.clearSlot(this, 1)
+        refreshAllDraftViews()
+        selectedId = LockLayoutConfig.ALL_ELEMENTS.firstOrNull { draftLayouts[it]?.enabled == true }
+        refreshContextBar()
+        refreshSelectionBorders()
+    }
+
+    private fun resetDraftToDefault() {
+        draftClockTheme = 0
+        draftInnerToggles = LockLayoutConfig.CardInnerToggles()
+        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+            draftLayouts[id] = LockLayoutConfig.ElementLayout()
+        }
+        // Restore default positioning cleanly by recreating activity canvas state
+        lastAppliedTheme = -1
+        lastClockKey = ""
+        LockLayoutConfig.resetAll(this)
+        WidgetState.setClockTheme(this, 0)
+        recreate()
+    }
+
+    private fun saveAndExit() {
+        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+            val cfg = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+            LockLayoutConfig.saveElement(this, id, cfg)
+        }
+        LockLayoutConfig.saveCardInnerToggles(this, draftInnerToggles)
+        WidgetState.setClockTheme(this, draftClockTheme)
+        finish()
+    }
+
+    private fun renderClockPreview() {
+        val now = Date()
+        val (k, t) = LockLayoutConfig.renderClockViews(
+            context = this,
+            themeIndex = draftClockTheme,
+            now = now,
+            lastKey = lastClockKey,
+            lastAppliedTheme = lastAppliedTheme,
+            imgDateDots = imgClockDateDots,
+            txtDate = txtClockDate,
+            imgTimeDots = imgClockTimeDots,
+            txtTime = txtClockTime
+        )
+        lastClockKey = k
+        lastAppliedTheme = t
+
+        val miniAod = draftLayouts[LockLayoutConfig.ELEM_MINI_CLOCK]?.aodMode == true
+        miniClockWidget?.let { NothingWidgetsFactory.updateMiniClockWidget(it, now, miniAod) }
+        val calAod = draftLayouts[LockLayoutConfig.ELEM_WIDGET_CALENDAR]?.aodMode == true
+        calendarWidget?.let { NothingWidgetsFactory.updateCalendarWidget(it, now, calAod) }
+        val stAod = draftLayouts[LockLayoutConfig.ELEM_WIDGET_SCREENTIME]?.aodMode == true
+        screenTimeWidget?.let { NothingWidgetsFactory.updateScreenTimeWidget(this, it, stAod) }
+    }
+
+    private fun refreshAllDraftViews() {
+        renderClockPreview()
+        val cardCfg = draftLayouts[LockLayoutConfig.ELEM_CARD] ?: LockLayoutConfig.ElementLayout()
+        cardPreviewContainer?.background = if (cardCfg.aodMode) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(Color.BLACK)
+                setStroke(dp(1), 0x36FFFFFF)
+            }
+        } else {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(0xFF141414.toInt())
+            }
+        }
+        cardBackdropImg?.visibility = if (cardCfg.aodMode) View.GONE else View.VISIBLE
+        cardAlbumImg?.alpha = if (cardCfg.aodMode) 0.45f else 1f
+
+        timerPreviewBtn?.visibility = if (draftInnerToggles.showSleepTimer) View.VISIBLE else View.GONE
+        timerPreviewBtn?.alpha = draftInnerToggles.timerAlpha
+        timerPreviewBtn?.background = if (draftInnerToggles.timerAod) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.BLACK)
+                setStroke(dp(1), 0x44FFFFFF)
+            }
+        } else {
+            pillDrawable(0x33FFFFFF)
+        }
+        ecoPreviewBtn?.visibility = if (draftInnerToggles.showPowerSaver) View.VISIBLE else View.GONE
+        ecoPreviewBtn?.alpha = draftInnerToggles.ecoAlpha
+        ecoPreviewBtn?.background = if (draftInnerToggles.ecoAod) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.BLACK)
+                setStroke(dp(1), 0x44FFFFFF)
+            }
+        } else {
+            pillDrawable(0x2EFFFFFF)
+        }
+        outputPreviewPill?.visibility = if (draftInnerToggles.showOutputPill) View.VISIBLE else View.GONE
+        outputPreviewPill?.alpha = draftInnerToggles.outputAlpha
+        outputPreviewPill?.background = if (draftInnerToggles.outputAod) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.BLACK)
+                setStroke(dp(1), 0x44FFFFFF)
+            }
+        } else {
+            pillDrawable(0x33FFFFFF)
+        }
+
+        val torchAod = draftLayouts[LockLayoutConfig.ELEM_TORCH]?.aodMode == true
+        torchPreviewRef?.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (torchAod) Color.BLACK else 0xFF16161B.toInt())
+            setStroke(dp(1), if (torchAod) 0x48FFFFFF else 0x33FFFFFF)
+        }
+        val muteAod = draftLayouts[LockLayoutConfig.ELEM_MUTE]?.aodMode == true
+        mutePreviewRef?.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (muteAod) Color.BLACK else 0xFF16161B.toInt())
+            setStroke(dp(1), if (muteAod) 0x48FFFFFF else 0x33FFFFFF)
+        }
+
+        previewCanvas.post {
+            val pw = previewCanvas.width
+            val ph = previewCanvas.height
+            LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+                val v = elementViews[id] ?: return@forEach
+                val cfg = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+                if ((id == LockLayoutConfig.ELEM_MINI_CLOCK ||
+                        id == LockLayoutConfig.ELEM_WIDGET_CALENDAR ||
+                        id == LockLayoutConfig.ELEM_WIDGET_SCREENTIME) &&
+                    cfg.widthDp > 0 && cfg.heightDp > 0
+                ) {
+                    val lp = v.layoutParams as? FrameLayout.LayoutParams
+                    if (lp != null && (lp.width != dp(cfg.widthDp) || lp.height != dp(cfg.heightDp))) {
+                        lp.width = dp(cfg.widthDp)
+                        lp.height = dp(cfg.heightDp)
+                        v.layoutParams = lp
+                    }
+                }
+                val shouldShow = cfg.enabled
+                v.visibility = if (shouldShow) View.VISIBLE else View.GONE
+                LockLayoutConfig.applyElementPositionAndScale(
+                    view = v,
+                    cfg = cfg,
+                    parentW = pw,
+                    parentH = ph,
+                    padH = dp(8),
+                    padTop = dp(10),
+                    padBottom = dp(8)
+                )
+            }
+            dockHudForSelectedElement(selectedId)
+            refreshSelectionBorders()
+            refreshContextBar()
+        }
+    }
+
+    private fun openItemsChecklistDialog() {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        card.addView(TextView(this).apply {
+            text = "LOCK SCREEN ITEMS & BRIGHTNESS"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(12) }
+        })
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.52f).toInt()
+            ).apply { bottomMargin = dp(14) }
+        }
+        val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        fun addItemRow(
+            title: String,
+            checked: Boolean,
+            briPct: Int,
+            extraBtnLabel: String? = null,
+            onExtraBtn: (() -> Unit)? = null,
+            onToggle: () -> Unit,
+            onEdit: () -> Unit
+        ) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
+                    setColor(if (checked) 0xFF15151A.toInt() else 0xFF0E0E12.toInt())
+                    setStroke(dp(1), if (checked) 0x66FFFFFF else 0xFF26262E.toInt())
+                }
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+            }
+            row.addView(TextView(this).apply {
+                text = if (checked) "[ON]  $title\n       BRI $briPct%" else "[OFF] $title"
+                textSize = 11f
+                typeface = Typeface.create(Typeface.MONOSPACE, if (checked) Typeface.BOLD else Typeface.NORMAL)
+                setTextColor(if (checked) Color.WHITE else 0xFF8A8A94.toInt())
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener {
+                    HapticHelper.tick(this@LockScreenPreviewActivity, it)
+                    dialog.dismiss()
+                    onToggle()
+                }
+            })
+            if (extraBtnLabel != null && onExtraBtn != null) {
+                row.addView(hudChip(extraBtnLabel, filledWhite = false) {
+                    HapticHelper.tick(this@LockScreenPreviewActivity, it)
+                    dialog.dismiss()
+                    onExtraBtn()
+                })
+            }
+            row.addView(hudChip("DIM/EDIT", filledWhite = checked) {
+                HapticHelper.tick(this@LockScreenPreviewActivity, it)
+                dialog.dismiss()
+                onEdit()
+            })
+            listCol.addView(row)
+        }
+
+        val themes = LockLayoutConfig.clockThemes()
+        val curThemeName = themes[draftClockTheme.mod(themes.size)].name.uppercase()
+        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+            val cur = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+            val modeText = if (cur.aodMode) " • AOD" else ""
+            val label = if (id == LockLayoutConfig.ELEM_CLOCK) {
+                "${LockLayoutConfig.displayName(id)} ($curThemeName)$modeText"
+            } else {
+                "${LockLayoutConfig.displayName(id)}$modeText"
+            }
+            val extraLabel = when {
+                id == LockLayoutConfig.ELEM_CLOCK -> "STYLE"
+                id == LockLayoutConfig.ELEM_WIDGET_SCREENTIME && !NothingWidgetsFactory.hasUsageStatsPermission(this) -> "ALLOW"
+                else -> null
+            }
+            val extraAction: (() -> Unit)? = when {
+                id == LockLayoutConfig.ELEM_CLOCK -> { { openClockStylePickerDialog() } }
+                id == LockLayoutConfig.ELEM_WIDGET_SCREENTIME && !NothingWidgetsFactory.hasUsageStatsPermission(this) -> {
+                    {
+                        runCatching {
+                            startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        }
+                    }
+                }
+                else -> null
+            }
+
+            addItemRow(
+                title = label,
+                checked = cur.enabled,
+                briPct = (cur.alpha * 100).toInt(),
+                extraBtnLabel = extraLabel,
+                onExtraBtn = extraAction,
+                onToggle = {
+                    val next = !cur.enabled
+                    draftLayouts[id] = cur.copy(enabled = next)
+                    if (next) selectElement(id)
+                    refreshAllDraftViews()
+                },
+                onEdit = {
+                    if (!cur.enabled) draftLayouts[id] = cur.copy(enabled = true)
+                    selectElement(id)
+                    refreshAllDraftViews()
+                }
+            )
+        }
+
+        addItemRow(
+            title = LockLayoutConfig.displayName(LockLayoutConfig.INNER_ECO),
+            checked = draftInnerToggles.showPowerSaver,
+            briPct = (draftInnerToggles.ecoAlpha * 100).toInt(),
+            onToggle = {
+                draftInnerToggles = draftInnerToggles.copy(showPowerSaver = !draftInnerToggles.showPowerSaver)
+                refreshAllDraftViews()
+            },
+            onEdit = {
+                draftInnerToggles = draftInnerToggles.copy(showPowerSaver = true)
+                selectElement(LockLayoutConfig.INNER_ECO)
+                refreshAllDraftViews()
+            }
+        )
+        addItemRow(
+            title = LockLayoutConfig.displayName(LockLayoutConfig.INNER_TIMER),
+            checked = draftInnerToggles.showSleepTimer,
+            briPct = (draftInnerToggles.timerAlpha * 100).toInt(),
+            onToggle = {
+                draftInnerToggles = draftInnerToggles.copy(showSleepTimer = !draftInnerToggles.showSleepTimer)
+                refreshAllDraftViews()
+            },
+            onEdit = {
+                draftInnerToggles = draftInnerToggles.copy(showSleepTimer = true)
+                selectElement(LockLayoutConfig.INNER_TIMER)
+                refreshAllDraftViews()
+            }
+        )
+        addItemRow(
+            title = LockLayoutConfig.displayName(LockLayoutConfig.INNER_OUTPUT),
+            checked = draftInnerToggles.showOutputPill,
+            briPct = (draftInnerToggles.outputAlpha * 100).toInt(),
+            onToggle = {
+                draftInnerToggles = draftInnerToggles.copy(showOutputPill = !draftInnerToggles.showOutputPill)
+                refreshAllDraftViews()
+            },
+            onEdit = {
+                draftInnerToggles = draftInnerToggles.copy(showOutputPill = true)
+                selectElement(LockLayoutConfig.INNER_OUTPUT)
+                refreshAllDraftViews()
+            }
+        )
+
+        scroll.addView(listCol)
+        card.addView(scroll)
+        card.addView(TextView(this).apply {
+            text = "DONE"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = pillDrawable(Color.WHITE)
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            setOnClickListener {
+                HapticHelper.click(this@LockScreenPreviewActivity, it)
+                dialog.dismiss()
+            }
+        })
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun openClockStylePickerDialog() {
+        val themes = LockLayoutConfig.clockThemes()
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        card.addView(TextView(this).apply {
+            text = "SELECT CLOCK STYLE"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+        })
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.48f).toInt()
+            )
+        }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        themes.forEachIndexed { idx, spec ->
+            val selected = idx == draftClockTheme.mod(themes.size)
+            col.addView(TextView(this).apply {
+                text = "${if (selected) "● " else "○ "}${idx + 1}. ${spec.name.uppercase()}"
+                textSize = 12f
+                typeface = Typeface.create(Typeface.MONOSPACE, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                setTextColor(if (selected) Color.BLACK else Color.WHITE)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
+                    setColor(if (selected) Color.WHITE else 0xFF141418.toInt())
+                    if (!selected) setStroke(dp(1), 0xFF282830.toInt())
+                }
+                setPadding(dp(12), dp(11), dp(12), dp(11))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(8) }
+                setOnClickListener {
+                    HapticHelper.tick(this@LockScreenPreviewActivity, it)
+                    draftClockTheme = idx
+                    val curClock = draftLayouts[LockLayoutConfig.ELEM_CLOCK] ?: LockLayoutConfig.ElementLayout()
+                    draftLayouts[LockLayoutConfig.ELEM_CLOCK] = curClock.copy(enabled = true)
+                    lastAppliedTheme = -1
+                    dialog.dismiss()
+                    selectElement(LockLayoutConfig.ELEM_CLOCK)
+                    refreshAllDraftViews()
+                }
+            })
+        }
+        scroll.addView(col)
+        card.addView(scroll)
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.86f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun openWidgetPickerForPreviewSlot(slot: Int) {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(22).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        card.addView(TextView(this).apply {
+            text = "PICK WIDGET FOR SLOT ${slot + 1}"
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.12f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+        })
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.heightPixels * 0.45f).toInt()
+            ).apply { bottomMargin = dp(12) }
+        }
+        val listCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        listCol.addView(TextView(this).apply {
+            text = "LOADING WIDGETS..."
+            textSize = 11.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            setTextColor(0xFF9A9AA2.toInt())
+            setPadding(dp(8), dp(16), dp(8), dp(16))
+        })
+        scroll.addView(listCol)
+        card.addView(scroll)
+
+        LockWidgetHost.loadAvailableWidgetsAsync(this) { entries ->
+            if (!dialog.isShowing) return@loadAvailableWidgetsAsync
+            listCol.removeAllViews()
+            entries.forEach { entry ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(14).toFloat()
+                        setColor(0xFF131317.toInt())
+                        setStroke(dp(1), if (entry.isNothingApp) 0x55FFFFFF else 0xFF25252D.toInt())
+                    }
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(8) }
+                    setOnClickListener {
+                        HapticHelper.click(this@LockScreenPreviewActivity, it)
+                        dialog.dismiss()
+                        bindPreviewSlotProvider(slot, entry.info)
+                    }
+                }
+                val icon = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(10) }
+                }
+                val densityDpi = resources.displayMetrics.densityDpi
+                val pInfo = entry.info
+                val pkg = pInfo.provider.packageName
+                kotlin.concurrent.thread {
+                    val dr = runCatching { pInfo.loadIcon(applicationContext, densityDpi) }.getOrNull()
+                        ?: runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull()
+                    if (dr != null) {
+                        icon.post { icon.setImageDrawable(dr) }
+                    }
+                }
+                val col = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                col.addView(TextView(this).apply {
+                    text = entry.label
+                    textSize = 12f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                col.addView(TextView(this).apply {
+                    text = "${entry.appName.uppercase()} • ${entry.info.minWidth}x${entry.info.minHeight}dp"
+                    textSize = 10f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+                    setTextColor(0xFF8C8C94.toInt())
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                row.addView(icon)
+                row.addView(col)
+                listCol.addView(row)
+            }
+        }
+
+        val btnRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        btnRow.addView(TextView(this).apply {
+            text = "SYSTEM PICKER"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(0xFFD0D0D8.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF141418.toInt())
+                setStroke(dp(1), 0xFF32323A.toInt())
+            }
+            setPadding(dp(8), dp(11), dp(8), dp(11))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f).apply { marginEnd = dp(8) }
+            setOnClickListener {
+                HapticHelper.click(this@LockScreenPreviewActivity, it)
+                dialog.dismiss()
+                val host = widgetHost ?: return@setOnClickListener
+                val wid = host.allocateAppWidgetId()
+                pendingSlot = slot
+                pendingWidgetId = wid
+                pendingProvider = null
+                systemPickLauncher.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
+                })
+            }
+        })
+        btnRow.addView(TextView(this).apply {
+            text = "CLOSE"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = pillDrawable(Color.WHITE)
+            setPadding(dp(8), dp(11), dp(8), dp(11))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener {
+                HapticHelper.tick(this@LockScreenPreviewActivity, it)
+                dialog.dismiss()
+            }
+        })
+        card.addView(btnRow)
+
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.show()
+    }
+
+    private fun bindPreviewSlotProvider(slot: Int, info: AppWidgetProviderInfo) {
+        val host = widgetHost ?: return
+        val awm = AppWidgetManager.getInstance(this)
+        val wid = host.allocateAppWidgetId()
+        pendingSlot = slot
+        pendingWidgetId = wid
+        pendingProvider = info
+        val allowed = runCatching {
+            awm.bindAppWidgetIdIfAllowed(wid, info.profile, info.provider, null)
+        }.getOrElse {
+            runCatching { awm.bindAppWidgetIdIfAllowed(wid, info.provider) }.getOrDefault(false)
+        }
+        if (allowed) {
+            proceedAfterBind(slot, wid, info)
+        } else {
+            bindWidgetLauncher.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile)
+            })
+        }
+    }
+
+    private fun proceedAfterBind(slot: Int, widgetId: Int, info: AppWidgetProviderInfo?) {
+        val cfg = info?.configure
+        if (cfg != null) {
+            runCatching {
+                widgetHost?.startAppWidgetConfigureActivityForResult(
+                    this,
+                    widgetId,
+                    0,
+                    REQ_CONFIG_PREVIEW_WIDGET,
+                    null
+                )
+            }.onFailure {
+                commitSlotWidgetInPreview(slot, widgetId)
+                resetPendingBind()
+            }
+        } else {
+            commitSlotWidgetInPreview(slot, widgetId)
+            resetPendingBind()
+        }
+    }
+
+    private fun commitSlotWidgetInPreview(slot: Int, widgetId: Int) {
+        LockWidgetHost.setSlotWidgetId(this, slot, widgetId)
+        val id = if (slot == 0) LockLayoutConfig.ELEM_WIDGET_1 else LockLayoutConfig.ELEM_WIDGET_2
+        val cur = draftLayouts[id] ?: LockLayoutConfig.ElementLayout()
+        draftLayouts[id] = cur.copy(enabled = true)
+        (elementViews[id] as? FrameLayout)?.let { wrapper ->
+            rebuildWidgetSlotLayout(wrapper, slot)
+        }
+        selectElement(id)
+        refreshAllDraftViews()
+    }
+
+    private fun resetPendingBind() {
+        pendingSlot = -1
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        pendingProvider = null
+    }
+
+    private fun pillDrawable(color: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f
+            setColor(color)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val REQ_CONFIG_PREVIEW_WIDGET = 7204
+    }
+}

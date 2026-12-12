@@ -87,6 +87,7 @@ class MusicWidgetProvider : AppWidgetProvider() {
 
             ACTION_VOL_UP -> {
                 HapticHelper.tick(context)
+                invalidateRouteCaches()
                 audioManager.adjustStreamVolume(
                     AudioManager.STREAM_MUSIC,
                     AudioManager.ADJUST_RAISE,
@@ -97,6 +98,7 @@ class MusicWidgetProvider : AppWidgetProvider() {
 
             ACTION_VOL_DOWN -> {
                 HapticHelper.tick(context)
+                invalidateRouteCaches()
                 audioManager.adjustStreamVolume(
                     AudioManager.STREAM_MUSIC,
                     AudioManager.ADJUST_LOWER,
@@ -107,6 +109,7 @@ class MusicWidgetProvider : AppWidgetProvider() {
 
             ACTION_VOL_SET -> {
                 HapticHelper.tick(context)
+                invalidateRouteCaches()
                 val percent = intent.getIntExtra(EXTRA_VOL_PERCENT, 50)
                 val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                 val target = ((percent / 100f) * max).toInt().coerceIn(0, max)
@@ -220,6 +223,7 @@ class MusicWidgetProvider : AppWidgetProvider() {
             "android.media.VOLUME_CHANGED_ACTION",
             "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED",
             "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" -> {
+                invalidateRouteCaches()
                 updateAllWidgets(context)
             }
         }
@@ -317,27 +321,74 @@ class MusicWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        const val ACTION_PREV = "com.schusan.nothingmusicplayer.ACTION_PREV"
-        const val ACTION_PLAY_PAUSE = "com.schusan.nothingmusicplayer.ACTION_PLAY_PAUSE"
-        const val ACTION_NEXT = "com.schusan.nothingmusicplayer.ACTION_NEXT"
-        const val ACTION_VOL_UP = "com.schusan.nothingmusicplayer.ACTION_VOL_UP"
-        const val ACTION_VOL_DOWN = "com.schusan.nothingmusicplayer.ACTION_VOL_DOWN"
-        const val ACTION_VOL_SET = "com.schusan.nothingmusicplayer.ACTION_VOL_SET"
-        const val ACTION_TIMER_TOGGLE = "com.schusan.nothingmusicplayer.ACTION_TIMER_TOGGLE"
-        const val ACTION_TIMER_MINUS = "com.schusan.nothingmusicplayer.ACTION_TIMER_MINUS"
-        const val ACTION_TIMER_PLUS = "com.schusan.nothingmusicplayer.ACTION_TIMER_PLUS"
-        const val ACTION_TIMER_REVERT = "com.schusan.nothingmusicplayer.ACTION_TIMER_REVERT"
-        const val ACTION_TIMER_EXPIRED = "com.schusan.nothingmusicplayer.ACTION_TIMER_EXPIRED"
-        const val ACTION_OUTPUT_SWITCH = "com.schusan.nothingmusicplayer.ACTION_OUTPUT_SWITCH"
-        const val ACTION_OPEN_PLAYER = "com.schusan.nothingmusicplayer.ACTION_OPEN_PLAYER"
-        const val ACTION_TOGGLE_ECO = "com.schusan.nothingmusicplayer.ACTION_TOGGLE_ECO"
+        const val ACTION_PREV = "com.personal.nothingmusicwidget.ACTION_PREV"
+        const val ACTION_PLAY_PAUSE = "com.personal.nothingmusicwidget.ACTION_PLAY_PAUSE"
+        const val ACTION_NEXT = "com.personal.nothingmusicwidget.ACTION_NEXT"
+        const val ACTION_VOL_UP = "com.personal.nothingmusicwidget.ACTION_VOL_UP"
+        const val ACTION_VOL_DOWN = "com.personal.nothingmusicwidget.ACTION_VOL_DOWN"
+        const val ACTION_VOL_SET = "com.personal.nothingmusicwidget.ACTION_VOL_SET"
+        const val ACTION_TIMER_TOGGLE = "com.personal.nothingmusicwidget.ACTION_TIMER_TOGGLE"
+        const val ACTION_TIMER_MINUS = "com.personal.nothingmusicwidget.ACTION_TIMER_MINUS"
+        const val ACTION_TIMER_PLUS = "com.personal.nothingmusicwidget.ACTION_TIMER_PLUS"
+        const val ACTION_TIMER_REVERT = "com.personal.nothingmusicwidget.ACTION_TIMER_REVERT"
+        const val ACTION_TIMER_EXPIRED = "com.personal.nothingmusicwidget.ACTION_TIMER_EXPIRED"
+        const val ACTION_OUTPUT_SWITCH = "com.personal.nothingmusicwidget.ACTION_OUTPUT_SWITCH"
+        const val ACTION_OPEN_PLAYER = "com.personal.nothingmusicwidget.ACTION_OPEN_PLAYER"
+        const val ACTION_TOGGLE_ECO = "com.personal.nothingmusicwidget.ACTION_TOGGLE_ECO"
 
         private const val EXTRA_VOL_PERCENT = "extra_vol_percent"
+
+        private val btBatteryMethod: java.lang.reflect.Method? by lazy {
+            runCatching { BluetoothDevice::class.java.getMethod("getBatteryLevel") }.getOrNull()
+        }
+
+        private var lastSongKey: String = ""
+        private var cachedSongBmp: android.graphics.Bitmap? = null
+        private var lastAlbumKey: String = ""
+        private var cachedAlbumBmp: android.graphics.Bitmap? = null
+        private var lastBandKey: String = ""
+        private var cachedBandBmp: android.graphics.Bitmap? = null
+        private var lastVolKey: String = ""
+        private var cachedVolBmp: android.graphics.Bitmap? = null
+        private var cachedOutputPair: Pair<String, Boolean>? = null
+        private var cachedOutputMs: Long = 0L
+        private var cachedBtBattery: Int = -1
+        private var cachedBtBatteryMs: Long = 0L
+
+        private fun invalidateRouteCaches() {
+            cachedOutputMs = 0L
+            cachedBtBatteryMs = 0L
+        }
+
+        fun hasAnyWidgets(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, MusicWidgetProvider::class.java)
+            return manager.getAppWidgetIds(component).isNotEmpty()
+        }
+
+        fun updateVisualizerOnly(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, MusicWidgetProvider::class.java)
+            val ids = manager.getAppWidgetIds(component)
+            if (ids.isEmpty()) return
+            val ecoOn = WidgetState.isEcoMode(context)
+            val partial = RemoteViews(context.packageName, R.layout.widget_music_player)
+            val visBitmap = DotMatrixRenderer.renderDotVisualizer(
+                WidgetState.eqBars,
+                WidgetState.isPlaying,
+                220,
+                40,
+                ecoMode = ecoOn
+            )
+            partial.setImageViewBitmap(R.id.img_visualizer, visBitmap)
+            manager.partiallyUpdateAppWidget(ids, partial)
+        }
 
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, MusicWidgetProvider::class.java)
             val ids = manager.getAppWidgetIds(component)
+            if (ids.isEmpty()) return
             for (id in ids) {
                 updateWidget(context, manager, id)
             }
@@ -364,14 +415,31 @@ class MusicWidgetProvider : AppWidgetProvider() {
 
             // Compact song title only in dot-matrix form at top-left of album card
             val songColor = if (ecoOn) 0xFF9E9E9E.toInt() else 0xFFFFFFFF.toInt()
-            val songDotBitmap = DotMatrixRenderer.renderDotMatrixText(WidgetState.songTitle, 280, 16, songColor)
+            val songKey = "${WidgetState.songTitle}|$songColor"
+            val songDotBitmap = if (songKey == lastSongKey && cachedSongBmp?.isRecycled == false) {
+                cachedSongBmp!!
+            } else {
+                DotMatrixRenderer.renderDotMatrixText(WidgetState.songTitle, 280, 16, songColor).also {
+                    lastSongKey = songKey
+                    cachedSongBmp = it
+                }
+            }
             views.setImageViewBitmap(R.id.img_dot_song_title, songDotBitmap)
 
             // Album card: Samsung Ultra Power Saving pitch-black card when ECO is ON
-            val albumBitmap = if (ecoOn) {
-                DotMatrixRenderer.renderEcoAlbumCard(300, 170)
+            val artHash = WidgetState.albumArt?.let { System.identityHashCode(it) } ?: 0
+            val albumKey = "$ecoOn|$artHash"
+            val albumBitmap = if (albumKey == lastAlbumKey && cachedAlbumBmp?.isRecycled == false) {
+                cachedAlbumBmp!!
             } else {
-                DotMatrixRenderer.renderAlbumCard(WidgetState.albumArt, 300, 170)
+                (if (ecoOn) {
+                    DotMatrixRenderer.renderEcoAlbumCard(300, 170)
+                } else {
+                    DotMatrixRenderer.renderAlbumCard(WidgetState.albumArt, 300, 170)
+                }).also {
+                    lastAlbumKey = albumKey
+                    cachedAlbumBmp = it
+                }
             }
             views.setImageViewBitmap(R.id.img_album_card, albumBitmap)
 
@@ -379,22 +447,38 @@ class MusicWidgetProvider : AppWidgetProvider() {
             val visBitmap = DotMatrixRenderer.renderDotVisualizer(
                 WidgetState.eqBars,
                 WidgetState.isPlaying,
-                320,
-                56,
+                220,
+                40,
                 ecoMode = ecoOn
             )
             views.setImageViewBitmap(R.id.img_visualizer, visBitmap)
 
             // Band / artist name in Nothing dot-matrix font at bottom
             val bandColor = if (ecoOn) 0xFF888888.toInt() else 0xFFEFEFEF.toInt()
-            val bandBitmap = DotMatrixRenderer.renderDotMatrixText(WidgetState.artistName, 320, 28, bandColor)
+            val bandKey = "${WidgetState.artistName}|$bandColor"
+            val bandBitmap = if (bandKey == lastBandKey && cachedBandBmp?.isRecycled == false) {
+                cachedBandBmp!!
+            } else {
+                DotMatrixRenderer.renderDotMatrixText(WidgetState.artistName, 320, 28, bandColor).also {
+                    lastBandKey = bandKey
+                    cachedBandBmp = it
+                }
+            }
             views.setImageViewBitmap(R.id.img_dot_band_name, bandBitmap)
 
             // Dot-matrix volume bar
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val curVol = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
             val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            val volBitmap = DotMatrixRenderer.renderVolumeBar(curVol, maxVol, 44, 180, ecoMode = ecoOn)
+            val volKey = "$curVol|$maxVol|$ecoOn"
+            val volBitmap = if (volKey == lastVolKey && cachedVolBmp?.isRecycled == false) {
+                cachedVolBmp!!
+            } else {
+                DotMatrixRenderer.renderVolumeBar(curVol, maxVol, 44, 180, ecoMode = ecoOn).also {
+                    lastVolKey = volKey
+                    cachedVolBmp = it
+                }
+            }
             views.setImageViewBitmap(R.id.img_volume_bar, volBitmap)
 
             // Dot-matrix Play / Pause icon
@@ -487,6 +571,16 @@ class MusicWidgetProvider : AppWidgetProvider() {
         }
 
         private fun resolveOutputDevice(context: Context, audioManager: AudioManager): Pair<String, Boolean> {
+            val now = SystemClock.elapsedRealtime()
+            cachedOutputPair?.takeIf { now - cachedOutputMs < 10_000L }?.let { return it }
+
+            val result = resolveOutputDeviceFresh(context, audioManager)
+            cachedOutputPair = result
+            cachedOutputMs = now
+            return result
+        }
+
+        private fun resolveOutputDeviceFresh(context: Context, @Suppress("UNUSED_PARAMETER") audioManager: AudioManager): Pair<String, Boolean> {
             // 1. Check MediaRouter2 systemController.selectedRoutes (matches SystemMR2Provider route ID & name)
             try {
                 val routes = MediaRouter2.getInstance(context).systemController.selectedRoutes
@@ -554,24 +648,33 @@ class MusicWidgetProvider : AppWidgetProvider() {
         }
 
         private fun resolveBluetoothBattery(context: Context): Int {
+            val now = SystemClock.elapsedRealtime()
+            if (now - cachedBtBatteryMs < 25_000L) return cachedBtBattery
             if (ContextCompat.checkSelfPermission(
                     context,
                     Manifest.permission.BLUETOOTH_CONNECT
                 ) != PackageManager.PERMISSION_GRANTED
             ) return -1
 
-            return try {
+            val res = try {
                 val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
                 val adapter: BluetoothAdapter = bm?.adapter ?: return -1
-                val method = BluetoothDevice::class.java.getMethod("getBatteryLevel")
+                val method = btBatteryMethod ?: return -1
+                var found = -1
                 for (dev in adapter.bondedDevices) {
                     val level = method.invoke(dev) as? Int ?: -1
-                    if (level in 0..100) return level
+                    if (level in 0..100) {
+                        found = level
+                        break
+                    }
                 }
-                -1
+                found
             } catch (_: Exception) {
                 -1
             }
+            cachedBtBattery = res
+            cachedBtBatteryMs = now
+            return res
         }
 
         private fun actionIntent(context: Context, action: String, reqCode: Int): PendingIntent {
