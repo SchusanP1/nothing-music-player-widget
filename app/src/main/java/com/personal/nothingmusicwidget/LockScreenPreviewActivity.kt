@@ -8,7 +8,10 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
@@ -45,7 +48,8 @@ import kotlin.math.abs
 class LockScreenPreviewActivity : AppCompatActivity() {
 
     private lateinit var previewCanvas: FrameLayout
-    private lateinit var centerGuideV: View
+    private lateinit var canvaOverlay: CanvaGridOverlayView
+    private lateinit var btnGridToggle: TextView
     private lateinit var studioHud: LinearLayout
     private lateinit var hudFullRow: LinearLayout
     private lateinit var hudCollapsedBtn: TextView
@@ -66,10 +70,15 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private lateinit var btnScaleMinus: TextView
     private lateinit var btnScalePlus: TextView
     private lateinit var btnCenterX: TextView
+    private lateinit var btnNudgeLeft: TextView
+    private lateinit var btnNudgeUp: TextView
+    private lateinit var btnNudgeDown: TextView
+    private lateinit var btnNudgeRight: TextView
     private lateinit var btnRemoveElem: TextView
     private lateinit var btnResetHud: TextView
     private val colorSwatchViews = mutableListOf<Pair<Int, View>>()
     private var suppressBriSeek = false
+    private var gridEnabled = true
 
     private val elementViews = linkedMapOf<String, View>()
     private val draftLayouts = linkedMapOf<String, LockLayoutConfig.ElementLayout>()
@@ -221,12 +230,13 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         }
         previewCanvas = root
 
-        centerGuideV = View(this).apply {
-            setBackgroundColor(0x66FFFFFF)
-            visibility = View.GONE
-            layoutParams = FrameLayout.LayoutParams(dp(1), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL)
+        canvaOverlay = CanvaGridOverlayView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
         }
-        root.addView(centerGuideV)
+        root.addView(canvaOverlay)
 
         // 1. STAY ON button
         val stayOnBtn = TextView(this).apply {
@@ -723,6 +733,13 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             HapticHelper.tick(this, it)
             toggleHudCollapsed(true)
         }
+        btnGridToggle = hudChip("GRID", filledWhite = true) {
+            HapticHelper.tick(this, it)
+            gridEnabled = !gridEnabled
+            styleChipSelected(btnGridToggle, gridEnabled)
+            canvaOverlay.showGrid = gridEnabled && !hudCollapsed
+            canvaOverlay.invalidate()
+        }
         btnResetHud = hudChip("RESET", filledWhite = false) {
             HapticHelper.click(this, it)
             resetDraftToDefault()
@@ -743,6 +760,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         }
 
         hudFullRow.addView(btnItems)
+        hudFullRow.addView(btnGridToggle)
         hudFullRow.addView(btnHide)
         hudFullRow.addView(btnResetHud)
         hudFullRow.addView(btnCancel)
@@ -931,6 +949,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         btnCenterX = hudChip("CENTER", filledWhite = false) {
             centerSelectedHorizontally()
         }
+        btnNudgeLeft = hudChip("◀", filledWhite = false) { nudgeSelectedBy(-dp(2), 0) }
+        btnNudgeUp = hudChip("▲", filledWhite = false) { nudgeSelectedBy(0, -dp(2)) }
+        btnNudgeDown = hudChip("▼", filledWhite = false) { nudgeSelectedBy(0, dp(2)) }
+        btnNudgeRight = hudChip("▶", filledWhite = false) { nudgeSelectedBy(dp(2), 0) }
         btnRemoveElem = hudChip("REMOVE", filledWhite = false) {
             removeSelectedElement()
         }
@@ -943,6 +965,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         toolsRow.addView(btnWPlus)
         toolsRow.addView(btnHMinus)
         toolsRow.addView(btnHPlus)
+        toolsRow.addView(btnNudgeLeft)
+        toolsRow.addView(btnNudgeUp)
+        toolsRow.addView(btnNudgeDown)
+        toolsRow.addView(btnNudgeRight)
         toolsRow.addView(btnScaleMinus)
         toolsRow.addView(btnScalePlus)
         toolsRow.addView(btnCenterX)
@@ -1014,6 +1040,8 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         hudCollapsed = collapse
         studioHud.visibility = if (collapse) View.GONE else View.VISIBLE
         hudCollapsedBtn.visibility = if (collapse) View.VISIBLE else View.GONE
+        canvaOverlay.showGrid = gridEnabled && !collapse
+        if (collapse) canvaOverlay.clearGuides() else canvaOverlay.invalidate()
         refreshSelectionBorders()
     }
 
@@ -1057,7 +1085,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         var startLeft = 0
         var startTop = 0
         var moved = false
-        var wasSnappedCenter = false
+        var lastSnapTag = ""
 
         view.setOnTouchListener { v, ev ->
             val parentW = previewCanvas.width
@@ -1073,13 +1101,13 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     startLeft = v.left
                     startTop = v.top
                     moved = false
-                    wasSnappedCenter = false
+                    lastSnapTag = ""
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = ev.rawX - downRawX
                     val dy = ev.rawY - downRawY
-                    if (!moved && (abs(dx) > dp(4) || abs(dy) > dp(4))) {
+                    if (!moved && (abs(dx) > dp(9) || abs(dy) > dp(9))) {
                         moved = true
                     }
                     if (moved) {
@@ -1099,22 +1127,36 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                         val minTop = padTop + halfOverflowY
                         val maxTop = (parentH - padBot - halfOverflowY - vh).coerceAtLeast(minTop)
 
-                        var targetLeft = (startLeft + dx).toInt().coerceIn(minLeft, maxLeft)
-                        val targetTop = (startTop + dy).toInt().coerceIn(minTop, maxTop)
+                        val rawLeft = (startLeft + dx).toInt().coerceIn(minLeft, maxLeft)
+                        val rawTop = (startTop + dy).toInt().coerceIn(minTop, maxTop)
 
-                        val centerTargetLeft = ((parentW - vw) / 2f).toInt().coerceIn(minLeft, maxLeft)
-                        val nearCenter = abs(targetLeft - centerTargetLeft) <= dp(10)
-                        if (nearCenter) {
-                            targetLeft = centerTargetLeft
-                            centerGuideV.visibility = View.VISIBLE
-                            if (!wasSnappedCenter) {
-                                HapticHelper.tick(this, v)
-                                wasSnappedCenter = true
-                            }
-                        } else {
-                            centerGuideV.visibility = View.GONE
-                            wasSnappedCenter = false
+                        val snapResult = computeCanvaSnap(
+                            id = id,
+                            rawLeft = rawLeft,
+                            rawTop = rawTop,
+                            vw = vw,
+                            vh = vh,
+                            minLeft = minLeft,
+                            maxLeft = maxLeft,
+                            minTop = minTop,
+                            maxTop = maxTop,
+                            parentW = parentW,
+                            parentH = parentH
+                        )
+                        val targetLeft = snapResult.left
+                        val targetTop = snapResult.top
+                        val snapTag = "${snapResult.guideX ?: -1f}|${snapResult.guideY ?: -1f}"
+                        if (snapTag != lastSnapTag && (snapResult.guideX != null || snapResult.guideY != null)) {
+                            HapticHelper.tick(this, v)
                         }
+                        lastSnapTag = snapTag
+                        val xDp = (targetLeft / resources.displayMetrics.density).toInt()
+                        val yDp = (targetTop / resources.displayMetrics.density).toInt()
+                        canvaOverlay.setActiveGuides(
+                            gx = snapResult.guideX,
+                            gy = snapResult.guideY,
+                            label = "X:${xDp}  Y:${yDp}${snapResult.badgeSuffix}"
+                        )
 
                         val availW = (maxLeft - minLeft).coerceAtLeast(1)
                         val availH = (maxTop - minTop).coerceAtLeast(1)
@@ -1141,7 +1183,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    centerGuideV.visibility = View.GONE
+                    canvaOverlay.clearGuides()
                     studioHud.animate().alpha(1f).setDuration(160L).start()
                     v.parent?.requestDisallowInterceptTouchEvent(false)
                     if (!moved) {
@@ -1152,6 +1194,244 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     true
                 }
                 else -> false
+            }
+        }
+    }
+
+    private data class CanvaSnapResult(
+        val left: Int,
+        val top: Int,
+        val guideX: Float?,
+        val guideY: Float?,
+        val badgeSuffix: String
+    )
+
+    private fun computeCanvaSnap(
+        id: String,
+        rawLeft: Int,
+        rawTop: Int,
+        vw: Int,
+        vh: Int,
+        minLeft: Int,
+        maxLeft: Int,
+        minTop: Int,
+        maxTop: Int,
+        parentW: Int,
+        parentH: Int
+    ): CanvaSnapResult {
+        val tol = dp(9)
+        var bestLeft = rawLeft
+        var bestTop = rawTop
+        var bestDx = tol + 1
+        var bestDy = tol + 1
+        var guideX: Float? = null
+        var guideY: Float? = null
+        val tags = mutableListOf<String>()
+
+        fun considerX(targetLeftVal: Int, linePos: Float, label: String) {
+            val clamped = targetLeftVal.coerceIn(minLeft, maxLeft)
+            val d = abs(rawLeft - clamped)
+            if (d <= tol && d < bestDx) {
+                bestDx = d
+                bestLeft = clamped
+                guideX = linePos
+                if (!tags.contains(label)) tags.add(label)
+            }
+        }
+
+        fun considerY(targetTopVal: Int, linePos: Float, label: String) {
+            val clamped = targetTopVal.coerceIn(minTop, maxTop)
+            val d = abs(rawTop - clamped)
+            if (d <= tol && d < bestDy) {
+                bestDy = d
+                bestTop = clamped
+                guideY = linePos
+                if (!tags.contains(label)) tags.add(label)
+            }
+        }
+
+        // 1. Canvas Center & Safe Margin Guides
+        considerX(((parentW - vw) / 2f).toInt(), parentW / 2f, "CTR-X")
+        considerY(((parentH - vh) / 2f).toInt(), parentH / 2f, "CTR-Y")
+        considerX(dp(16), dp(16).toFloat(), "MARG")
+        considerX(parentW - dp(16) - vw, (parentW - dp(16)).toFloat(), "MARG")
+        considerY(dp(18), dp(18).toFloat(), "TOP")
+        considerY(parentH - dp(18) - vh, (parentH - dp(18)).toFloat(), "BOT")
+
+        // 2. Canva Smart Alignment against ALL visible sibling elements (centers, edges & mirror edges)
+        elementViews.forEach { (otherId, ov) ->
+            if (otherId == id || ov.visibility != View.VISIBLE || ov.width <= 0 || ov.height <= 0) return@forEach
+            val oL = ov.left
+            val oR = ov.right
+            val oCx = (oL + oR) / 2f
+            val oT = ov.top
+            val oB = ov.bottom
+            val oCy = (oT + oB) / 2f
+
+            considerX((oCx - vw / 2f).toInt(), oCx, "ALIGN")
+            considerX(oL, oL.toFloat(), "EDGE")
+            considerX(oR - vw, oR.toFloat(), "EDGE")
+            considerX(parentW - oR, (parentW - oR).toFloat(), "MIRROR")
+            considerX(parentW - oL - vw, (parentW - oL).toFloat(), "MIRROR")
+
+            considerY((oCy - vh / 2f).toInt(), oCy, "ROW")
+            considerY(oT, oT.toFloat(), "TOP")
+            considerY(oB - vh, oB.toFloat(), "BOT")
+        }
+
+        // 3. Snap to 12dp grid cell on axes not locked to a smart guide when GRID is ON
+        if (gridEnabled) {
+            val step = dp(12).coerceAtLeast(1)
+            if (guideX == null) {
+                bestLeft = (((rawLeft - minLeft + step / 2) / step) * step + minLeft).coerceIn(minLeft, maxLeft)
+            }
+            if (guideY == null) {
+                bestTop = (((rawTop - minTop + step / 2) / step) * step + minTop).coerceIn(minTop, maxTop)
+            }
+        }
+
+        val suffix = if (tags.isNotEmpty()) " • ${tags.take(2).joinToString("+")}" else ""
+        return CanvaSnapResult(bestLeft, bestTop, guideX, guideY, suffix)
+    }
+
+    private fun nudgeSelectedBy(dxPx: Int, dyPx: Int) {
+        val id = selectedId ?: return
+        if (LockLayoutConfig.isInnerId(id)) return
+        val v = elementViews[id] ?: return
+        val cur = draftLayouts[id] ?: return
+        val pw = previewCanvas.width
+        val ph = previewCanvas.height
+        val vw = v.width.coerceAtLeast(1)
+        val vh = v.height.coerceAtLeast(1)
+        if (pw <= 0 || ph <= 0) return
+
+        val padH = dp(8)
+        val padTop = dp(10)
+        val padBot = dp(8)
+        val halfOverflowX = (((vw * cur.scale) - vw) * 0.5f).coerceAtLeast(0f).toInt()
+        val halfOverflowY = (((vh * cur.scale) - vh) * 0.5f).coerceAtLeast(0f).toInt()
+        val minLeft = padH + halfOverflowX
+        val maxLeft = (pw - padH - halfOverflowX - vw).coerceAtLeast(minLeft)
+        val minTop = padTop + halfOverflowY
+        val maxTop = (ph - padBot - halfOverflowY - vh).coerceAtLeast(minTop)
+
+        val targetLeft = (v.left + dxPx).coerceIn(minLeft, maxLeft)
+        val targetTop = (v.top + dyPx).coerceIn(minTop, maxTop)
+        val availW = (maxLeft - minLeft).coerceAtLeast(1)
+        val availH = (maxTop - minTop).coerceAtLeast(1)
+        val fx = ((targetLeft - minLeft).toFloat() / availW.toFloat()).coerceIn(0f, 1f)
+        val fy = ((targetTop - minTop).toFloat() / availH.toFloat()).coerceIn(0f, 1f)
+
+        draftLayouts[id] = cur.copy(hasCustomPos = true, fracX = fx, fracY = fy)
+        val lp = (v.layoutParams as? FrameLayout.LayoutParams)
+            ?: FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            )
+        lp.gravity = Gravity.TOP or Gravity.START
+        lp.leftMargin = targetLeft
+        lp.topMargin = targetTop
+        lp.rightMargin = 0
+        lp.bottomMargin = 0
+        lp.marginStart = targetLeft
+        lp.marginEnd = 0
+        v.layoutParams = lp
+        HapticHelper.tick(this, v)
+    }
+
+    private inner class CanvaGridOverlayView(context: android.content.Context) : View(context) {
+        var showGrid = true
+        private var guideX: Float? = null
+        private var guideY: Float? = null
+        private var labelText = ""
+
+        private val minorGridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x16FFFFFF
+            strokeWidth = dp(1).toFloat()
+        }
+        private val axisGridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x28FFFFFF
+            strokeWidth = dp(1).toFloat()
+            pathEffect = DashPathEffect(floatArrayOf(dp(4).toFloat(), dp(4).toFloat()), 0f)
+        }
+        private val smartGuidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFE63946.toInt()
+            strokeWidth = dp(1).coerceAtLeast(2).toFloat()
+        }
+        private val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xDD0B0B0E.toInt()
+        }
+        private val pillStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x66FFFFFF
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1).toFloat()
+        }
+        private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 10.5f * resources.displayMetrics.scaledDensity
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        }
+
+        fun setActiveGuides(gx: Float?, gy: Float?, label: String) {
+            guideX = gx
+            guideY = gy
+            labelText = label
+            invalidate()
+        }
+
+        fun clearGuides() {
+            if (guideX != null || guideY != null || labelText.isNotEmpty()) {
+                guideX = null
+                guideY = null
+                labelText = ""
+                invalidate()
+            }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+
+            if (showGrid) {
+                val step = dp(24).toFloat().coerceAtLeast(12f)
+                var x = step
+                while (x < w) {
+                    canvas.drawLine(x, 0f, x, h, minorGridPaint)
+                    x += step
+                }
+                var y = step
+                while (y < h) {
+                    canvas.drawLine(0f, y, w, y, minorGridPaint)
+                    y += step
+                }
+                // Center crosshair & side margin rails
+                canvas.drawLine(w / 2f, 0f, w / 2f, h, axisGridPaint)
+                canvas.drawLine(0f, h / 2f, w, h / 2f, axisGridPaint)
+                val m = dp(16).toFloat()
+                canvas.drawLine(m, 0f, m, h, axisGridPaint)
+                canvas.drawLine(w - m, 0f, w - m, h, axisGridPaint)
+            }
+
+            guideX?.let { gx ->
+                canvas.drawLine(gx, 0f, gx, h, smartGuidePaint)
+            }
+            guideY?.let { gy ->
+                canvas.drawLine(0f, gy, w, gy, smartGuidePaint)
+            }
+
+            if (labelText.isNotEmpty()) {
+                val tw = labelPaint.measureText(labelText)
+                val px = dp(10).toFloat()
+                val py = dp(6).toFloat()
+                val boxL = (w - tw) / 2f - px
+                val boxT = dp(14).toFloat()
+                val boxR = boxL + tw + px * 2f
+                val boxB = boxT + dp(22)
+                canvas.drawRoundRect(boxL, boxT, boxR, boxB, 999f, 999f, pillBgPaint)
+                canvas.drawRoundRect(boxL, boxT, boxR, boxB, 999f, 999f, pillStrokePaint)
+                canvas.drawText(labelText, boxL + px, boxB - py, labelPaint)
             }
         }
     }
@@ -1301,6 +1581,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             btnHPlus.visibility = View.GONE
             btnScaleMinus.visibility = View.GONE
             btnScalePlus.visibility = View.GONE
+            btnNudgeLeft.visibility = View.GONE
+            btnNudgeUp.visibility = View.GONE
+            btnNudgeDown.visibility = View.GONE
+            btnNudgeRight.visibility = View.GONE
             btnCenterX.visibility = View.GONE
             btnRemoveElem.text = if (enabledNow) "HIDE ICON" else "SHOW ICON"
             return
@@ -1308,6 +1592,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
 
         btnScaleMinus.visibility = View.VISIBLE
         btnScalePlus.visibility = View.VISIBLE
+        btnNudgeLeft.visibility = View.VISIBLE
+        btnNudgeUp.visibility = View.VISIBLE
+        btnNudgeDown.visibility = View.VISIBLE
+        btnNudgeRight.visibility = View.VISIBLE
         btnCenterX.visibility = View.VISIBLE
         btnRemoveElem.text = "REMOVE"
 

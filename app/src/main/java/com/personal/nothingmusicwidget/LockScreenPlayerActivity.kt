@@ -1344,6 +1344,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             letterSpacing = 0.14f
             setTextColor(0xFFA4A4AC.toInt())
             gravity = Gravity.CENTER
+            setPadding(dp(10), dp(4), dp(10), dp(4))
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
