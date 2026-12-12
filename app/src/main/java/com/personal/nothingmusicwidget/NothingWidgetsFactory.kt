@@ -113,10 +113,15 @@ object NothingWidgetsFactory {
         val root = object : FrameLayout(context) {
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
                 super.onSizeChanged(w, h, oldw, oldh)
-                post { updateMiniClockWidget(this, Date(), tag as? Boolean ?: false, force = true) }
+                val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                post {
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: savedAccent
+                    updateMiniClockWidget(this, Date(), tag as? Boolean ?: false, force = true, accentColor = curAccent)
+                }
             }
         }.apply {
             tag = false
+            setTag(R.id.tag_widget_accent, Color.WHITE)
             background = cardBackground(false, dp(22).toFloat(), dp(1))
             setPadding(dp(12), dp(10), dp(12), dp(10))
             layoutParams = FrameLayout.LayoutParams(
@@ -189,6 +194,7 @@ object NothingWidgetsFactory {
         val key = "$hh:$mm|$dateStr|$aodMode|$w|$h|$accentColor"
         if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
         root.setTag(R.id.tag_widget_last_key, key)
+        root.setTag(R.id.tag_widget_accent, accentColor)
         root.tag = aodMode
 
         root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
@@ -232,10 +238,15 @@ object NothingWidgetsFactory {
         val root = object : FrameLayout(context) {
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
                 super.onSizeChanged(w, h, oldw, oldh)
-                post { updateCalendarWidget(this, Date(), tag as? Boolean ?: false, force = true) }
+                val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                post {
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: savedAccent
+                    updateCalendarWidget(this, Date(), tag as? Boolean ?: false, force = true, accentColor = curAccent)
+                }
             }
         }.apply {
             tag = false
+            setTag(R.id.tag_widget_accent, Color.WHITE)
             background = cardBackground(false, dp(22).toFloat(), dp(1))
             setPadding(dp(14), dp(12), dp(14), dp(12))
             layoutParams = FrameLayout.LayoutParams(
@@ -309,6 +320,7 @@ object NothingWidgetsFactory {
         val key = "$dayNum|$monthDay|$dow|$aodMode|$w|$h|$accentColor"
         if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
         root.setTag(R.id.tag_widget_last_key, key)
+        root.setTag(R.id.tag_widget_accent, accentColor)
         root.tag = aodMode
 
         root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
@@ -379,10 +391,15 @@ object NothingWidgetsFactory {
         val root = object : FrameLayout(context) {
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
                 super.onSizeChanged(w, h, oldw, oldh)
-                post { updateScreenTimeWidget(context, this, tag as? Boolean ?: false, force = true) }
+                val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                post {
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: savedAccent
+                    updateScreenTimeWidget(context, this, tag as? Boolean ?: false, force = true, accentColor = curAccent)
+                }
             }
         }.apply {
             tag = false
+            setTag(R.id.tag_widget_accent, Color.WHITE)
             background = cardBackground(false, dp(22).toFloat(), dp(1))
             setPadding(dp(14), dp(12), dp(14), dp(12))
             layoutParams = FrameLayout.LayoutParams(
@@ -463,6 +480,8 @@ object NothingWidgetsFactory {
         force: Boolean = false,
         accentColor: Int = Color.WHITE
     ) {
+        root.setTag(R.id.tag_widget_accent, accentColor)
+        root.tag = aodMode
         val d = root.resources.displayMetrics.density
         fun dpFast(v: Int): Int = (v * d).toInt()
         val wFast = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dpFast(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dpFast(84))
@@ -479,6 +498,8 @@ object NothingWidgetsFactory {
 
         queryTodayScreenTimeMinutesAsync(context) { mins ->
             root.post {
+                val latestAccent = (root.getTag(R.id.tag_widget_accent) as? Int) ?: accentColor
+                val latestAod = (root.tag as? Boolean) ?: aodMode
                 fun dp(v: Int): Int = (v * d).toInt()
                 val txtTitle = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return@post
                 val txtValue = root.getTag(R.id.tag_widget_holder_2) as? TextView ?: return@post
@@ -496,24 +517,23 @@ object NothingWidgetsFactory {
                     "ALLOW"
                 }
                 val subStr = if (mins != null) "TODAY" else "USAGE ACCESS"
-                val key = "$valueStr|$subStr|$aodMode|$w|$h|$accentColor"
+                val key = "$valueStr|$subStr|$latestAod|$w|$h|$latestAccent"
                 if (!force && root.getTag(R.id.tag_widget_last_key) == key) return@post
                 root.setTag(R.id.tag_widget_last_key, key)
-                root.tag = aodMode
 
-                val customTint = (accentColor != Color.WHITE)
-                root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
-                txtTitle.setTextColor(if (aodMode) 0x88B0B0B8.toInt() else 0xFFA4A4AE.toInt())
+                val customTint = (latestAccent != Color.WHITE)
+                root.background = cardBackground(latestAod, dp(22).toFloat(), dp(1))
+                txtTitle.setTextColor(if (latestAod) 0x88B0B0B8.toInt() else 0xFFA4A4AE.toInt())
                 txtTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8f, 12f))
 
                 txtValue.text = valueStr
-                txtValue.setTextColor(if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
+                txtValue.setTextColor(if (customTint) latestAccent else if (latestAod) 0xFFDADAE0.toInt() else Color.WHITE)
                 txtValue.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.21f).coerceIn(15f, 36f))
 
                 val showSub = h >= dp(96)
                 txtSub.visibility = if (showSub) View.VISIBLE else View.GONE
                 txtSub.text = subStr
-                txtSub.setTextColor(if (aodMode) 0x77909098.toInt() else 0xFF8C8C96.toInt())
+                txtSub.setTextColor(if (latestAod) 0x77909098.toInt() else 0xFF8C8C96.toInt())
                 txtSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.062f).coerceIn(7.5f, 11f))
 
                 val showDots = h >= dp(104) && w >= dp(116)
@@ -528,11 +548,11 @@ object NothingWidgetsFactory {
                         dotBarRow.addView(View(context).apply {
                             background = GradientDrawable().apply {
                                 shape = GradientDrawable.OVAL
-                                if (aodMode) {
+                                if (latestAod) {
                                     setColor(Color.TRANSPARENT)
-                                    setStroke(dp(1), if (isLit) accentColor else 0x38FFFFFF)
+                                    setStroke(dp(1), if (isLit) latestAccent else 0x38FFFFFF)
                                 } else {
-                                    setColor(if (isLit) accentColor else 0x30FFFFFF)
+                                    setColor(if (isLit) latestAccent else 0x30FFFFFF)
                                 }
                             }
                             layoutParams = LinearLayout.LayoutParams(dotPx, dotPx).apply {

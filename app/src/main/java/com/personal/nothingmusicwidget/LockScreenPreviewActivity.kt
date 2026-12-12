@@ -108,6 +108,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private var cardBackdropImg: ImageView? = null
     private var cardAlbumImg: ImageView? = null
     private var stayOnBtnRef: TextView? = null
+    private var landscapeLyricsPreviewRef: TextView? = null
     private var unlockViewRef: View? = null
     private var batteryViewRef: TextView? = null
     private var torchPreviewRef: FrameLayout? = null
@@ -274,6 +275,36 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         stayOnBtnRef = stayOnBtn
         registerPreviewElement(LockLayoutConfig.ELEM_STAY_ON, stayOnBtn)
         root.addView(stayOnBtn)
+
+        // 1B. LANDSCAPE LYRICS pill preview (visible in Studio when selected via ITEMS/cycle)
+        val landscapeLyricsPreview = TextView(this).apply {
+            text = "LYRICS (H)"
+            textSize = 10.5f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            minHeight = dp(30)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF16161B.toInt())
+                setStroke(dp(1), 0x44FFFFFF)
+            }
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.END
+            ).apply {
+                marginEnd = dp(16)
+                topMargin = dp(18)
+            }
+            visibility = View.GONE
+        }
+        landscapeLyricsPreviewRef = landscapeLyricsPreview
+        elementViews[LockLayoutConfig.ELEM_LANDSCAPE_LYRICS] = landscapeLyricsPreview
+        root.addView(landscapeLyricsPreview)
 
         // 2. CLOCK & DATE box
         val clockBox = LinearLayout(this).apply {
@@ -1526,6 +1557,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private fun selectElement(id: String?) {
         selectedId = id
         applyHudDockPosition()
+        landscapeLyricsPreviewRef?.visibility = if (
+            id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS &&
+            draftLayouts[LockLayoutConfig.ELEM_LANDSCAPE_LYRICS]?.enabled != false
+        ) View.VISIBLE else View.GONE
         refreshContextBar()
         refreshSelectionBorders()
     }
@@ -2324,6 +2359,18 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         val stayColor = draftLayouts[LockLayoutConfig.ELEM_STAY_ON]?.accentColor ?: Color.WHITE
         stayOnBtnRef?.setTextColor(if (stayColor != Color.WHITE) stayColor else 0xFF787880.toInt())
 
+        val landLyricsCfg = draftLayouts[LockLayoutConfig.ELEM_LANDSCAPE_LYRICS] ?: LockLayoutConfig.ElementLayout()
+        landscapeLyricsPreviewRef?.apply {
+            setTextColor(landLyricsCfg.accentColor)
+            alpha = landLyricsCfg.alpha.coerceIn(0.05f, 1f)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(if (landLyricsCfg.aodMode) Color.BLACK else 0xFF16161B.toInt())
+                setStroke(dp(1), if (landLyricsCfg.accentColor != Color.WHITE) landLyricsCfg.accentColor else 0x44FFFFFF)
+            }
+        }
+
         val batColor = draftLayouts[LockLayoutConfig.ELEM_BATTERY]?.accentColor ?: Color.WHITE
         batteryViewRef?.setTextColor(if (batColor != Color.WHITE) batColor else 0xFFA4A4AC.toInt())
 
@@ -2357,11 +2404,15 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                         v.layoutParams = lp
                     }
                 }
-                val shouldShow = cfg.enabled
+                val shouldShow = if (id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS) {
+                    cfg.enabled && selectedId == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS
+                } else {
+                    cfg.enabled
+                }
                 v.visibility = if (shouldShow) View.VISIBLE else View.GONE
                 LockLayoutConfig.applyElementPositionAndScale(
                     view = v,
-                    cfg = cfg,
+                    cfg = if (id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS) cfg.copy(hasCustomPos = false) else cfg,
                     parentW = pw,
                     parentH = ph,
                     padH = dp(8),

@@ -25,6 +25,7 @@ import android.graphics.LinearGradient
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
@@ -53,6 +54,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.OrientationEventListener
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
@@ -64,6 +66,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -119,8 +122,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var imgPowerSaver: ImageView? = null
     private var lastAppliedEcoBrightness: Boolean? = null
     private var lastAppliedEcoAnim: Boolean? = null
-    private var lastAppliedCardEco: Boolean? = null
-    private var lastAppliedCardTimer: Boolean? = null
+    private var lastAppliedCardVisualKey: String = ""
     private var btnUnlockContainer: FrameLayout? = null
     private var btnUnlockRef: View? = null
     private var btnTorchContainer: FrameLayout? = null
@@ -154,13 +156,45 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private var isLyricMode = false
     private var isLandscape = false
+    private var isLandscapeLyricsVisible = false
     private var isAlwaysOn = false
     private var clockTouchActive = false
     private val nothingEaseOut = PathInterpolator(0.22f, 1f, 0.36f, 1f)
     private var outerRoot: FrameLayout? = null
     private var landscapeContentGroup: View? = null
+    private var landscapeLeftCol: LinearLayout? = null
     private var btnAlwaysOn: TextView? = null
+    private var btnLandscapeLyrics: TextView? = null
     private var amoledShiftStep = 0
+
+    // Persistent system-bar removal + double pull-up & hold reveal state
+    private var allowNavRevealUntilMs: Long = 0L
+    private var bottomPull1TimeMs: Long = 0L
+    private var bottomNavGestureActive: Boolean = false
+    private var bottomNavHoldScheduled: Boolean = false
+    private var bottomNavHoldFired: Boolean = false
+    private var bottomNavDownY: Float = 0f
+    private val rehideNavBarRunnable = Runnable {
+        allowNavRevealUntilMs = 0L
+        applyImmersiveSystemBars(forceHide = true)
+    }
+    private val bottomNavHoldRunnable = Runnable {
+        bottomNavHoldFired = true
+        bottomNavHoldScheduled = false
+        bottomPull1TimeMs = 0L
+        allowNavRevealUntilMs = SystemClock.elapsedRealtime() + 5500L
+        HapticHelper.heavy(this@LockScreenPlayerActivity, window.decorView)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            show(WindowInsetsCompat.Type.navigationBars())
+        }
+        handler.removeCallbacks(rehideNavBarRunnable)
+        handler.postDelayed(rehideNavBarRunnable, 5500L)
+    }
+    private val landscapeLyricsBtnHideRunnable = Runnable {
+        hideLandscapeLyricsButton(animated = true)
+    }
     private var isUserSeeking = false
     private var trackDurationMs = 0L
     private var lastArtRef: Bitmap? = null
@@ -208,7 +242,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val delay = when {
                 WidgetState.isEcoMode(this@LockScreenPlayerActivity) -> 10_000L
                 !WidgetState.isPlaying -> 5_000L
-                (isLyricMode || isLandscape) && parsedLyrics.isNotEmpty() -> 320L
+                (isLyricMode || (isLandscape && isLandscapeLyricsVisible)) && parsedLyrics.isNotEmpty() -> 320L
                 else -> 1_000L
             }
             handler.postDelayed(this, delay)
@@ -338,7 +372,26 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         setupTorchController()
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Prevent Android edge-back gesture (left/right screen swipe) from closing the overlay
+                if (!isLandscape && isLyricMode) {
+                    isLyricMode = false
+                    updateSwipePages(animated = true)
+                    applyScreenTimeoutForMode()
+                }
+            }
+        })
+
         swipeDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (isLandscape) {
+                    revealLandscapeLyricsButton()
+                    return true
+                }
+                return false
+            }
+
             override fun onFling(
                 e1: MotionEvent?,
                 e2: MotionEvent,
@@ -346,29 +399,38 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 velocityY: Float
             ): Boolean {
                 val startX = e1?.x ?: return false
+                val startY = e1.y
                 val dx = e2.x - startX
-                val dy = e2.y - e1.y
-                if (abs(dx) > 70 && abs(dx) > abs(dy) && abs(velocityX) > 150) {
+                val dy = e2.y - startY
+                val rootH = outerRoot?.height?.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+
+                if (abs(dx) > dp(42) && abs(dx) > abs(dy) * 1.15f && abs(velocityX) > 120) {
                     if (isClockThemeEdit) {
                         cycleClockTheme(if (dx < 0) 1 else -1)
                         return true
                     }
-                    if (dx < 0 && !isLyricMode) {
+                    if (!isLandscape && dx < 0 && !isLyricMode) {
                         HapticHelper.tick(this@LockScreenPlayerActivity, window.decorView)
                         isLyricMode = true
                         updateSwipePages(animated = true)
                         applyScreenTimeoutForMode()
                         maybeFetchLyrics()
                         return true
-                    } else if (dx > 0 && isLyricMode) {
+                    } else if (!isLandscape && dx > 0 && isLyricMode) {
                         HapticHelper.tick(this@LockScreenPlayerActivity, window.decorView)
                         isLyricMode = false
                         updateSwipePages(animated = true)
                         applyScreenTimeoutForMode()
                         return true
                     }
-                } else if (abs(dy) > 120 && abs(dy) > abs(dx) && abs(velocityY) > 200) {
-                    // Swipe up or down jumps straight to OS Enter-PIN / unlock prompt
+                    // In landscape (or remaining horizontal swipes), consume cleanly so app never exits
+                    return true
+                } else if (startY < rootH - dp(60) &&
+                    abs(dy) > dp(85) &&
+                    abs(dy) > abs(dx) * 1.75f &&
+                    abs(velocityY) > 320
+                ) {
+                    // Clear vertical swipe up/down jumps straight to OS Enter-PIN / unlock prompt
                     HapticHelper.click(this@LockScreenPlayerActivity, window.decorView)
                     triggerDirectUnlock()
                     return true
@@ -381,17 +443,55 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         isRunning = true
         activeInstance = java.lang.ref.WeakReference(this)
         setupStrictHorizontalListener()
-        applyImmersiveSystemBars()
+        applyImmersiveSystemBars(forceHide = true)
         if (isLandscape) {
             buildLandscapeLayout()
-            maybeFetchLyrics()
         } else {
             buildPortraitLayout()
         }
     }
 
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val rootH = outerRoot?.height?.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        val now = SystemClock.elapsedRealtime()
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (ev.y >= rootH - dp(60)) {
+                    bottomNavGestureActive = true
+                    bottomNavDownY = ev.y
+                    bottomNavHoldFired = false
+                    bottomNavHoldScheduled = false
+                } else {
+                    bottomNavGestureActive = false
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (bottomNavGestureActive && !bottomNavHoldFired) {
+                    val pulledUpPx = bottomNavDownY - ev.y
+                    if (pulledUpPx >= dp(24) && now - bottomPull1TimeMs <= 1600L && !bottomNavHoldScheduled) {
+                        bottomNavHoldScheduled = true
+                        handler.removeCallbacks(bottomNavHoldRunnable)
+                        handler.postDelayed(bottomNavHoldRunnable, 420L)
+                    }
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                handler.removeCallbacks(bottomNavHoldRunnable)
+                if (bottomNavGestureActive && !bottomNavHoldFired && (bottomNavDownY - ev.y >= dp(24))) {
+                    bottomPull1TimeMs = now
+                    HapticHelper.tick(this, window.decorView)
+                }
+                bottomNavGestureActive = false
+                bottomNavHoldScheduled = false
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     @Suppress("DEPRECATION")
-    private fun applyImmersiveSystemBars() {
+    private fun applyImmersiveSystemBars(forceHide: Boolean = false) {
+        if (!forceHide && SystemClock.elapsedRealtime() < allowNavRevealUntilMs) return
+        window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode =
@@ -473,8 +573,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val navVisible = insets.isVisible(android.view.WindowInsets.Type.navigationBars()) ||
                         insets.isVisible(android.view.WindowInsets.Type.statusBars())
-                    if (navVisible) {
-                        v.post { applyImmersiveSystemBars() }
+                    if (navVisible && SystemClock.elapsedRealtime() >= allowNavRevealUntilMs) {
+                        applyImmersiveSystemBars(forceHide = true)
+                        v.post { applyImmersiveSystemBars(forceHide = true) }
                     }
                 }
                 insets
@@ -484,15 +585,18 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     val w = right - left
                     val h = bottom - top
                     if (w > 0 && h > 0) {
+                        val bandTop = ((h - dp(200)) / 2).coerceAtLeast(0)
+                        val bandBot = (bandTop + dp(200)).coerceAtMost(h)
                         v.systemGestureExclusionRects = listOf(
-                            Rect(0, 0, w, dp(96)),
-                            Rect(0, (h - dp(120)).coerceAtLeast(0), w, h)
+                            Rect(0, bandTop, dp(36).coerceAtMost(w), bandBot),
+                            Rect((w - dp(36)).coerceAtLeast(0), bandTop, w, bandBot)
                         )
                     }
                 }
             }
         }
         outerRoot = outer
+        isLandscapeLyricsVisible = false
 
         imgCardBackdrop = ImageView(this).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -505,7 +609,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         val splitRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
@@ -517,9 +621,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 0.85f).apply {
-                marginEnd = dp(28)
+                marginEnd = 0
             }
         }
+        landscapeLeftCol = leftCol
         imgAlbum = ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(230), dp(180))
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -556,6 +661,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.15f)
             isVerticalScrollBarEnabled = false
             clipToPadding = false
+            visibility = View.GONE
         }
         lyricLinesLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -609,9 +715,202 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         btnAlwaysOn = alwaysOnBtn
         outer.addView(alwaysOnBtn)
+
+        val lyrBtn = TextView(this).apply {
+            text = "LYRICS"
+            textSize = 11f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            minHeight = dp(34)
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+            isClickable = true
+            isFocusable = true
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.END
+            ).apply {
+                marginEnd = dp(20)
+                topMargin = dp(18)
+            }
+            setOnClickListener {
+                HapticHelper.click(this@LockScreenPlayerActivity, it)
+                toggleLandscapeLyricsVisibility()
+            }
+            setOnLongClickListener {
+                HapticHelper.heavy(this@LockScreenPlayerActivity, it)
+                showLandscapeLyricsBrightnessDialog()
+                true
+            }
+        }
+        btnLandscapeLyrics = lyrBtn
+        outer.addView(lyrBtn)
+        applyLandscapeLyricsButtonStyle()
+        scheduleLandscapeLyricsButtonAutoHide(5500L)
+
         applyAlwaysOnUi(animate = false)
 
         setContentView(outer)
+    }
+
+    private fun applyLandscapeLyricsButtonStyle() {
+        val btn = btnLandscapeLyrics ?: return
+        val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS)
+        if (!cfg.enabled) btn.visibility = View.GONE
+        val accent = cfg.accentColor
+        if (isLandscapeLyricsVisible) {
+            btn.text = "LYRICS • ON"
+            btn.setTextColor(LockLayoutConfig.contrastIconColor(accent))
+            btn.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(accent)
+            }
+        } else {
+            btn.text = "LYRICS"
+            btn.setTextColor(if (accent != Color.WHITE) accent else 0xFFE6E6EC.toInt())
+            btn.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(if (cfg.aodMode) Color.BLACK else 0xFF141418.toInt())
+                setStroke(dp(1), if (accent != Color.WHITE) accent else 0x44FFFFFF)
+            }
+        }
+        btn.alpha = cfg.alpha.coerceIn(0.05f, 1f)
+    }
+
+    private fun scheduleLandscapeLyricsButtonAutoHide(delayMs: Long = 5500L) {
+        handler.removeCallbacks(landscapeLyricsBtnHideRunnable)
+        handler.postDelayed(landscapeLyricsBtnHideRunnable, delayMs)
+    }
+
+    private fun hideLandscapeLyricsButton(animated: Boolean) {
+        val btn = btnLandscapeLyrics ?: return
+        if (btn.visibility != View.VISIBLE) return
+        btn.animate().cancel()
+        if (animated) {
+            btn.animate()
+                .alpha(0f)
+                .setDuration(240L)
+                .withEndAction { btn.visibility = View.GONE }
+                .start()
+        } else {
+            btn.visibility = View.GONE
+        }
+    }
+
+    private fun revealLandscapeLyricsButton() {
+        val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS)
+        if (!cfg.enabled) return
+        val btn = btnLandscapeLyrics ?: return
+        btn.animate().cancel()
+        applyLandscapeLyricsButtonStyle()
+        val targetAlpha = cfg.alpha.coerceIn(0.05f, 1f)
+        if (btn.visibility != View.VISIBLE) {
+            btn.alpha = 0f
+            btn.visibility = View.VISIBLE
+            btn.animate().alpha(targetAlpha).setDuration(200L).start()
+        } else {
+            btn.alpha = targetAlpha
+        }
+        scheduleLandscapeLyricsButtonAutoHide(5500L)
+    }
+
+    private fun toggleLandscapeLyricsVisibility() {
+        isLandscapeLyricsVisible = !isLandscapeLyricsVisible
+        lyricContainer?.visibility = if (isLandscapeLyricsVisible) View.VISIBLE else View.GONE
+        (landscapeLeftCol?.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            lp.marginEnd = if (isLandscapeLyricsVisible) dp(28) else 0
+            landscapeLeftCol?.layoutParams = lp
+        }
+        applyLandscapeLyricsButtonStyle()
+        applyScreenTimeoutForMode()
+        if (isLandscapeLyricsVisible) {
+            maybeFetchLyrics()
+            renderUi()
+        }
+        scheduleLandscapeLyricsButtonAutoHide(5500L)
+    }
+
+    private fun showLandscapeLyricsBrightnessDialog() {
+        handler.removeCallbacks(landscapeLyricsBtnHideRunnable)
+        val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS)
+        var curAlpha = cfg.alpha.coerceIn(0.05f, 1f)
+
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(20).toFloat()
+                setColor(0xFF0A0A0C.toInt())
+                setStroke(dp(1), 0xFF2E2E36.toInt())
+            }
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+        }
+        val title = TextView(this).apply {
+            text = "LYRICS BUTTON BRIGHTNESS • ${(curAlpha * 100).toInt()}%"
+            textSize = 11f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.08f
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) }
+        }
+        val seek = SeekBar(this).apply {
+            max = 95
+            progress = ((curAlpha * 100f).toInt() - 5).coerceIn(0, 95)
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(0x38FFFFFF)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    curAlpha = ((5 + progress) / 100f).coerceIn(0.05f, 1f)
+                    title.text = "LYRICS BUTTON BRIGHTNESS • ${(curAlpha * 100).toInt()}%"
+                    btnLandscapeLyrics?.alpha = curAlpha
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {
+                    HapticHelper.tick(this@LockScreenPlayerActivity, sb)
+                    LockLayoutConfig.saveElement(
+                        this@LockScreenPlayerActivity,
+                        LockLayoutConfig.ELEM_LANDSCAPE_LYRICS,
+                        cfg.copy(alpha = curAlpha)
+                    )
+                }
+            })
+        }
+        val done = TextView(this).apply {
+            text = "DONE"
+            textSize = 11f
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = pillDrawable(Color.WHITE)
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(12) }
+            setOnClickListener { dialog.dismiss() }
+        }
+        card.addView(title)
+        card.addView(seek)
+        card.addView(done)
+        dialog.setContentView(card)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout((resources.displayMetrics.widthPixels * 0.62f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dialog.setOnDismissListener {
+            revealLandscapeLyricsButton()
+        }
+        dialog.show()
     }
 
     private fun toggleAlwaysOn(anchor: View) {
@@ -809,8 +1108,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     val navVisible = insets.isVisible(android.view.WindowInsets.Type.navigationBars()) ||
                         insets.isVisible(android.view.WindowInsets.Type.statusBars())
-                    if (navVisible) {
-                        v.post { applyImmersiveSystemBars() }
+                    if (navVisible && SystemClock.elapsedRealtime() >= allowNavRevealUntilMs) {
+                        applyImmersiveSystemBars(forceHide = true)
+                        v.post { applyImmersiveSystemBars(forceHide = true) }
                     }
                 }
                 insets
@@ -820,9 +1120,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     val w = right - left
                     val h = bottom - top
                     if (w > 0 && h > 0) {
+                        val bandTop = ((h - dp(200)) / 2).coerceAtLeast(0)
+                        val bandBot = (bandTop + dp(200)).coerceAtMost(h)
                         v.systemGestureExclusionRects = listOf(
-                            Rect(0, 0, w, dp(96)),
-                            Rect(0, (h - dp(120)).coerceAtLeast(0), w, h)
+                            Rect(0, bandTop, dp(36).coerceAtMost(w), bandBot),
+                            Rect((w - dp(36)).coerceAtLeast(0), bandTop, w, bandBot)
                         )
                     }
                 }
@@ -929,16 +1231,29 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         attachClockTouchGestures(cBox)
         outer.addView(cBox)
 
-        // Optional built-in Nothing Clock, Calendar & Screen Time widgets
-        val miniBox = NothingWidgetsFactory.buildMiniClockWidget(this).apply { visibility = View.GONE }
+        // Optional built-in Nothing Clock, Calendar & Screen Time widgets (pre-tagged with accentColor so first frame has zero white flash)
+        val miniCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK)
+        val miniBox = NothingWidgetsFactory.buildMiniClockWidget(this).apply {
+            tag = miniCfgInit.aodMode
+            setTag(R.id.tag_widget_accent, miniCfgInit.accentColor)
+            visibility = View.GONE
+        }
         miniClockBox = miniBox
         outer.addView(miniBox)
 
-        val calBox = NothingWidgetsFactory.buildCalendarWidget(this).apply { visibility = View.GONE }
+        val calCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR)
+        val calBox = NothingWidgetsFactory.buildCalendarWidget(this).apply {
+            tag = calCfgInit.aodMode
+            setTag(R.id.tag_widget_accent, calCfgInit.accentColor)
+            visibility = View.GONE
+        }
         calendarWidgetBox = calBox
         outer.addView(calBox)
 
+        val stCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
         val stBox = NothingWidgetsFactory.buildScreenTimeWidget(this, interactiveSettingsOnTap = true).apply {
+            tag = stCfgInit.aodMode
+            setTag(R.id.tag_widget_accent, stCfgInit.accentColor)
             visibility = View.GONE
         }
         screenTimeWidgetBox = stBox
@@ -1377,7 +1692,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         setContentView(outer)
         appliedConfigGeneration = LockLayoutConfig.configGeneration
-        lastAppliedCardEco = null
+        lastAppliedCardVisualKey = ""
+        lastTorchMuteVisualKey = ""
+        lastUnlockBgColor = null
+        lastClockKey = ""
+        lastAppliedClockTheme = -1
         updateSwipePages()
         applyCustomPortraitLayout()
         outer.post { applyCustomPortraitLayout() }
@@ -1447,7 +1766,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 )
             }
         }
-        lastAppliedCardEco = null
+        lastAppliedCardVisualKey = ""
+        lastTorchMuteVisualKey = ""
+        lastUnlockBgColor = null
+        lastClockKey = ""
         renderUi()
     }
 
@@ -1988,6 +2310,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         PocketMistouchController.syncState(this)
         handler.removeCallbacks(refreshRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
+        handler.removeCallbacks(bottomNavHoldRunnable)
+        handler.removeCallbacks(rehideNavBarRunnable)
+        handler.removeCallbacks(landscapeLyricsBtnHideRunnable)
         if (isAlwaysOn) {
             isAlwaysOn = false
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -2029,6 +2354,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         unlockGlowAnimator?.cancel()
         handler.removeCallbacks(clockThemeAutoHideRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
+        handler.removeCallbacks(bottomNavHoldRunnable)
+        handler.removeCallbacks(rehideNavBarRunnable)
+        handler.removeCallbacks(landscapeLyricsBtnHideRunnable)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
         try {
@@ -2313,9 +2641,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val cardCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CARD)
         val innerToggles = LockLayoutConfig.getCardInnerToggles(this)
         val cardDarkMode = ecoOn || cardCfg.aodMode
-        if (lastAppliedCardEco != cardDarkMode || lastAppliedCardTimer != timerOn) {
-            lastAppliedCardEco = cardDarkMode
-            lastAppliedCardTimer = timerOn
+        val cardVisualKey = "$cardDarkMode|$timerOn|${cardCfg.accentColor}|${cardCfg.aodMode}|" +
+            "${innerToggles.ecoColor}|${innerToggles.ecoAod}|${innerToggles.timerColor}|${innerToggles.timerAod}|" +
+            "${innerToggles.outputColor}|${innerToggles.outputAod}"
+        if (lastAppliedCardVisualKey != cardVisualKey) {
+            lastAppliedCardVisualKey = cardVisualKey
 
             val ecoActiveBg = innerToggles.ecoColor
             btnPowerSaver?.background = when {
@@ -2517,7 +2847,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             )
         }
 
-        if (!ecoOn && (isLyricMode || isLandscape)) {
+        if (!ecoOn && (isLyricMode || (isLandscape && isLandscapeLyricsVisible))) {
             maybeFetchLyrics()
             updateLyricsDisplay(pos)
         }

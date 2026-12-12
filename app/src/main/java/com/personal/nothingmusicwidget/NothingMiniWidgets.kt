@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.hardware.Sensor
@@ -321,14 +322,16 @@ class FlappyDotWidgetView(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = NothingMiniWidgets.MONO_BOLD
         textAlign = Paint.Align.CENTER
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        typeface = NothingMiniWidgets.MONO_NORMAL
         textAlign = Paint.Align.CENTER
     }
     private val rectF = RectF()
+    private val clipRect = RectF()
+    private val clipPath = Path()
 
     override fun onDetachedFromWindow() {
         stopGameLoop()
@@ -444,7 +447,12 @@ class FlappyDotWidgetView(
         strokePaint.color = if (aodMode) 0x44FFFFFF else 0x2EFFFFFF
         strokePaint.strokeWidth = d
         canvas.drawRoundRect(rectF, corner, corner, bgPaint)
-        canvas.drawRoundRect(rectF, corner, corner, strokePaint)
+
+        val saveCount = canvas.save()
+        clipRect.set(2f * d, 2f * d, w - 2f * d, h - 2f * d)
+        clipPath.reset()
+        clipPath.addRoundRect(clipRect, 20f * d, 20f * d, Path.Direction.CW)
+        canvas.clipPath(clipPath)
 
         val accent = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
         val minDim = min(w, h)
@@ -471,20 +479,28 @@ class FlappyDotWidgetView(
                 h * 0.74f,
                 subPaint
             )
+            canvas.restoreToCount(saveCount)
+            canvas.drawRoundRect(rectF, corner, corner, strokePaint)
             return
         }
 
-        // Draw dotted pipes
-        val pipeW = (w * 0.09f).coerceIn(10f * d, 22f * d)
+        // Draw dotted pipes strictly clipped inside the widget bounds
+        val pipeW = (w * 0.09f).coerceIn(10f * d, 20f * d)
         val gapHalf = h * 0.18f
+        val innerPad = 5f * d
         fillPaint.color = if (aodMode) 0x99FFFFFF.toInt() else 0xFFDCDCE2.toInt()
         for (p in pipes) {
             val px = p.xFrac * w
+            if (px + pipeW / 2f <= 0f || px - pipeW / 2f >= w) continue
             val gapCy = p.gapCenterFrac * h
-            val topH = (gapCy - gapHalf).coerceAtLeast(0f)
-            val botY = (gapCy + gapHalf).coerceAtMost(h)
-            canvas.drawRoundRect(px - pipeW / 2f, 4f * d, px + pipeW / 2f, topH, 4f * d, 4f * d, fillPaint)
-            canvas.drawRoundRect(px - pipeW / 2f, botY, px + pipeW / 2f, h - 4f * d, 4f * d, 4f * d, fillPaint)
+            val topBottom = (gapCy - gapHalf).coerceIn(innerPad, h - innerPad)
+            val botTop = (gapCy + gapHalf).coerceIn(innerPad, h - innerPad)
+            if (topBottom > innerPad + 2f * d) {
+                canvas.drawRoundRect(px - pipeW / 2f, innerPad, px + pipeW / 2f, topBottom, 4f * d, 4f * d, fillPaint)
+            }
+            if (botTop < h - innerPad - 2f * d) {
+                canvas.drawRoundRect(px - pipeW / 2f, botTop, px + pipeW / 2f, h - innerPad, 4f * d, 4f * d, fillPaint)
+            }
         }
 
         // Draw bird dot
@@ -500,6 +516,9 @@ class FlappyDotWidgetView(
         subPaint.color = 0xAAFFFFFF.toInt()
         subPaint.textSize = 11f * d
         canvas.drawText("✕", w - 16f * d, 18f * d, subPaint)
+
+        canvas.restoreToCount(saveCount)
+        canvas.drawRoundRect(rectF, corner, corner, strokePaint)
     }
 }
 
@@ -557,14 +576,16 @@ class SnakeDotWidgetView(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        typeface = NothingMiniWidgets.MONO_BOLD
         textAlign = Paint.Align.CENTER
     }
     private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+        typeface = NothingMiniWidgets.MONO_NORMAL
         textAlign = Paint.Align.CENTER
     }
     private val rectF = RectF()
+    private val clipRect = RectF()
+    private val clipPath = Path()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -726,7 +747,12 @@ class SnakeDotWidgetView(
         strokePaint.color = if (aodMode) 0x44FFFFFF else 0x2EFFFFFF
         strokePaint.strokeWidth = d
         canvas.drawRoundRect(rectF, corner, corner, bgPaint)
-        canvas.drawRoundRect(rectF, corner, corner, strokePaint)
+
+        val saveCount = canvas.save()
+        clipRect.set(2f * d, 2f * d, w - 2f * d, h - 2f * d)
+        clipPath.reset()
+        clipPath.addRoundRect(clipRect, 20f * d, 20f * d, Path.Direction.CW)
+        canvas.clipPath(clipPath)
 
         val accent = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
         val minDim = min(w, h)
@@ -759,6 +785,8 @@ class SnakeDotWidgetView(
                 h * 0.74f,
                 subPaint
             )
+            canvas.restoreToCount(saveCount)
+            canvas.drawRoundRect(rectF, corner, corner, strokePaint)
             return
         }
 
@@ -807,5 +835,8 @@ class SnakeDotWidgetView(
         subPaint.color = 0xAAFFFFFF.toInt()
         subPaint.textSize = 11f * d
         canvas.drawText("✕", w - 16f * d, 17f * d, subPaint)
+
+        canvas.restoreToCount(saveCount)
+        canvas.drawRoundRect(rectF, corner, corner, strokePaint)
     }
 }

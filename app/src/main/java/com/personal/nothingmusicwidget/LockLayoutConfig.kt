@@ -37,6 +37,7 @@ object LockLayoutConfig {
     const val ELEM_BATTERY = "battery"
     const val ELEM_TORCH = "torch"
     const val ELEM_MUTE = "mute"
+    const val ELEM_LANDSCAPE_LYRICS = "landscape_lyrics"
 
     // Virtual IDs for adjusting brightness/AOD/visibility of card inner icons in Studio
     const val INNER_TIMER = "inner_timer"
@@ -157,6 +158,7 @@ object LockLayoutConfig {
         ELEM_STAY_ON,
         ELEM_TORCH,
         ELEM_MUTE,
+        ELEM_LANDSCAPE_LYRICS,
         ELEM_WIDGET_1,
         ELEM_WIDGET_2,
         ELEM_UNLOCK,
@@ -175,6 +177,7 @@ object LockLayoutConfig {
         ELEM_STAY_ON -> "STAY ON BUTTON"
         ELEM_TORCH -> "TORCH BUTTON"
         ELEM_MUTE -> "MUTE BUTTON"
+        ELEM_LANDSCAPE_LYRICS -> "HORIZONTAL LYRICS BTN"
         ELEM_WIDGET_1 -> "CUSTOM WIDGET 1"
         ELEM_WIDGET_2 -> "CUSTOM WIDGET 2"
         ELEM_UNLOCK -> "FINGERPRINT GLOW"

@@ -5,4 +5,5 @@
     <item name="tag_widget_holder_3" type="id" />
     <item name="tag_widget_holder_4" type="id" />
     <item name="tag_widget_last_key" type="id" />
+    <item name="tag_widget_accent" type="id" />
 </resources>
