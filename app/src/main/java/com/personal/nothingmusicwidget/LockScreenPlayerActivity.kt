@@ -12,6 +12,7 @@ import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -33,6 +34,8 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.MediaRoute2Info
 import android.media.MediaRouter2
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.BatteryManager
 import android.os.Build
@@ -87,7 +90,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var clockBox: LinearLayout? = null
     private var miniClockBox: FrameLayout? = null
     private var calendarWidgetBox: FrameLayout? = null
+    private var monthCalendarWidgetBox: FrameLayout? = null
     private var screenTimeWidgetBox: FrameLayout? = null
+    private var dayProgressWidgetBox: FrameLayout? = null
+    private var batteryRingWidgetBox: FrameLayout? = null
     private var compassWidgetBox: NothingCompassWidgetView? = null
     private var flappyWidgetBox: FlappyDotWidgetView? = null
     private var snakeWidgetBox: SnakeDotWidgetView? = null
@@ -172,9 +178,40 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var trackDurationMs = 0L
     private var lastArtRef: Bitmap? = null
     private var lastCleanArtRef: Bitmap? = null
+    private var hasRenderedArtOnce: Boolean = false
     private var lastSongUi: String = ""
     private var lastArtistUi: String = ""
     private var lastPlayUi: Boolean? = null
+
+    private var boundController: MediaController? = null
+    private var boundSessionManager: MediaSessionManager? = null
+    private val directSessionCallback = object : MediaController.Callback() {
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            syncAndRenderFromController(boundController)
+            MusicWidgetProvider.updateAllWidgets(this@LockScreenPlayerActivity, syncSession = false)
+        }
+
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            syncAndRenderFromController(boundController)
+            MusicWidgetProvider.updateAllWidgets(this@LockScreenPlayerActivity, syncSession = false)
+        }
+
+        override fun onSessionDestroyed() {
+            bindDirectMediaCallbacks()
+            renderUi()
+            MusicWidgetProvider.updateAllWidgets(this@LockScreenPlayerActivity, syncSession = false)
+        }
+    }
+    private val directSessionsListener =
+        MediaSessionManager.OnActiveSessionsChangedListener {
+            bindDirectMediaCallbacks()
+            renderUi()
+            MusicWidgetProvider.updateAllWidgets(this, syncSession = false)
+        }
+    private val mediaActionSyncRunnable = Runnable {
+        renderUi()
+        MusicWidgetProvider.updateAllWidgets(this, syncSession = false)
+    }
     private var lastBatteryCheckMs: Long = 0L
     private var cachedBatteryPct: Int = -1
     private var cachedBatteryCharging: Boolean = false
@@ -214,7 +251,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             renderUi()
             val delay = when {
                 WidgetState.isEcoMode(this@LockScreenPlayerActivity) -> 10_000L
-                !WidgetState.isPlaying -> 5_000L
+                !WidgetState.isPlaying -> 3_000L
                 (isLyricMode || isLandscape) && parsedLyrics.isNotEmpty() -> 320L
                 else -> 1_000L
             }
@@ -238,7 +275,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             amoledShiftStep++
             val nx = kotlin.math.sin(amoledShiftStep * 0.67).toFloat()
             val ny = kotlin.math.sin(amoledShiftStep * 1.13 + 0.9).toFloat()
-            val durationMs = 45_000L
+            val shiftAnimMs = 350L
+            val nextShiftDelayMs = 60_000L
             val lin = LinearInterpolator()
 
             if (isLandscape) {
@@ -255,7 +293,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 grp.animate()
                     .translationX(tx)
                     .translationY(ty)
-                    .setDuration(durationMs)
+                    .setDuration(shiftAnimMs)
                     .setInterpolator(lin)
                     .start()
             } else {
@@ -264,7 +302,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     clockBox,
                     miniClockBox,
                     calendarWidgetBox,
+                    monthCalendarWidgetBox,
                     screenTimeWidgetBox,
+                    dayProgressWidgetBox,
+                    batteryRingWidgetBox,
                     compassWidgetBox,
                     flappyWidgetBox,
                     snakeWidgetBox,
@@ -305,7 +346,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     target.animate()
                         .translationX(groupTx)
                         .translationY(groupTy)
-                        .setDuration(durationMs)
+                        .setDuration(shiftAnimMs)
                         .setInterpolator(lin)
                         .start()
                 }
@@ -314,12 +355,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     stay.animate()
                         .translationX((groupTx - dp(6)).coerceIn(-dp(16).toFloat(), dp(10).toFloat()))
                         .translationY((groupTy - dp(6)).coerceIn(-dp(18).toFloat(), dp(8).toFloat()))
-                        .setDuration(durationMs)
+                        .setDuration(shiftAnimMs)
                         .setInterpolator(lin)
                         .start()
                 }
             }
-            handler.postDelayed(this, durationMs)
+            handler.postDelayed(this, nextShiftDelayMs)
         }
     }
 
@@ -379,7 +420,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     if (!isLandscape && dx < 0 && !isLyricMode) {
                         HapticHelper.tick(this@LockScreenPlayerActivity, window.decorView)
                         isLyricMode = true
-                        WidgetState.setPortraitLyricPage(this@LockScreenPlayerActivity, true)
                         updateSwipePages(animated = true)
                         applyScreenTimeoutForMode()
                         maybeFetchLyrics()
@@ -387,7 +427,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     } else if (!isLandscape && dx > 0 && isLyricMode) {
                         HapticHelper.tick(this@LockScreenPlayerActivity, window.decorView)
                         isLyricMode = false
-                        WidgetState.setPortraitLyricPage(this@LockScreenPlayerActivity, false)
                         updateSwipePages(animated = true)
                         applyScreenTimeoutForMode()
                         return true
@@ -408,8 +447,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         })
 
         isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        isAlwaysOn = WidgetState.isAlwaysOnEnabled(this)
-        isLyricMode = WidgetState.isPortraitLyricPage(this)
+        isAlwaysOn = false
+        isLyricMode = false
         isRunning = true
         activeInstance = java.lang.ref.WeakReference(this)
         setupStrictHorizontalListener()
@@ -502,6 +541,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
      * Landscape mode: Full-screen smooth monochrome gradient showing Album + Title (left) and Synced Lyrics (right).
      */
     private fun buildLandscapeLayout() {
+        resetMediaUiCache()
         val outer = object : FrameLayout(this) {
             override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
                 if (swipeDetector.onTouchEvent(ev)) return true
@@ -668,7 +708,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private fun toggleAlwaysOn(anchor: View) {
         isAlwaysOn = !isAlwaysOn
-        WidgetState.setAlwaysOnEnabled(this, isAlwaysOn)
         if (isAlwaysOn) {
             HapticHelper.click(this, anchor)
         } else {
@@ -762,7 +801,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     clockBox,
                     miniClockBox,
                     calendarWidgetBox,
+                    monthCalendarWidgetBox,
                     screenTimeWidgetBox,
+                    dayProgressWidgetBox,
+                    batteryRingWidgetBox,
                     compassWidgetBox,
                     flappyWidgetBox,
                     snakeWidgetBox,
@@ -798,6 +840,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
      * Portrait mode: Pure pitch-black top and bottom; only the middle ~1/3 of screen holds the B&W widget card.
      */
     private fun buildPortraitLayout() {
+        resetMediaUiCache()
         val screenH = resources.displayMetrics.heightPixels
         val slot0Cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_1)
         val slot1Cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_2)
@@ -1038,6 +1081,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         calendarWidgetBox = calBox
         outer.addView(calBox)
 
+        val monthCalCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR)
+        val monthCalBox = NothingWidgetsFactory.buildMonthCalendarWidget(this).apply {
+            tag = monthCalCfgInit.aodMode
+            setTag(R.id.tag_widget_accent, monthCalCfgInit.accentColor)
+            visibility = View.GONE
+        }
+        monthCalendarWidgetBox = monthCalBox
+        outer.addView(monthCalBox)
+
         val stCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
         val stBox = NothingWidgetsFactory.buildScreenTimeWidget(this, interactiveSettingsOnTap = true).apply {
             tag = stCfgInit.aodMode
@@ -1046,6 +1098,24 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         screenTimeWidgetBox = stBox
         outer.addView(stBox)
+
+        val dayProgCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS)
+        val dayProgBox = NothingWidgetsFactory.buildDayProgressWidget(this).apply {
+            tag = dayProgCfgInit.aodMode
+            setTag(R.id.tag_widget_accent, dayProgCfgInit.accentColor)
+            visibility = View.GONE
+        }
+        dayProgressWidgetBox = dayProgBox
+        outer.addView(dayProgBox)
+
+        val batRingCfgInit = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_BATTERY_RING)
+        val batRingBox = NothingWidgetsFactory.buildBatteryRingWidget(this).apply {
+            tag = batRingCfgInit.aodMode
+            setTag(R.id.tag_widget_accent, batRingCfgInit.accentColor)
+            visibility = View.GONE
+        }
+        batteryRingWidgetBox = batRingBox
+        outer.addView(batRingBox)
 
         val compBox = NothingCompassWidgetView(this, liveSensor = true).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -1507,7 +1577,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             LockLayoutConfig.ELEM_CLOCK to clockBox,
             LockLayoutConfig.ELEM_MINI_CLOCK to miniClockBox,
             LockLayoutConfig.ELEM_WIDGET_CALENDAR to calendarWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR to monthCalendarWidgetBox,
             LockLayoutConfig.ELEM_WIDGET_SCREENTIME to screenTimeWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS to dayProgressWidgetBox,
+            LockLayoutConfig.ELEM_WIDGET_BATTERY_RING to batteryRingWidgetBox,
             LockLayoutConfig.ELEM_WIDGET_COMPASS to compassWidgetBox,
             LockLayoutConfig.ELEM_WIDGET_FLAPPY to flappyWidgetBox,
             LockLayoutConfig.ELEM_WIDGET_SNAKE to snakeWidgetBox,
@@ -1716,11 +1789,18 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             setOnClickListener {
                 HapticHelper.click(this@LockScreenPlayerActivity, it)
-                sendWidgetAction(MusicWidgetProvider.ACTION_PREV)
+                val controller = MediaListenerService.getActiveController(this@LockScreenPlayerActivity)
+                if (controller != null) {
+                    controller.transportControls.skipToPrevious()
+                    scheduleMediaActionSync()
+                } else {
+                    sendWidgetAction(MusicWidgetProvider.ACTION_PREV)
+                    scheduleMediaActionSync()
+                }
             }
         }
         btnPlayPause = ImageView(this).apply {
-            setImageResource(R.drawable.ic_pause)
+            setImageResource(if (WidgetState.isPlaying) R.drawable.ic_pause else R.drawable.ic_play)
             background = pillDrawable(0x38FFFFFF)
             layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
                 marginStart = dp(14)
@@ -1730,7 +1810,24 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             setOnClickListener {
                 HapticHelper.click(this@LockScreenPlayerActivity, it)
-                sendWidgetAction(MusicWidgetProvider.ACTION_PLAY_PAUSE)
+                val controller = MediaListenerService.getActiveController(this@LockScreenPlayerActivity)
+                if (controller != null) {
+                    val st = controller.playbackState?.state ?: PlaybackState.STATE_NONE
+                    val activePlay = st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING
+                    if (activePlay) {
+                        controller.transportControls.pause()
+                        WidgetState.isPlaying = false
+                    } else {
+                        controller.transportControls.play()
+                        WidgetState.isPlaying = true
+                    }
+                    renderUi()
+                    MusicWidgetProvider.updateAllWidgets(this@LockScreenPlayerActivity, syncSession = false)
+                    scheduleMediaActionSync()
+                } else {
+                    sendWidgetAction(MusicWidgetProvider.ACTION_PLAY_PAUSE)
+                    scheduleMediaActionSync()
+                }
             }
         }
         val btnNext = ImageView(this).apply {
@@ -1740,7 +1837,14 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             setOnClickListener {
                 HapticHelper.click(this@LockScreenPlayerActivity, it)
-                sendWidgetAction(MusicWidgetProvider.ACTION_NEXT)
+                val controller = MediaListenerService.getActiveController(this@LockScreenPlayerActivity)
+                if (controller != null) {
+                    controller.transportControls.skipToNext()
+                    scheduleMediaActionSync()
+                } else {
+                    sendWidgetAction(MusicWidgetProvider.ACTION_NEXT)
+                    scheduleMediaActionSync()
+                }
             }
         }
         controls.addView(btnPrev)
@@ -2159,8 +2263,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         super.onResume()
         applyImmersiveSystemBars()
         handler.postDelayed({ applyImmersiveSystemBars() }, 220L)
-        if (!isPowerSaverActive() || isLandscape) {
+        val landscapeLyricsEnabled = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS).enabled
+        if (isLandscape || (landscapeLyricsEnabled && !isPowerSaverActive())) {
             orientationListener?.enable()
+        } else {
+            orientationListener?.disable()
         }
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if ((km != null && !km.isKeyguardLocked) || !MediaListenerService.hasPlayableMedia(this)) {
@@ -2171,8 +2278,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         PocketMistouchController.syncState(this)
         setupTorchController()
-        isAlwaysOn = WidgetState.isAlwaysOnEnabled(this)
-        isLyricMode = WidgetState.isPortraitLyricPage(this)
+        resetMediaUiCache()
         if (!isLandscape && appliedConfigGeneration != LockLayoutConfig.configGeneration) {
             buildPortraitLayout()
         } else {
@@ -2190,19 +2296,25 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         applyScreenTimeoutForMode()
         applyCustomPortraitLayout()
+        bindDirectMediaCallbacks()
         handler.post(refreshRunnable)
     }
 
     override fun onPause() {
+        unbindDirectMediaCallbacks()
         orientationListener?.disable()
         compassWidgetBox?.deactivateToStandby()
         hideTiltLyricsButton(animated = false)
         PocketMistouchController.syncState(this)
         handler.removeCallbacks(refreshRunnable)
+        handler.removeCallbacks(mediaActionSyncRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
         handler.removeCallbacks(tiltLyricsHideRunnable)
+        unlockGlowAnimator?.cancel()
         if (isAlwaysOn) {
+            isAlwaysOn = false
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            applyAlwaysOnUi(animate = false)
         }
         restoreOriginalScreenTimeout()
         super.onPause()
@@ -2236,9 +2348,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             isTorchCallbackRegistered = false
         }
         orientationListener?.disable()
+        unbindDirectMediaCallbacks()
         PocketMistouchController.syncState(this)
         unlockGlowAnimator?.cancel()
         handler.removeCallbacks(clockThemeAutoHideRunnable)
+        handler.removeCallbacks(mediaActionSyncRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
         handler.removeCallbacks(tiltLyricsHideRunnable)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -2257,9 +2371,19 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         @Volatile
         private var activeInstance: java.lang.ref.WeakReference<LockScreenPlayerActivity>? = null
 
+        fun notifyMediaChanged() {
+            activeInstance?.get()?.let { act ->
+                act.runOnUiThread {
+                    act.renderUi()
+                }
+            }
+        }
+
         fun closeIfRunning() {
             activeInstance?.get()?.let { act ->
                 act.runOnUiThread {
+                    act.isAlwaysOn = false
+                    act.isLyricMode = false
                     act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     act.restoreOriginalScreenTimeout()
                     act.finish()
@@ -2456,9 +2580,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR)
             NothingWidgetsFactory.updateCalendarWidget(box, now, cfg.aodMode, accentColor = cfg.accentColor)
         }
+        monthCalendarWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR)
+            NothingWidgetsFactory.updateMonthCalendarWidget(box, now, cfg.aodMode, accentColor = cfg.accentColor)
+        }
         screenTimeWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
             NothingWidgetsFactory.updateScreenTimeWidget(this, box, cfg.aodMode, accentColor = cfg.accentColor)
+        }
+        dayProgressWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS)
+            NothingWidgetsFactory.updateDayProgressWidget(box, now, cfg.aodMode, accentColor = cfg.accentColor)
+        }
+        batteryRingWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
+            val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_BATTERY_RING)
+            NothingWidgetsFactory.updateBatteryRingWidget(this, box, cfg.aodMode, accentColor = cfg.accentColor)
         }
         compassWidgetBox?.takeIf { it.visibility == View.VISIBLE }?.let { box ->
             val cfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_COMPASS)
@@ -2485,20 +2621,93 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun resetMediaUiCache() {
+        lastArtRef = null
+        lastCleanArtRef = null
+        hasRenderedArtOnce = false
+        lastSongUi = ""
+        lastArtistUi = ""
+        lastPlayUi = null
+    }
+
+    private fun scheduleMediaActionSync() {
+        handler.removeCallbacks(mediaActionSyncRunnable)
+        handler.post(mediaActionSyncRunnable)
+        handler.postDelayed(mediaActionSyncRunnable, 150L)
+        handler.postDelayed(mediaActionSyncRunnable, 450L)
+        handler.postDelayed(mediaActionSyncRunnable, 900L)
+    }
+
+    private fun syncAndRenderFromController(controller: MediaController?) {
+        if (controller != null) {
+            MediaListenerService.syncFromControllerSnapshot(this, controller)
+        }
+        renderUi()
+    }
+
+    private fun bindDirectMediaCallbacks() {
+        if (!MediaListenerService.isEnabled(this)) return
+        val manager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return
+        val component = ComponentName(this, MediaListenerService::class.java)
+        if (boundSessionManager !== manager) {
+            try {
+                boundSessionManager?.removeOnActiveSessionsChangedListener(directSessionsListener)
+            } catch (_: Exception) {
+            }
+            boundSessionManager = manager
+            try {
+                manager.addOnActiveSessionsChangedListener(directSessionsListener, component, handler)
+            } catch (_: SecurityException) {
+            }
+        }
+        val active = MediaListenerService.getActiveController(this)
+        if (boundController?.sessionToken != active?.sessionToken) {
+            try {
+                boundController?.unregisterCallback(directSessionCallback)
+            } catch (_: Exception) {
+            }
+            boundController = active
+            if (active != null) {
+                try {
+                    active.registerCallback(directSessionCallback, handler)
+                } catch (_: Exception) {
+                }
+            }
+        }
+        if (active != null) {
+            MediaListenerService.syncFromControllerSnapshot(this, active)
+        }
+    }
+
+    private fun unbindDirectMediaCallbacks() {
+        try {
+            boundController?.unregisterCallback(directSessionCallback)
+        } catch (_: Exception) {
+        }
+        boundController = null
+        try {
+            boundSessionManager?.removeOnActiveSessionsChangedListener(directSessionsListener)
+        } catch (_: Exception) {
+        }
+        boundSessionManager = null
+    }
+
     private fun renderUi() {
+        val controller = MediaListenerService.refreshFromActiveSession(this)
         val now = Date()
         applyClockThemeUi(now)
 
-        if (lastArtRef !== WidgetState.albumArt) {
+        if (!hasRenderedArtOnce || lastArtRef !== WidgetState.albumArt) {
             lastArtRef = WidgetState.albumArt
             imgCardBackdrop?.setImageBitmap(
                 DotMatrixRenderer.renderAppleGradientBackdrop(WidgetState.albumArt, 540, 360)
             )
         }
-        if (lastCleanArtRef !== WidgetState.albumArt) {
+        if (!hasRenderedArtOnce || lastCleanArtRef !== WidgetState.albumArt) {
             lastCleanArtRef = WidgetState.albumArt
             imgAlbum.setImageBitmap(DotMatrixRenderer.renderCleanRoundedArt(WidgetState.albumArt, 320, 250))
         }
+        hasRenderedArtOnce = true
 
         if (lastSongUi != WidgetState.songTitle) {
             lastSongUi = WidgetState.songTitle
@@ -2614,7 +2823,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         val clockCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CLOCK)
         val miniCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_MINI_CLOCK)
         val calCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_CALENDAR)
+        val monthCalCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR)
         val stCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SCREENTIME)
+        val dayProgCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS)
+        val batRingCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_BATTERY_RING)
         val compCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_COMPASS)
         val flappyCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_FLAPPY)
         val snakeCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_WIDGET_SNAKE)
@@ -2634,7 +2846,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         clockBox?.alpha = (clockCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         miniClockBox?.alpha = (miniCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         calendarWidgetBox?.alpha = (calCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        monthCalendarWidgetBox?.alpha = (monthCalCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         screenTimeWidgetBox?.alpha = (stCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        dayProgressWidgetBox?.alpha = (dayProgCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
+        batteryRingWidgetBox?.alpha = (batRingCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         compassWidgetBox?.alpha = (compCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         flappyWidgetBox?.alpha = (flappyCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
         snakeWidgetBox?.alpha = (snakeCfg.alpha * ecoScale).coerceIn(0.05f, 1f)
@@ -2691,7 +2906,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         }
 
-        val controller = MediaListenerService.getActiveController(this)
         val duration = controller?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         trackDurationMs = duration
         val state = controller?.playbackState

@@ -43,6 +43,7 @@ class MediaListenerService : NotificationListenerService() {
     private val handler = Handler(Looper.getMainLooper())
     private var visualizer: Visualizer? = null
     private var hasLiveFft = false
+    private val fftBarsBuffer = FloatArray(20)
     private var phase = 0f
     private var loopRunning = false
     private var lastNotifCheckMs = 0L
@@ -74,7 +75,7 @@ class MediaListenerService : NotificationListenerService() {
                 stopVisualizerLoop()
                 return
             }
-            handler.postDelayed(this, 900L)
+            handler.postDelayed(this, 1800L)
         }
     }
 
@@ -85,6 +86,15 @@ class MediaListenerService : NotificationListenerService() {
 
         override fun onPlaybackStateChanged(state: PlaybackState?) {
             syncFromController(activeController)
+        }
+
+        override fun onSessionDestroyed() {
+            val component = ComponentName(this@MediaListenerService, MediaListenerService::class.java)
+            try {
+                pickAndBindController(sessionManager?.getActiveSessions(component))
+            } catch (_: SecurityException) {
+                pickAndBindController(null)
+            }
         }
     }
 
@@ -283,32 +293,28 @@ class MediaListenerService : NotificationListenerService() {
             return
         }
 
+        val currentToken = activeController?.sessionToken
         val preferred = playable.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: playable.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_BUFFERING
+        } ?: playable.firstOrNull {
+            currentToken != null && it.sessionToken == currentToken
         } ?: playable.first()
 
         if (activeController?.sessionToken != preferred.sessionToken) {
             activeController?.unregisterCallback(sessionCallback)
             activeController = preferred
-            preferred.registerCallback(sessionCallback)
+            preferred.registerCallback(sessionCallback, handler)
+            lastSyncedWidgetKey = ""
         }
         syncFromController(preferred)
     }
 
     private fun syncFromController(controller: MediaController?) {
         if (controller == null) return
-        val metadata = controller.metadata
-        val state = controller.playbackState
-
-        WidgetState.saveLastPackageName(this, controller.packageName)
-        WidgetState.songTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
-            ?.takeIf { it.isNotBlank() } ?: "Unknown Track"
-        WidgetState.artistName = (
-            metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
-                ?: metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            )?.takeIf { it.isNotBlank() } ?: "EQUILIBRIUM MUSIC"
+        val stateVal = controller.playbackState?.state ?: PlaybackState.STATE_NONE
+        syncFromControllerSnapshot(this, controller)
 
         LocalLyricsFinder.prefetchOfflineAsync(
             this,
@@ -317,13 +323,6 @@ class MediaListenerService : NotificationListenerService() {
             WidgetState.songTitle
         )
 
-        val art = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-            ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        if (art != null) {
-            WidgetState.albumArt = art
-        }
-
-        val stateVal = state?.state ?: PlaybackState.STATE_NONE
         if (stateVal == PlaybackState.STATE_NONE || stateVal == PlaybackState.STATE_STOPPED) {
             WidgetState.isPlaying = false
             stopVisualizerLoop()
@@ -331,22 +330,22 @@ class MediaListenerService : NotificationListenerService() {
                 LockScreenPlayerActivity.closeIfRunning()
             }
             MusicWidgetProvider.updateAllWidgets(this)
+            LockScreenPlayerActivity.notifyMediaChanged()
             return
         }
 
-        val playing = stateVal == PlaybackState.STATE_PLAYING
-        WidgetState.isPlaying = playing
-
+        val playing = WidgetState.isPlaying
         if (playing) {
             startVisualizerLoop()
         } else {
             stopVisualizerLoop()
         }
-        val widgetKey = "${WidgetState.songTitle}|${WidgetState.artistName}|$playing|${System.identityHashCode(WidgetState.albumArt)}"
+        val widgetKey = "$stateVal|${WidgetState.songTitle}|${WidgetState.artistName}|$playing|${System.identityHashCode(WidgetState.albumArt)}"
         if (widgetKey != lastSyncedWidgetKey) {
             lastSyncedWidgetKey = widgetKey
-            MusicWidgetProvider.updateAllWidgets(this)
+            MusicWidgetProvider.updateAllWidgets(this, syncSession = false)
         }
+        LockScreenPlayerActivity.notifyMediaChanged()
     }
 
     private fun startVisualizerLoop() {
@@ -390,7 +389,7 @@ class MediaListenerService : NotificationListenerService() {
                     override fun onFftDataCapture(v: Visualizer?, fft: ByteArray?, samplingRate: Int) {
                         if (fft == null || fft.size < 8) return
                         hasLiveFft = true
-                        val bars = FloatArray(20)
+                        val bars = fftBarsBuffer
                         val bins = fft.size / 2
                         for (b in bars.indices) {
                             val startBin = (1 + (b * b * (bins - 2)) / (bars.size * bars.size)).coerceIn(1, bins - 1)
@@ -410,7 +409,7 @@ class MediaListenerService : NotificationListenerService() {
                         }
                         WidgetState.eqBars = bars
                     }
-                }, Visualizer.getMaxCaptureRate() / 2, false, true)
+                }, (Visualizer.getMaxCaptureRate() / 2).coerceAtMost(2000), false, true)
                 enabled = true
             }
             visualizer = vis
@@ -446,6 +445,93 @@ class MediaListenerService : NotificationListenerService() {
     companion object {
         @Volatile
         private var instanceRef: java.lang.ref.WeakReference<MediaListenerService>? = null
+
+        @Volatile
+        private var pendingArtUriKey: String = ""
+
+        fun syncFromControllerSnapshot(context: Context, controller: MediaController?): Boolean {
+            if (controller == null) return false
+            val metadata = controller.metadata
+            val state = controller.playbackState
+
+            val prevTitle = WidgetState.songTitle
+            val prevArtist = WidgetState.artistName
+            val prevArt = WidgetState.albumArt
+            val prevPlaying = WidgetState.isPlaying
+
+            WidgetState.saveLastPackageName(context, controller.packageName)
+
+            val newTitle = (
+                metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+                    ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+                )?.takeIf { it.isNotBlank() } ?: "Unknown Track"
+
+            val newArtist = (
+                metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+                    ?: metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                    ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
+                )?.takeIf { it.isNotBlank() } ?: "EQUILIBRIUM MUSIC"
+
+            val trackChanged = newTitle != prevTitle || newArtist != prevArtist
+            WidgetState.songTitle = newTitle
+            WidgetState.artistName = newArtist
+
+            val art = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            if (art != null) {
+                pendingArtUriKey = ""
+                WidgetState.albumArt = art
+            } else {
+                val artUriStr = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)
+                    ?: metadata?.getString(MediaMetadata.METADATA_KEY_ART_URI)
+                    ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI)
+                if (!artUriStr.isNullOrBlank()) {
+                    val uriKey = "$newTitle|$newArtist|$artUriStr"
+                    if (uriKey != pendingArtUriKey) {
+                        pendingArtUriKey = uriKey
+                        if (trackChanged) {
+                            WidgetState.albumArt = null
+                        }
+                        val appCtx = context.applicationContext
+                        kotlin.concurrent.thread(name = "AlbumArtLoader") {
+                            val bmp = runCatching {
+                                val uri = android.net.Uri.parse(artUriStr)
+                                appCtx.contentResolver.openInputStream(uri)?.use { stream ->
+                                    android.graphics.BitmapFactory.decodeStream(stream)
+                                }
+                            }.getOrNull()
+                            if (bmp != null && pendingArtUriKey == uriKey) {
+                                WidgetState.albumArt = bmp
+                                Handler(Looper.getMainLooper()).post {
+                                    MusicWidgetProvider.updateAllWidgets(appCtx)
+                                    LockScreenPlayerActivity.notifyMediaChanged()
+                                }
+                            }
+                        }
+                    }
+                } else if (trackChanged) {
+                    pendingArtUriKey = ""
+                    WidgetState.albumArt = null
+                }
+            }
+
+            val stateVal = state?.state ?: PlaybackState.STATE_NONE
+            WidgetState.isPlaying = stateVal == PlaybackState.STATE_PLAYING
+
+            return prevTitle != WidgetState.songTitle ||
+                prevArtist != WidgetState.artistName ||
+                prevArt !== WidgetState.albumArt ||
+                prevPlaying != WidgetState.isPlaying
+        }
+
+        fun refreshFromActiveSession(context: Context): MediaController? {
+            val controller = getActiveController(context)
+            if (controller != null) {
+                syncFromControllerSnapshot(context, controller)
+            }
+            return controller
+        }
 
         fun getActiveNotificationExtras(packageName: String?): Bundle? {
             if (packageName.isNullOrBlank()) return null

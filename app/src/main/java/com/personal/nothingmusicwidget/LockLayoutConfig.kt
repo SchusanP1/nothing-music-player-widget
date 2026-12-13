@@ -25,7 +25,10 @@ object LockLayoutConfig {
     const val ELEM_CLOCK = "clock"
     const val ELEM_MINI_CLOCK = "mini_clock"
     const val ELEM_WIDGET_CALENDAR = "widget_calendar"
+    const val ELEM_WIDGET_MONTH_CALENDAR = "widget_month_calendar"
     const val ELEM_WIDGET_SCREENTIME = "widget_screentime"
+    const val ELEM_WIDGET_DAY_PROGRESS = "widget_day_progress"
+    const val ELEM_WIDGET_BATTERY_RING = "widget_battery_ring"
     const val ELEM_WIDGET_COMPASS = "widget_compass"
     const val ELEM_WIDGET_FLAPPY = "widget_flappy"
     const val ELEM_WIDGET_SNAKE = "widget_snake"
@@ -152,7 +155,10 @@ object LockLayoutConfig {
         ELEM_CLOCK,
         ELEM_MINI_CLOCK,
         ELEM_WIDGET_CALENDAR,
+        ELEM_WIDGET_MONTH_CALENDAR,
         ELEM_WIDGET_SCREENTIME,
+        ELEM_WIDGET_DAY_PROGRESS,
+        ELEM_WIDGET_BATTERY_RING,
         ELEM_WIDGET_COMPASS,
         ELEM_WIDGET_FLAPPY,
         ELEM_WIDGET_SNAKE,
@@ -173,7 +179,10 @@ object LockLayoutConfig {
         ELEM_CLOCK -> "DEFAULT NOTHING CLOCK & DATE"
         ELEM_MINI_CLOCK -> "NOTHING CLOCK WIDGET"
         ELEM_WIDGET_CALENDAR -> "NOTHING CALENDAR WIDGET"
+        ELEM_WIDGET_MONTH_CALENDAR -> "NOTHING MONTH CALENDAR"
         ELEM_WIDGET_SCREENTIME -> "NOTHING SCREEN TIME WIDGET"
+        ELEM_WIDGET_DAY_PROGRESS -> "NOTHING DAY PROGRESS"
+        ELEM_WIDGET_BATTERY_RING -> "NOTHING BATTERY WIDGET"
         ELEM_WIDGET_COMPASS -> "NOTHING COMPASS WIDGET"
         ELEM_WIDGET_FLAPPY -> "GAME: FLAPPY DOT"
         ELEM_WIDGET_SNAKE -> "GAME: SNAKE DOT"
@@ -200,10 +209,16 @@ object LockLayoutConfig {
     fun isBuiltInBoxWidgetId(id: String): Boolean =
         id == ELEM_MINI_CLOCK ||
             id == ELEM_WIDGET_CALENDAR ||
+            id == ELEM_WIDGET_MONTH_CALENDAR ||
             id == ELEM_WIDGET_SCREENTIME ||
+            id == ELEM_WIDGET_DAY_PROGRESS ||
+            id == ELEM_WIDGET_BATTERY_RING ||
             id == ELEM_WIDGET_COMPASS ||
             id == ELEM_WIDGET_FLAPPY ||
             id == ELEM_WIDGET_SNAKE
+
+    fun defaultElementLayout(id: String): ElementLayout =
+        ElementLayout(enabled = !isBuiltInBoxWidgetId(id))
 
     fun isResizableWidgetId(id: String): Boolean =
         isBuiltInBoxWidgetId(id) ||

@@ -16,8 +16,6 @@ object WidgetState {
     private const val KEY_ORIG_MASTER_SYNC = "orig_master_sync"
     private const val KEY_CLOCK_THEME = "clock_theme_index"
     private const val KEY_PRE_MUTE_VOL = "pre_mute_volume"
-    private const val KEY_ALWAYS_ON_ENABLED = "lockscreen_always_on_enabled"
-    private const val KEY_PORTRAIT_LYRIC_PAGE = "lockscreen_portrait_lyric_page"
 
     @Volatile
     var songTitle: String = "No Track Playing"
@@ -169,30 +167,6 @@ object WidgetState {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putInt(KEY_PRE_MUTE_VOL, vol)
-            .apply()
-    }
-
-    fun isAlwaysOnEnabled(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_ALWAYS_ON_ENABLED, false)
-    }
-
-    fun setAlwaysOnEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_ALWAYS_ON_ENABLED, enabled)
-            .apply()
-    }
-
-    fun isPortraitLyricPage(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_PORTRAIT_LYRIC_PAGE, false)
-    }
-
-    fun setPortraitLyricPage(context: Context, isLyric: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_PORTRAIT_LYRIC_PAGE, isLyric)
             .apply()
     }
 }

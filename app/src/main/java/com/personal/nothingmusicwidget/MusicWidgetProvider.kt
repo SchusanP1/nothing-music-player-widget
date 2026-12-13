@@ -53,14 +53,17 @@ class MusicWidgetProvider : AppWidgetProvider() {
                 } else {
                     sendMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
                 }
-                updateAllWidgets(context)
+                updateAllWidgets(context, syncSession = false)
+                LockScreenPlayerActivity.notifyMediaChanged()
+                scheduleDelayedSync(context)
             }
 
             ACTION_PLAY_PAUSE -> {
                 HapticHelper.click(context)
                 val controller = MediaListenerService.getActiveController(context)
                 if (controller != null) {
-                    val currentlyPlaying = controller.playbackState?.state == PlaybackState.STATE_PLAYING
+                    val st = controller.playbackState?.state ?: PlaybackState.STATE_NONE
+                    val currentlyPlaying = st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING
                     if (currentlyPlaying) {
                         controller.transportControls.pause()
                         WidgetState.isPlaying = false
@@ -69,9 +72,12 @@ class MusicWidgetProvider : AppWidgetProvider() {
                         WidgetState.isPlaying = true
                     }
                 } else {
+                    WidgetState.isPlaying = !WidgetState.isPlaying
                     resumeKilledPlayer(context, audioManager)
                 }
-                updateAllWidgets(context)
+                updateAllWidgets(context, syncSession = false)
+                LockScreenPlayerActivity.notifyMediaChanged()
+                scheduleDelayedSync(context)
             }
 
             ACTION_NEXT -> {
@@ -82,7 +88,9 @@ class MusicWidgetProvider : AppWidgetProvider() {
                 } else {
                     sendMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_NEXT)
                 }
-                updateAllWidgets(context)
+                updateAllWidgets(context, syncSession = false)
+                LockScreenPlayerActivity.notifyMediaChanged()
+                scheduleDelayedSync(context)
             }
 
             ACTION_VOL_UP -> {
@@ -384,13 +392,28 @@ class MusicWidgetProvider : AppWidgetProvider() {
             manager.partiallyUpdateAppWidget(ids, partial)
         }
 
-        fun updateAllWidgets(context: Context) {
+        fun updateAllWidgets(context: Context, syncSession: Boolean = true) {
+            if (syncSession) {
+                MediaListenerService.refreshFromActiveSession(context)
+            }
             val manager = AppWidgetManager.getInstance(context)
             val component = ComponentName(context, MusicWidgetProvider::class.java)
             val ids = manager.getAppWidgetIds(component)
             if (ids.isEmpty()) return
             for (id in ids) {
                 updateWidget(context, manager, id)
+            }
+        }
+
+        private fun scheduleDelayedSync(context: Context) {
+            val appCtx = context.applicationContext
+            val h = Handler(Looper.getMainLooper())
+            for (delayMs in longArrayOf(150L, 450L, 900L)) {
+                h.postDelayed({
+                    MediaListenerService.refreshFromActiveSession(appCtx)
+                    updateAllWidgets(appCtx, syncSession = false)
+                    LockScreenPlayerActivity.notifyMediaChanged()
+                }, delayMs)
             }
         }
 

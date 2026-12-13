@@ -1,12 +1,17 @@
 package com.personal.nothingmusicwidget
 
 import android.app.AppOpsManager
+import android.app.KeyguardManager
+import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.BatteryManager
+import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
@@ -31,9 +36,14 @@ import kotlin.math.min
  */
 object NothingWidgetsFactory {
 
+    private const val SCREEN_TIME_CACHE_TTL_MS = 120_000L
+    private const val SCREEN_TIME_AUTO_REFRESH_MS = 150_000L
+
     private val bgExecutor = Executors.newSingleThreadExecutor()
     @Volatile
     private var cachedTodayMinutes: Int = -1
+    @Volatile
+    private var cachedDayKey: Int = -1
     @Volatile
     private var lastUsageQueryMs: Long = 0L
 
@@ -66,15 +76,21 @@ object NothingWidgetsFactory {
         }
     }
 
-    fun queryTodayScreenTimeMinutesAsync(context: Context, onReady: (Int?) -> Unit) {
+    fun queryTodayScreenTimeMinutesAsync(
+        context: Context,
+        forceRefresh: Boolean = false,
+        onReady: (Int?) -> Unit
+    ) {
         val appCtx = context.applicationContext
         if (!hasUsageStatsPermission(appCtx)) {
             onReady(null)
             return
         }
         val now = SystemClock.elapsedRealtime()
+        val calNow = Calendar.getInstance()
+        val dayKey = calNow.get(Calendar.YEAR) * 1000 + calNow.get(Calendar.DAY_OF_YEAR)
         val cached = cachedTodayMinutes
-        if (cached >= 0 && now - lastUsageQueryMs < 60_000L) {
+        if (!forceRefresh && cached >= 0 && cachedDayKey == dayKey && now - lastUsageQueryMs < SCREEN_TIME_CACHE_TTL_MS) {
             onReady(cached)
             return
         }
@@ -90,16 +106,145 @@ object NothingWidgetsFactory {
                     }
                     val startMs = cal.timeInMillis
                     val endMs = System.currentTimeMillis()
-                    val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, startMs, endMs)
-                    val totalMs = stats
-                        ?.filter { it.lastTimeStamp >= startMs && it.packageName != "android" }
-                        ?.sumOf { it.totalTimeInForeground }
-                        ?: 0L
+                    // Look back 6h before midnight so sessions already open at 00:00 are captured accurately
+                    val lookbackStartMs = startMs - (6L * 3600_000L)
+                    val events = usm.queryEvents(lookbackStartMs, endMs)
+                    val ev = UsageEvents.Event()
+                    val activeComponents = HashSet<String>(16)
+                    var fgSessionStart = -1L
+                    var fgTotalMs = 0L
+
+                    var isInteractive = false
+                    var isKeyguard = false
+                    var isOwnLockscreen = false
+                    var unlockedStart = -1L
+                    var unlockedTotalMs = 0L
+
+                    val ownPkg = appCtx.packageName
+
+                    fun syncUnlockedState(atMs: Long) {
+                        val activeNow = isInteractive && !isKeyguard && !isOwnLockscreen
+                        if (activeNow && unlockedStart < 0L) {
+                            unlockedStart = maxOf(atMs, startMs)
+                        } else if (!activeNow && unlockedStart >= 0L) {
+                            val clampedStart = maxOf(unlockedStart, startMs)
+                            if (atMs > clampedStart) {
+                                unlockedTotalMs += (atMs - clampedStart)
+                            }
+                            unlockedStart = -1L
+                        }
+                    }
+
+                    fun closeFgSession(atMs: Long) {
+                        if (fgSessionStart >= 0L) {
+                            val clampedStart = maxOf(fgSessionStart, startMs)
+                            if (atMs > clampedStart) {
+                                fgTotalMs += (atMs - clampedStart)
+                            }
+                            fgSessionStart = -1L
+                        }
+                        activeComponents.clear()
+                    }
+
+                    while (events != null && events.hasNextEvent()) {
+                        events.getNextEvent(ev)
+                        val ts = ev.timeStamp
+                        if (ts > endMs) continue
+                        val pkg = ev.packageName ?: continue
+                        val type = ev.eventType
+
+                        when (type) {
+                            15 /* SCREEN_INTERACTIVE */ -> {
+                                isInteractive = true
+                                syncUnlockedState(ts)
+                                continue
+                            }
+                            16 /* SCREEN_NON_INTERACTIVE */,
+                            26 /* DEVICE_SHUTDOWN */,
+                            27 /* DEVICE_STARTUP */ -> {
+                                isInteractive = false
+                                isOwnLockscreen = false
+                                syncUnlockedState(ts)
+                                closeFgSession(ts)
+                                continue
+                            }
+                            17 /* KEYGUARD_SHOWN */ -> {
+                                isKeyguard = true
+                                syncUnlockedState(ts)
+                                continue
+                            }
+                            18 /* KEYGUARD_HIDDEN */ -> {
+                                isKeyguard = false
+                                syncUnlockedState(ts)
+                                continue
+                            }
+                        }
+
+                        if (pkg == ownPkg) {
+                            when (type) {
+                                UsageEvents.Event.ACTIVITY_RESUMED -> {
+                                    isOwnLockscreen = true
+                                    syncUnlockedState(ts)
+                                }
+                                UsageEvents.Event.ACTIVITY_PAUSED,
+                                UsageEvents.Event.ACTIVITY_STOPPED -> {
+                                    isOwnLockscreen = false
+                                    syncUnlockedState(ts)
+                                }
+                            }
+                            continue
+                        }
+
+                        if (pkg == "android" || pkg == "com.android.systemui") {
+                            continue
+                        }
+
+                        val compKey = "$pkg/${ev.className ?: ""}"
+                        when (type) {
+                            UsageEvents.Event.ACTIVITY_RESUMED -> {
+                                if (!isInteractive) {
+                                    isInteractive = true
+                                }
+                                if (isKeyguard) {
+                                    isKeyguard = false
+                                }
+                                syncUnlockedState(ts)
+                                activeComponents.add(compKey)
+                                if (fgSessionStart < 0L) {
+                                    fgSessionStart = maxOf(ts, startMs)
+                                }
+                            }
+                            UsageEvents.Event.ACTIVITY_PAUSED,
+                            UsageEvents.Event.ACTIVITY_STOPPED -> {
+                                activeComponents.remove(compKey)
+                                if (activeComponents.isEmpty() && fgSessionStart >= 0L) {
+                                    val clampedStart = maxOf(fgSessionStart, startMs)
+                                    if (ts > clampedStart) {
+                                        fgTotalMs += (ts - clampedStart)
+                                    }
+                                    fgSessionStart = -1L
+                                }
+                            }
+                        }
+                    }
+
+                    val pm = appCtx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                    val km = appCtx.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+                    if (pm?.isInteractive == true && km?.isKeyguardLocked != true) {
+                        closeFgSession(endMs)
+                        isInteractive = false
+                        syncUnlockedState(endMs)
+                    } else {
+                        activeComponents.clear()
+                        unlockedStart = -1L
+                    }
+                    val totalMs = maxOf(fgTotalMs, unlockedTotalMs)
                     (totalMs / 60_000L).toInt().coerceAtLeast(0)
                 }
             }.getOrDefault(-1)
             if (mins >= 0) {
                 cachedTodayMinutes = mins
+                cachedDayKey = dayKey
                 lastUsageQueryMs = SystemClock.elapsedRealtime()
             }
             onReady(if (mins >= 0) mins else null)
@@ -389,6 +534,50 @@ object NothingWidgetsFactory {
         fun dp(v: Int): Int = (v * d).toInt()
 
         val root = object : FrameLayout(context) {
+            private val autoRefreshRunnable = object : Runnable {
+                override fun run() {
+                    if (!isAttachedToWindow || visibility != View.VISIBLE) return
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                    updateScreenTimeWidget(
+                        context = context,
+                        root = applyScreenTimeRef,
+                        aodMode = tag as? Boolean ?: false,
+                        force = true,
+                        accentColor = curAccent
+                    )
+                    postDelayed(this, SCREEN_TIME_AUTO_REFRESH_MS)
+                }
+            }
+
+            private val applyScreenTimeRef: FrameLayout
+                get() = this
+
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                scheduleAutoRefresh()
+            }
+
+            override fun onDetachedFromWindow() {
+                removeCallbacks(autoRefreshRunnable)
+                super.onDetachedFromWindow()
+            }
+
+            override fun onVisibilityChanged(changedView: View, visibility: Int) {
+                super.onVisibilityChanged(changedView, visibility)
+                if (visibility == View.VISIBLE) {
+                    scheduleAutoRefresh()
+                } else {
+                    removeCallbacks(autoRefreshRunnable)
+                }
+            }
+
+            private fun scheduleAutoRefresh() {
+                removeCallbacks(autoRefreshRunnable)
+                if (isAttachedToWindow && visibility == View.VISIBLE) {
+                    postDelayed(autoRefreshRunnable, SCREEN_TIME_AUTO_REFRESH_MS)
+                }
+            }
+
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
                 super.onSizeChanged(w, h, oldw, oldh)
                 val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
@@ -418,6 +607,9 @@ object NothingWidgetsFactory {
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             })
                         }
+                    } else {
+                        val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                        updateScreenTimeWidget(context, this, tag as? Boolean ?: false, force = true, accentColor = curAccent)
                     }
                 }
             }
@@ -488,7 +680,7 @@ object NothingWidgetsFactory {
         val hFast = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dpFast(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dpFast(72))
         val nowElapsed = SystemClock.elapsedRealtime()
         val cachedMins = cachedTodayMinutes
-        if (!force && cachedMins >= 0 && nowElapsed - lastUsageQueryMs < 60_000L) {
+        if (!force && cachedMins >= 0 && nowElapsed - lastUsageQueryMs < SCREEN_TIME_CACHE_TTL_MS) {
             val hrFast = cachedMins / 60
             val remFast = cachedMins % 60
             val valFast = if (hrFast > 0) "${hrFast}H ${remFast}M" else "${remFast}M"
@@ -496,7 +688,7 @@ object NothingWidgetsFactory {
             if (root.getTag(R.id.tag_widget_last_key) == keyFast) return
         }
 
-        queryTodayScreenTimeMinutesAsync(context) { mins ->
+        queryTodayScreenTimeMinutesAsync(context, forceRefresh = force) { mins ->
             root.post {
                 val latestAccent = (root.getTag(R.id.tag_widget_accent) as? Int) ?: accentColor
                 val latestAod = (root.tag as? Boolean) ?: aodMode
@@ -562,6 +754,522 @@ object NothingWidgetsFactory {
                         })
                     }
                 }
+            }
+        }
+    }
+
+    fun buildMonthCalendarWidget(context: Context): FrameLayout {
+        val d = context.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+
+        val root = object : FrameLayout(context) {
+            override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                super.onSizeChanged(w, h, oldw, oldh)
+                val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                post {
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: savedAccent
+                    updateMonthCalendarWidget(this, Date(), tag as? Boolean ?: false, force = true, accentColor = curAccent)
+                }
+            }
+        }.apply {
+            tag = false
+            setTag(R.id.tag_widget_accent, Color.WHITE)
+            background = cardBackground(false, dp(22).toFloat(), dp(1))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                Gravity.TOP or Gravity.START
+            ).apply {
+                marginStart = dp(18)
+                topMargin = dp(350)
+            }
+        }
+
+        val col = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        val txtMonthHeader = TextView(context).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            gravity = Gravity.CENTER
+            maxLines = 1
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(4) }
+        }
+        val gridCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+        col.addView(txtMonthHeader)
+        col.addView(gridCol)
+        root.addView(col)
+        root.setTag(R.id.tag_widget_holder_1, txtMonthHeader)
+        root.setTag(R.id.tag_widget_holder_2, gridCol)
+        return root
+    }
+
+    fun updateMonthCalendarWidget(
+        root: View,
+        now: Date,
+        aodMode: Boolean,
+        force: Boolean = false,
+        accentColor: Int = Color.WHITE
+    ) {
+        val d = root.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+        val txtMonthHeader = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return
+        val gridCol = root.getTag(R.id.tag_widget_holder_2) as? LinearLayout ?: return
+        val w = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(92))
+        val h = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(84))
+
+        val cal = Calendar.getInstance().apply { time = now }
+        val year = cal.get(Calendar.YEAR)
+        val month = cal.get(Calendar.MONTH)
+        val todayDay = cal.get(Calendar.DAY_OF_MONTH)
+        val headerStr = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(now).uppercase(Locale.getDefault())
+
+        val key = "$year-$month-$todayDay|$aodMode|$w|$h|$accentColor"
+        if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
+        root.setTag(R.id.tag_widget_last_key, key)
+        root.setTag(R.id.tag_widget_accent, accentColor)
+        root.tag = aodMode
+
+        root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
+        val minDimDp = min(w, h) / d
+        val customTint = (accentColor != Color.WHITE)
+        val highlightColor = if (customTint) accentColor else 0xFFD71921.toInt()
+
+        txtMonthHeader.text = headerStr
+        txtMonthHeader.setTextColor(
+            when {
+                customTint -> accentColor
+                aodMode -> 0xBBA8A8B2.toInt()
+                else -> Color.WHITE
+            }
+        )
+        txtMonthHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8f, 12.5f))
+
+        val firstCal = Calendar.getInstance().apply {
+            set(Calendar.YEAR, year)
+            set(Calendar.MONTH, month)
+            set(Calendar.DAY_OF_MONTH, 1)
+        }
+        val firstDow = ((firstCal.get(Calendar.DAY_OF_WEEK) + 5) % 7) // 0=Mon..6=Sun
+        val daysInMonth = firstCal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val totalCells = firstDow + daysInMonth
+        val weekRows = ((totalCells + 6) / 7).coerceIn(4, 6)
+
+        gridCol.removeAllViews()
+        val cellSp = (minDimDp * 0.056f).coerceIn(6.5f, 10.5f)
+        val headerRow = LinearLayout(root.context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+        val dayLabels = arrayOf("M", "T", "W", "T", "F", "S", "S")
+        dayLabels.forEach { ch ->
+            headerRow.addView(TextView(root.context).apply {
+                text = ch
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, (cellSp * 0.9f).coerceAtLeast(6f))
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setTextColor(if (aodMode) 0x779898A2.toInt() else 0xFF8A8A94.toInt())
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            })
+        }
+        gridCol.addView(headerRow)
+
+        var dayCursor = 1
+        for (r in 0 until weekRows) {
+            val row = LinearLayout(root.context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    0,
+                    1f
+                )
+            }
+            for (c in 0 until 7) {
+                val cellIdx = r * 7 + c
+                val inMonth = cellIdx >= firstDow && dayCursor <= daysInMonth
+                val dNum = if (inMonth) dayCursor++ else 0
+                val isToday = inMonth && dNum == todayDay
+                row.addView(TextView(root.context).apply {
+                    text = if (inMonth) dNum.toString() else ""
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, cellSp)
+                    typeface = Typeface.create(Typeface.MONOSPACE, if (isToday) Typeface.BOLD else Typeface.NORMAL)
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    setTextColor(
+                        when {
+                            isToday && aodMode -> highlightColor
+                            isToday -> LockLayoutConfig.contrastIconColor(highlightColor)
+                            aodMode -> 0x88C8C8D0.toInt()
+                            else -> 0xFFE2E2EA.toInt()
+                        }
+                    )
+                    if (isToday) {
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            if (aodMode) {
+                                setColor(Color.TRANSPARENT)
+                                setStroke(dp(1), highlightColor)
+                            } else {
+                                setColor(highlightColor)
+                            }
+                        }
+                    }
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+                })
+            }
+            gridCol.addView(row)
+        }
+    }
+
+    fun buildDayProgressWidget(context: Context): FrameLayout {
+        val d = context.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+
+        val root = object : FrameLayout(context) {
+            override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                super.onSizeChanged(w, h, oldw, oldh)
+                val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                post {
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: savedAccent
+                    updateDayProgressWidget(this, Date(), tag as? Boolean ?: false, force = true, accentColor = curAccent)
+                }
+            }
+        }.apply {
+            tag = false
+            setTag(R.id.tag_widget_accent, Color.WHITE)
+            background = cardBackground(false, dp(22).toFloat(), dp(1))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                Gravity.TOP or Gravity.START
+            ).apply {
+                marginStart = dp(18)
+                topMargin = dp(350)
+            }
+        }
+
+        val col = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        val txtTitle = TextView(context).apply {
+            text = "DAY PROGRESS"
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            gravity = Gravity.CENTER
+            maxLines = 1
+        }
+        val txtPct = TextView(context).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            maxLines = 1
+        }
+        val dotGrid = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6) }
+        }
+        val txtSub = TextView(context).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            maxLines = 1
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4) }
+        }
+        col.addView(txtTitle)
+        col.addView(txtPct)
+        col.addView(dotGrid)
+        col.addView(txtSub)
+        root.addView(col)
+        root.setTag(R.id.tag_widget_holder_1, txtTitle)
+        root.setTag(R.id.tag_widget_holder_2, txtPct)
+        root.setTag(R.id.tag_widget_holder_3, dotGrid)
+        root.setTag(R.id.tag_widget_holder_4, txtSub)
+        return root
+    }
+
+    fun updateDayProgressWidget(
+        root: View,
+        now: Date,
+        aodMode: Boolean,
+        force: Boolean = false,
+        accentColor: Int = Color.WHITE
+    ) {
+        val d = root.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+        val txtTitle = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return
+        val txtPct = root.getTag(R.id.tag_widget_holder_2) as? TextView ?: return
+        val dotGrid = root.getTag(R.id.tag_widget_holder_3) as? LinearLayout ?: return
+        val txtSub = root.getTag(R.id.tag_widget_holder_4) as? TextView ?: return
+        val w = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(84))
+        val h = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(72))
+
+        val cal = Calendar.getInstance().apply { time = now }
+        val minsPassed = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val pct = ((minsPassed / 1440f) * 100f).toInt().coerceIn(0, 100)
+        val minsLeft = (1440 - minsPassed).coerceAtLeast(0)
+        val leftStr = "${minsLeft / 60}H ${minsLeft % 60}M LEFT"
+        val curHour = cal.get(Calendar.HOUR_OF_DAY)
+
+        val key = "$pct|$curHour|$aodMode|$w|$h|$accentColor"
+        if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
+        root.setTag(R.id.tag_widget_last_key, key)
+        root.setTag(R.id.tag_widget_accent, accentColor)
+        root.tag = aodMode
+
+        root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
+        val minDimDp = min(w, h) / d
+        val customTint = (accentColor != Color.WHITE)
+
+        txtTitle.setTextColor(if (aodMode) 0x88B0B0B8.toInt() else 0xFFA4A4AE.toInt())
+        txtTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8f, 12f))
+
+        txtPct.text = "$pct%"
+        txtPct.setTextColor(if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
+        txtPct.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.22f).coerceIn(15f, 36f))
+
+        val showSub = h >= dp(96)
+        txtSub.visibility = if (showSub) View.VISIBLE else View.GONE
+        txtSub.text = leftStr
+        txtSub.setTextColor(if (aodMode) 0x77909098.toInt() else 0xFF8C8C96.toInt())
+        txtSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.062f).coerceIn(7.5f, 11f))
+
+        val showDots = h >= dp(104) && w >= dp(116)
+        dotGrid.visibility = if (showDots) View.VISIBLE else View.GONE
+        if (showDots) {
+            dotGrid.removeAllViews()
+            val dotPx = dp(min(8, ((minDimDp * 0.048f).toInt().coerceAtLeast(4))))
+            for (r in 0 until 2) {
+                val row = LinearLayout(root.context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { if (r > 0) topMargin = dp(4) }
+                }
+                for (c in 0 until 12) {
+                    val hrIdx = r * 12 + c
+                    val isLit = hrIdx <= curHour
+                    val isCurrent = hrIdx == curHour
+                    val dotColor = if (isCurrent && !customTint) 0xFFD71921.toInt() else accentColor
+                    row.addView(View(root.context).apply {
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            if (aodMode) {
+                                setColor(Color.TRANSPARENT)
+                                setStroke(dp(1), if (isLit) dotColor else 0x38FFFFFF)
+                            } else {
+                                setColor(if (isLit) dotColor else 0x2EFFFFFF)
+                            }
+                        }
+                        layoutParams = LinearLayout.LayoutParams(dotPx, dotPx).apply {
+                            marginStart = dp(2)
+                            marginEnd = dp(2)
+                        }
+                    })
+                }
+                dotGrid.addView(row)
+            }
+        }
+    }
+
+    fun buildBatteryRingWidget(context: Context): FrameLayout {
+        val d = context.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+
+        val root = object : FrameLayout(context) {
+            override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                super.onSizeChanged(w, h, oldw, oldh)
+                val savedAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: Color.WHITE
+                post {
+                    val curAccent = (getTag(R.id.tag_widget_accent) as? Int) ?: savedAccent
+                    updateBatteryRingWidget(context, this, tag as? Boolean ?: false, force = true, accentColor = curAccent)
+                }
+            }
+        }.apply {
+            tag = false
+            setTag(R.id.tag_widget_accent, Color.WHITE)
+            background = cardBackground(false, dp(22).toFloat(), dp(1))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            layoutParams = FrameLayout.LayoutParams(
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                dp(LockLayoutConfig.STANDARD_WIDGET_DP),
+                Gravity.TOP or Gravity.START
+            ).apply {
+                marginStart = dp(18)
+                topMargin = dp(350)
+            }
+        }
+
+        val col = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        val txtTitle = TextView(context).apply {
+            text = "BATTERY"
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            letterSpacing = 0.14f
+            gravity = Gravity.CENTER
+            maxLines = 1
+        }
+        val txtLevel = TextView(context).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            maxLines = 1
+        }
+        val dotBarRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6) }
+        }
+        val txtStatus = TextView(context).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            maxLines = 1
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4) }
+        }
+        col.addView(txtTitle)
+        col.addView(txtLevel)
+        col.addView(dotBarRow)
+        col.addView(txtStatus)
+        root.addView(col)
+        root.setTag(R.id.tag_widget_holder_1, txtTitle)
+        root.setTag(R.id.tag_widget_holder_2, txtLevel)
+        root.setTag(R.id.tag_widget_holder_3, dotBarRow)
+        root.setTag(R.id.tag_widget_holder_4, txtStatus)
+        return root
+    }
+
+    fun updateBatteryRingWidget(
+        context: Context,
+        root: View,
+        aodMode: Boolean,
+        force: Boolean = false,
+        accentColor: Int = Color.WHITE
+    ) {
+        val d = root.resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * d).toInt()
+        val txtTitle = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return
+        val txtLevel = root.getTag(R.id.tag_widget_holder_2) as? TextView ?: return
+        val dotBarRow = root.getTag(R.id.tag_widget_holder_3) as? LinearLayout ?: return
+        val txtStatus = root.getTag(R.id.tag_widget_holder_4) as? TextView ?: return
+
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val intent = runCatching { context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
+        val rawLevel = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val rawScale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val pct = if (rawLevel >= 0 && rawScale > 0) ((rawLevel * 100f) / rawScale).toInt().coerceIn(0, 100)
+        else (bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 85).coerceIn(0, 100)
+        val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+        val statusStr = when (status) {
+            BatteryManager.BATTERY_STATUS_FULL -> "FULL"
+            BatteryManager.BATTERY_STATUS_CHARGING -> "CHARGING"
+            else -> if (pct <= 20) "LOW POWER" else "READY"
+        }
+
+        val w = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(84))
+        val h = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(72))
+
+        val key = "$pct|$statusStr|$aodMode|$w|$h|$accentColor"
+        if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
+        root.setTag(R.id.tag_widget_last_key, key)
+        root.setTag(R.id.tag_widget_accent, accentColor)
+        root.tag = aodMode
+
+        root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
+        val minDimDp = min(w, h) / d
+        val customTint = (accentColor != Color.WHITE)
+        val activeColor = when {
+            customTint -> accentColor
+            pct <= 20 -> 0xFFD71921.toInt()
+            isCharging -> 0xFF7CA385.toInt()
+            else -> Color.WHITE
+        }
+
+        txtTitle.setTextColor(if (aodMode) 0x88B0B0B8.toInt() else 0xFFA4A4AE.toInt())
+        txtTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8f, 12f))
+
+        txtLevel.text = "$pct%"
+        txtLevel.setTextColor(if (customTint || isCharging || pct <= 20) activeColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
+        txtLevel.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.22f).coerceIn(15f, 36f))
+
+        val showSub = h >= dp(96)
+        txtStatus.visibility = if (showSub) View.VISIBLE else View.GONE
+        txtStatus.text = statusStr
+        txtStatus.setTextColor(if (aodMode) 0x77909098.toInt() else 0xFF8C8C96.toInt())
+        txtStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.062f).coerceIn(7.5f, 11f))
+
+        val showDots = h >= dp(104) && w >= dp(116)
+        dotBarRow.visibility = if (showDots) View.VISIBLE else View.GONE
+        if (showDots) {
+            dotBarRow.removeAllViews()
+            val dotsCount = 10
+            val filled = ((pct / 100f) * dotsCount).toInt().coerceIn(if (pct > 0) 1 else 0, dotsCount)
+            val dotPx = dp(min(9, ((minDimDp * 0.056f).toInt().coerceAtLeast(5))))
+            for (i in 0 until dotsCount) {
+                val isLit = i < filled
+                dotBarRow.addView(View(context).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        if (aodMode) {
+                            setColor(Color.TRANSPARENT)
+                            setStroke(dp(1), if (isLit) activeColor else 0x38FFFFFF)
+                        } else {
+                            setColor(if (isLit) activeColor else 0x30FFFFFF)
+                        }
+                    }
+                    layoutParams = LinearLayout.LayoutParams(dotPx, dotPx).apply {
+                        marginStart = dp(2)
+                        marginEnd = dp(2)
+                    }
+                })
             }
         }
     }

@@ -17,9 +17,11 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
@@ -80,9 +82,20 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private lateinit var btnMatchSize: TextView
     private lateinit var txtExtraHint: TextView
     private lateinit var btnResetHud: TextView
+    private lateinit var btnUndoHud: TextView
+    private var noColorSwatchView: TextView? = null
     private val colorSwatchViews = mutableListOf<Pair<Int, View>>()
     private var suppressBriSeek = false
     private var gridEnabled = true
+
+    private data class StudioSnapshot(
+        val layouts: Map<String, LockLayoutConfig.ElementLayout>,
+        val innerToggles: LockLayoutConfig.CardInnerToggles,
+        val clockTheme: Int,
+        val selectedId: String?
+    )
+    private val undoStack = ArrayDeque<StudioSnapshot>()
+    private val defaultLayoutParams = linkedMapOf<String, FrameLayout.LayoutParams>()
 
     private val elementViews = linkedMapOf<String, View>()
     private val draftLayouts = linkedMapOf<String, LockLayoutConfig.ElementLayout>()
@@ -101,7 +114,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private var lastAppliedTheme = -1
     private var miniClockWidget: FrameLayout? = null
     private var calendarWidget: FrameLayout? = null
+    private var monthCalendarWidget: FrameLayout? = null
     private var screenTimeWidget: FrameLayout? = null
+    private var dayProgressWidget: FrameLayout? = null
+    private var batteryRingWidget: FrameLayout? = null
     private var compassWidget: NothingCompassWidgetView? = null
     private var flappyWidget: FlappyDotWidgetView? = null
     private var snakeWidget: SnakeDotWidgetView? = null
@@ -118,6 +134,11 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private var ecoPreviewBtn: FrameLayout? = null
     private var outputPreviewPill: TextView? = null
     private var cardPreviewContainer: FrameLayout? = null
+
+    private var previewOrientationListener: OrientationEventListener? = null
+    private var isPreviewHorizontal = false
+    private var previewHorizSinceMs = 0L
+    private var previewUprightSinceMs = 0L
 
     private var widgetHost: AppWidgetHost? = null
     private var isHostListening = false
@@ -173,7 +194,60 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         }
 
         buildUi()
+        setupPreviewOrientationListener()
         refreshAllDraftViews()
+    }
+
+    private fun setupPreviewOrientationListener() {
+        previewOrientationListener = object : OrientationEventListener(this) {
+            override fun onOrientationChanged(deg: Int) {
+                if (deg == ORIENTATION_UNKNOWN) return
+                val now = SystemClock.elapsedRealtime()
+                val properlyHorizontal = deg in 72..108 || deg in 252..288
+                val properlyUpright = deg <= 28 || deg >= 332
+
+                if (properlyHorizontal) {
+                    previewUprightSinceMs = 0L
+                    if (previewHorizSinceMs == 0L) {
+                        previewHorizSinceMs = now
+                    } else if (now - previewHorizSinceMs > 260L && !isPreviewHorizontal) {
+                        previewHorizSinceMs = 0L
+                        runOnUiThread {
+                            isPreviewHorizontal = true
+                            val enabled = draftLayouts[LockLayoutConfig.ELEM_LANDSCAPE_LYRICS]?.enabled != false
+                            if (enabled) {
+                                selectElement(LockLayoutConfig.ELEM_LANDSCAPE_LYRICS)
+                                refreshAllDraftViews()
+                            }
+                        }
+                    }
+                } else if (properlyUpright) {
+                    previewHorizSinceMs = 0L
+                    if (previewUprightSinceMs == 0L) {
+                        previewUprightSinceMs = now
+                    } else if (now - previewUprightSinceMs > 260L && isPreviewHorizontal) {
+                        previewUprightSinceMs = 0L
+                        runOnUiThread {
+                            isPreviewHorizontal = false
+                            refreshAllDraftViews()
+                        }
+                    }
+                } else {
+                    previewHorizSinceMs = 0L
+                    previewUprightSinceMs = 0L
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        previewOrientationListener?.enable()
+    }
+
+    override fun onPause() {
+        previewOrientationListener?.disable()
+        super.onPause()
     }
 
     override fun onStart() {
@@ -362,10 +436,25 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_CALENDAR, calWidget)
         root.addView(calWidget)
 
+        val monthCalWidget = NothingWidgetsFactory.buildMonthCalendarWidget(this)
+        monthCalendarWidget = monthCalWidget
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR, monthCalWidget)
+        root.addView(monthCalWidget)
+
         val stWidget = NothingWidgetsFactory.buildScreenTimeWidget(this, interactiveSettingsOnTap = false)
         screenTimeWidget = stWidget
         registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_SCREENTIME, stWidget)
         root.addView(stWidget)
+
+        val dayProgWidget = NothingWidgetsFactory.buildDayProgressWidget(this)
+        dayProgressWidget = dayProgWidget
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS, dayProgWidget)
+        root.addView(dayProgWidget)
+
+        val batRingWidget = NothingWidgetsFactory.buildBatteryRingWidget(this)
+        batteryRingWidget = batRingWidget
+        registerPreviewElement(LockLayoutConfig.ELEM_WIDGET_BATTERY_RING, batRingWidget)
+        root.addView(batRingWidget)
 
         val compWidget = NothingCompassWidgetView(this, liveSensor = false).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -817,6 +906,11 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             HapticHelper.click(this, it)
             resetDraftToDefault()
         }
+        btnUndoHud = hudChip("UNDO", filledWhite = false) {
+            HapticHelper.tick(this, it)
+            performUndo()
+        }
+        updateUndoButtonState()
         val btnCancel = hudChip("CANCEL", filledWhite = false) {
             HapticHelper.tick(this, it)
             finish()
@@ -832,12 +926,26 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             saveAndExit()
         }
 
-        hudFullRow.addView(btnItems)
-        hudFullRow.addView(btnGridToggle)
-        hudFullRow.addView(btnHide)
-        hudFullRow.addView(btnResetHud)
-        hudFullRow.addView(btnCancel)
-        hudFullRow.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+        val hudLeftScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(4)
+            }
+        }
+        val hudLeftRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        hudLeftRow.addView(btnItems)
+        hudLeftRow.addView(btnGridToggle)
+        hudLeftRow.addView(btnHide)
+        hudLeftRow.addView(btnResetHud)
+        hudLeftRow.addView(btnUndoHud)
+        hudLeftRow.addView(btnCancel)
+        hudLeftScroll.addView(hudLeftRow)
+
+        hudFullRow.addView(hudLeftScroll)
         hudFullRow.addView(btnFlipHud)
         hudFullRow.addView(btnOk)
         studioHud.addView(hudFullRow)
@@ -940,7 +1048,9 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     if (suppressBriSeek || !fromUser) return
                     applySelectedBrightness((5 + progress) / 100f)
                 }
-                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStartTrackingTouch(sb: SeekBar?) {
+                    pushUndoSnapshot()
+                }
                 override fun onStopTrackingTouch(sb: SeekBar?) {
                     HapticHelper.tick(this@LockScreenPreviewActivity, sb)
                 }
@@ -986,6 +1096,25 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         colorSwatchViews.clear()
+        val noColorBtn = TextView(this).apply {
+            text = "⊘"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFD0D0D8.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF1A1A20.toInt())
+                setStroke(dp(1), 0x66FFFFFF)
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply {
+                marginEnd = dp(8)
+            }
+            setOnClickListener {
+                setSelectedAccentColor(Color.WHITE, allowToggleOff = false)
+            }
+        }
+        noColorSwatchView = noColorBtn
+        colorRow.addView(noColorBtn)
         LockLayoutConfig.COLOR_SWATCHES.forEach { swatchColor ->
             val swatch = View(this).apply {
                 background = GradientDrawable().apply {
@@ -997,7 +1126,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     marginEnd = dp(8)
                 }
                 setOnClickListener {
-                    setSelectedAccentColor(swatchColor)
+                    setSelectedAccentColor(swatchColor, allowToggleOff = true)
                 }
             }
             colorSwatchViews.add(swatchColor to swatch)
@@ -1203,6 +1332,17 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     @SuppressLint("ClickableViewAccessibility")
     private fun registerPreviewElement(id: String, view: View) {
         elementViews[id] = view
+        (view.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            defaultLayoutParams[id] = FrameLayout.LayoutParams(lp).apply {
+                gravity = lp.gravity
+                leftMargin = lp.leftMargin
+                topMargin = lp.topMargin
+                rightMargin = lp.rightMargin
+                bottomMargin = lp.bottomMargin
+                marginStart = lp.marginStart
+                marginEnd = lp.marginEnd
+            }
+        }
         var downRawX = 0f
         var downRawY = 0f
         var startLeft = 0
@@ -1232,6 +1372,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     val dy = ev.rawY - downRawY
                     if (!moved && (abs(dx) > dp(9) || abs(dy) > dp(9))) {
                         moved = true
+                        pushUndoSnapshot()
                     }
                     if (moved) {
                         if (studioHud.alpha > 0.5f) {
@@ -1422,6 +1563,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         if (LockLayoutConfig.isInnerId(id)) return
         val v = elementViews[id] ?: return
         val cur = draftLayouts[id] ?: return
+        pushUndoSnapshot()
         val pw = previewCanvas.width
         val ph = previewCanvas.height
         val vw = v.width.coerceAtLeast(1)
@@ -1563,7 +1705,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         selectedId = id
         applyHudDockPosition()
         landscapeLyricsPreviewRef?.visibility = if (
-            id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS &&
+            (id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS || isPreviewHorizontal) &&
             draftLayouts[LockLayoutConfig.ELEM_LANDSCAPE_LYRICS]?.enabled != false
         ) View.VISIBLE else View.GONE
         refreshContextBar()
@@ -1606,9 +1748,10 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             if (!hudCollapsed && id == selectedId && v.visibility == View.VISIBLE) {
                 val radiusDp = when (id) {
                     LockLayoutConfig.ELEM_CARD, LockLayoutConfig.ELEM_MINI_CLOCK,
-                    LockLayoutConfig.ELEM_WIDGET_CALENDAR, LockLayoutConfig.ELEM_WIDGET_SCREENTIME,
-                    LockLayoutConfig.ELEM_WIDGET_COMPASS, LockLayoutConfig.ELEM_WIDGET_FLAPPY,
-                    LockLayoutConfig.ELEM_WIDGET_SNAKE -> 22
+                    LockLayoutConfig.ELEM_WIDGET_CALENDAR, LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR,
+                    LockLayoutConfig.ELEM_WIDGET_SCREENTIME, LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS,
+                    LockLayoutConfig.ELEM_WIDGET_BATTERY_RING, LockLayoutConfig.ELEM_WIDGET_COMPASS,
+                    LockLayoutConfig.ELEM_WIDGET_FLAPPY, LockLayoutConfig.ELEM_WIDGET_SNAKE -> 22
                     LockLayoutConfig.ELEM_WIDGET_1, LockLayoutConfig.ELEM_WIDGET_2 -> 18
                     LockLayoutConfig.ELEM_TORCH, LockLayoutConfig.ELEM_MUTE, LockLayoutConfig.ELEM_UNLOCK,
                     LockLayoutConfig.ELEM_TIMER, LockLayoutConfig.ELEM_ECO, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS -> 99
@@ -1653,8 +1796,22 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         } else {
             draftLayouts[id]?.accentColor ?: Color.WHITE
         }
+        val isNoColor = (curColor == Color.WHITE)
+        noColorSwatchView?.apply {
+            scaleX = if (isNoColor) 1.22f else 1.0f
+            scaleY = if (isNoColor) 1.22f else 1.0f
+            setTextColor(if (isNoColor) Color.WHITE else 0xFFB0B0BA.toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF1A1A20.toInt())
+                setStroke(
+                    dp(if (isNoColor) 2 else 1),
+                    if (isNoColor) Color.WHITE else 0x55FFFFFF
+                )
+            }
+        }
         colorSwatchViews.forEach { (swatchColor, view) ->
-            val selectedSwatch = swatchColor == curColor
+            val selectedSwatch = !isNoColor && swatchColor == curColor
             view.scaleX = if (selectedSwatch) 1.24f else 1.0f
             view.scaleY = if (selectedSwatch) 1.24f else 1.0f
             view.background = GradientDrawable().apply {
@@ -1765,6 +1922,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
 
     private fun setSelectedAodMode(enableAod: Boolean) {
         val id = selectedId ?: return
+        pushUndoSnapshot()
         HapticHelper.click(this, studioHud)
         if (id == LockLayoutConfig.INNER_OUTPUT) {
             val curBri = draftInnerToggles.outputAlpha
@@ -1778,14 +1936,25 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         refreshAllDraftViews()
     }
 
-    private fun setSelectedAccentColor(color: Int) {
+    private fun setSelectedAccentColor(color: Int, allowToggleOff: Boolean = true) {
         val id = selectedId ?: return
+        pushUndoSnapshot()
         HapticHelper.tick(this, studioHud)
         if (id == LockLayoutConfig.INNER_OUTPUT) {
-            draftInnerToggles = draftInnerToggles.copy(outputColor = color)
+            val nextColor = if (allowToggleOff && draftInnerToggles.outputColor == color && color != Color.WHITE) {
+                Color.WHITE
+            } else {
+                color
+            }
+            draftInnerToggles = draftInnerToggles.copy(outputColor = nextColor)
         } else {
             val cur = draftLayouts[id] ?: return
-            draftLayouts[id] = cur.copy(accentColor = color)
+            val nextColor = if (allowToggleOff && cur.accentColor == color && color != Color.WHITE) {
+                Color.WHITE
+            } else {
+                color
+            }
+            draftLayouts[id] = cur.copy(accentColor = nextColor)
         }
         refreshAllDraftViews()
     }
@@ -1838,6 +2007,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         val id = selectedId ?: return
         val slot = if (id == LockLayoutConfig.ELEM_WIDGET_1) 0 else if (id == LockLayoutConfig.ELEM_WIDGET_2) 1 else return
         val cur = draftLayouts[id] ?: return
+        pushUndoSnapshot()
         val nextCfg = if (cur.widthDp > 0 || cur.heightDp > 0) {
             cur.copy(widthDp = 0, heightDp = 0, widgetShape = LockLayoutConfig.SHAPE_AUTO)
         } else {
@@ -1852,6 +2022,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     }
 
     private fun cycleClockThemeInPreview(delta: Int) {
+        pushUndoSnapshot()
         val themes = LockLayoutConfig.clockThemes()
         draftClockTheme = (draftClockTheme + delta).mod(themes.size)
         HapticHelper.tick(this, studioHud)
@@ -1874,6 +2045,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
 
     private fun applyWidgetBoxDp(id: String, wDp: Int, hDp: Int, scale: Float) {
         val cur = draftLayouts[id] ?: return
+        pushUndoSnapshot()
         draftLayouts[id] = cur.copy(
             widthDp = if (LockLayoutConfig.isResizableWidgetId(id)) wDp else 0,
             heightDp = if (LockLayoutConfig.isResizableWidgetId(id)) hDp else 0,
@@ -2060,6 +2232,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private fun adjustSelectedScale(delta: Float) {
         val id = selectedId ?: return
         val cur = draftLayouts[id] ?: return
+        pushUndoSnapshot()
         val nextScale = (cur.scale + delta).coerceIn(0.60f, 1.45f)
         draftLayouts[id] = cur.copy(scale = nextScale)
         HapticHelper.tick(this, studioHud)
@@ -2074,6 +2247,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         val id = selectedId ?: return
         val v = elementViews[id] ?: return
         val cur = draftLayouts[id] ?: return
+        pushUndoSnapshot()
         val pw = previewCanvas.width
         val vw = v.width
         if (pw <= 0 || vw <= 0) return
@@ -2112,6 +2286,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
 
     private fun removeSelectedElement() {
         val id = selectedId ?: return
+        pushUndoSnapshot()
         HapticHelper.click(this, studioHud)
         if (id == LockLayoutConfig.INNER_OUTPUT) {
             draftInnerToggles = draftInnerToggles.copy(showOutputPill = !draftInnerToggles.showOutputPill)
@@ -2128,18 +2303,123 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         refreshSelectionBorders()
     }
 
-    private fun resetDraftToDefault() {
-        draftClockTheme = 0
-        draftInnerToggles = LockLayoutConfig.CardInnerToggles()
-        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
-            draftLayouts[id] = LockLayoutConfig.ElementLayout()
+    private fun pushUndoSnapshot() {
+        val copy = linkedMapOf<String, LockLayoutConfig.ElementLayout>()
+        draftLayouts.forEach { (k, v) -> copy[k] = v }
+        undoStack.addLast(
+            StudioSnapshot(
+                layouts = copy,
+                innerToggles = draftInnerToggles,
+                clockTheme = draftClockTheme,
+                selectedId = selectedId
+            )
+        )
+        if (undoStack.size > 30) {
+            undoStack.removeFirst()
         }
-        // Restore default positioning cleanly by recreating activity canvas state
+        updateUndoButtonState()
+    }
+
+    private fun updateUndoButtonState() {
+        if (!::btnUndoHud.isInitialized) return
+        val canUndo = undoStack.isNotEmpty()
+        btnUndoHud.isEnabled = canUndo
+        btnUndoHud.isClickable = canUndo
+        btnUndoHud.alpha = if (canUndo) 1.0f else 0.30f
+    }
+
+    private fun restoreDefaultLayoutParams(id: String) {
+        val v = elementViews[id] ?: return
+        val defLp = defaultLayoutParams[id] ?: return
+        v.layoutParams = FrameLayout.LayoutParams(defLp.width, defLp.height, defLp.gravity).apply {
+            leftMargin = defLp.leftMargin
+            topMargin = defLp.topMargin
+            rightMargin = defLp.rightMargin
+            bottomMargin = defLp.bottomMargin
+            marginStart = defLp.marginStart
+            marginEnd = defLp.marginEnd
+        }
+        if (id == LockLayoutConfig.ELEM_WIDGET_1) {
+            (v as? FrameLayout)?.let { rebuildWidgetSlotLayout(it, 0) }
+        } else if (id == LockLayoutConfig.ELEM_WIDGET_2) {
+            (v as? FrameLayout)?.let { rebuildWidgetSlotLayout(it, 1) }
+        }
+    }
+
+    private fun performUndo() {
+        val snap = undoStack.removeLastOrNull() ?: return
+        draftLayouts.clear()
+        draftLayouts.putAll(snap.layouts)
+        draftInnerToggles = snap.innerToggles
+        draftClockTheme = snap.clockTheme
+        selectedId = snap.selectedId
         lastAppliedTheme = -1
         lastClockKey = ""
-        LockLayoutConfig.resetAll(this)
-        WidgetState.setClockTheme(this, 0)
-        recreate()
+        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+            val cfg = draftLayouts[id] ?: LockLayoutConfig.defaultElementLayout(id)
+            if (!cfg.hasCustomPos) {
+                restoreDefaultLayoutParams(id)
+            } else if (id == LockLayoutConfig.ELEM_WIDGET_1) {
+                (elementViews[id] as? FrameLayout)?.let { rebuildWidgetSlotLayout(it, 0) }
+            } else if (id == LockLayoutConfig.ELEM_WIDGET_2) {
+                (elementViews[id] as? FrameLayout)?.let { rebuildWidgetSlotLayout(it, 1) }
+            }
+        }
+        refreshAllDraftViews()
+        refreshContextBar()
+        refreshSelectionBorders()
+        updateUndoButtonState()
+    }
+
+    private fun resetDraftToDefault() {
+        pushUndoSnapshot()
+        val targetId = selectedId
+        if (targetId != null) {
+            // Reset ONLY the selected button/widget/element, not the whole layout
+            if (targetId == LockLayoutConfig.INNER_OUTPUT) {
+                draftInnerToggles = draftInnerToggles.copy(
+                    showOutputPill = true,
+                    outputAlpha = 1.0f,
+                    outputAod = false,
+                    outputColor = Color.WHITE
+                )
+            } else {
+                draftLayouts[targetId] = LockLayoutConfig.defaultElementLayout(targetId)
+                if (targetId == LockLayoutConfig.ELEM_CLOCK) {
+                    draftClockTheme = 0
+                    lastAppliedTheme = -1
+                    lastClockKey = ""
+                }
+                restoreDefaultLayoutParams(targetId)
+            }
+            refreshAllDraftViews()
+            refreshContextBar()
+            refreshSelectionBorders()
+            android.widget.Toast.makeText(
+                this,
+                "Reset ${LockLayoutConfig.displayName(targetId)} (tap UNDO to revert)",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        // No item selected (blank space): reset everything, keeping Undo available
+        draftClockTheme = 0
+        draftInnerToggles = LockLayoutConfig.CardInnerToggles()
+        lastAppliedTheme = -1
+        lastClockKey = ""
+        LockLayoutConfig.ALL_ELEMENTS.forEach { id ->
+            draftLayouts[id] = LockLayoutConfig.defaultElementLayout(id)
+            restoreDefaultLayoutParams(id)
+        }
+        refreshAllDraftViews()
+        refreshContextBar()
+        refreshSelectionBorders()
+        android.widget.Toast.makeText(
+            this,
+            "Reset everything (tap UNDO to revert)",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun saveAndExit() {
@@ -2182,10 +2462,28 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 it, now, calCfg?.aodMode == true, accentColor = calCfg?.accentColor ?: Color.WHITE
             )
         }
+        val monthCalCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_MONTH_CALENDAR]
+        monthCalendarWidget?.let {
+            NothingWidgetsFactory.updateMonthCalendarWidget(
+                it, now, monthCalCfg?.aodMode == true, accentColor = monthCalCfg?.accentColor ?: Color.WHITE
+            )
+        }
         val stCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_SCREENTIME]
         screenTimeWidget?.let {
             NothingWidgetsFactory.updateScreenTimeWidget(
                 this, it, stCfg?.aodMode == true, accentColor = stCfg?.accentColor ?: Color.WHITE
+            )
+        }
+        val dayProgCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_DAY_PROGRESS]
+        dayProgressWidget?.let {
+            NothingWidgetsFactory.updateDayProgressWidget(
+                it, now, dayProgCfg?.aodMode == true, accentColor = dayProgCfg?.accentColor ?: Color.WHITE
+            )
+        }
+        val batRingCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_BATTERY_RING]
+        batteryRingWidget?.let {
+            NothingWidgetsFactory.updateBatteryRingWidget(
+                this, it, batRingCfg?.aodMode == true, accentColor = batRingCfg?.accentColor ?: Color.WHITE
             )
         }
         val compassCfg = draftLayouts[LockLayoutConfig.ELEM_WIDGET_COMPASS]
@@ -2361,7 +2659,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     }
                 }
                 val shouldShow = if (id == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS) {
-                    cfg.enabled && selectedId == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS
+                    cfg.enabled && (selectedId == LockLayoutConfig.ELEM_LANDSCAPE_LYRICS || isPreviewHorizontal)
                 } else {
                     cfg.enabled
                 }
@@ -2526,13 +2824,19 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                 extraBtnLabel = extraLabel,
                 onExtraBtn = extraAction,
                 onToggle = {
-                    val next = !cur.enabled
-                    draftLayouts[id] = cur.copy(enabled = next)
+                    pushUndoSnapshot()
+                    val latest = draftLayouts[id] ?: cur
+                    val next = !latest.enabled
+                    draftLayouts[id] = latest.copy(enabled = next)
                     if (next) selectElement(id)
                     refreshAllDraftViews()
                 },
                 onEdit = {
-                    if (!cur.enabled) draftLayouts[id] = cur.copy(enabled = true)
+                    val latest = draftLayouts[id] ?: cur
+                    if (!latest.enabled) {
+                        pushUndoSnapshot()
+                        draftLayouts[id] = latest.copy(enabled = true)
+                    }
                     selectElement(id)
                     refreshAllDraftViews()
                 }
@@ -2544,6 +2848,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             checked = draftInnerToggles.showOutputPill,
             briPct = (draftInnerToggles.outputAlpha * 100).toInt(),
             onToggle = {
+                pushUndoSnapshot()
                 draftInnerToggles = draftInnerToggles.copy(showOutputPill = !draftInnerToggles.showOutputPill)
                 refreshAllDraftViews()
             },
