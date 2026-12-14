@@ -7,7 +7,10 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
@@ -944,6 +947,137 @@ object NothingWidgetsFactory {
         }
     }
 
+    private class DayProgressTriangleView(context: Context) : View(context) {
+        var hour12: Int = 0
+        var minute: Int = 0
+        var remPct: Int = 100
+        var remHoursText: String = "24H LEFT"
+        var aodMode: Boolean = false
+        var accentColor: Int = Color.WHITE
+
+        private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val pctPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            textAlign = Paint.Align.CENTER
+        }
+        private val dotOval = RectF()
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            val d = resources.displayMetrics.density
+            val minDim = min(w, h)
+            val customTint = (accentColor != Color.WHITE)
+            val activeColor = if (customTint) accentColor else Color.WHITE
+            val currentColor = if (!customTint && !aodMode) 0xFFD71921.toInt() else activeColor
+
+            val dotR = (minDim * 0.088f).coerceIn(5.5f * d, 14f * d)
+            val cx = w * 0.50f
+            val topY = dotR + 6f * d
+            val botY = h - dotR - 6f * d
+            val triH = (botY - topY).coerceAtLeast(24f * d)
+            val halfW = min(w * 0.50f - dotR - 6f * d, triH * 0.62f).coerceAtLeast(18f * d)
+            val midY = topY + triH * 0.50f
+
+            // 6 dots forming a hollow triangle perimeter
+            val dotXs = floatArrayOf(
+                cx,
+                cx + halfW * 0.54f,
+                cx + halfW,
+                cx,
+                cx - halfW,
+                cx - halfW * 0.54f
+            )
+            val dotYs = floatArrayOf(
+                topY,
+                midY,
+                botY,
+                botY,
+                botY,
+                midY
+            )
+
+            val hMod = ((hour12 % 12) + 12) % 12
+            val tenMinSteps = (minute / 10).coerceIn(0, 5)
+            val stepSweep = tenMinSteps * 60f
+
+            ringPaint.strokeWidth = (1.3f * d).coerceAtLeast(1f)
+            for (i in 0 until 6) {
+                val sweep: Float
+                val isCurrent: Boolean
+                if (hMod < 6) {
+                    when {
+                        i < hMod -> {
+                            sweep = 360f
+                            isCurrent = false
+                        }
+                        i == hMod -> {
+                            sweep = stepSweep
+                            isCurrent = true
+                        }
+                        else -> {
+                            sweep = 0f
+                            isCurrent = false
+                        }
+                    }
+                } else {
+                    val emptyIdx = hMod - 6
+                    when {
+                        i < emptyIdx -> {
+                            sweep = 0f
+                            isCurrent = false
+                        }
+                        i == emptyIdx -> {
+                            sweep = 360f - stepSweep
+                            isCurrent = true
+                        }
+                        else -> {
+                            sweep = 360f
+                            isCurrent = false
+                        }
+                    }
+                }
+
+                val dx = dotXs[i]
+                val dy = dotYs[i]
+                dotOval.set(dx - dotR, dy - dotR, dx + dotR, dy + dotR)
+
+                if (!aodMode) {
+                    fillPaint.color = 0x1AFFFFFF
+                    canvas.drawCircle(dx, dy, dotR, fillPaint)
+                }
+                ringPaint.color = if (aodMode) 0x44FFFFFF else 0x36FFFFFF
+                canvas.drawCircle(dx, dy, dotR, ringPaint)
+
+                if (sweep > 0f) {
+                    fillPaint.color = if (isCurrent && !aodMode) currentColor else activeColor
+                    if (sweep >= 359f) {
+                        canvas.drawCircle(dx, dy, dotR, fillPaint)
+                    } else {
+                        canvas.drawArc(dotOval, -90f, sweep, true, fillPaint)
+                    }
+                }
+            }
+
+            // Remaining day displayed inside the triangle
+            val textCenterY = topY + triH * 0.62f
+            pctPaint.color = if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE
+            pctPaint.textSize = (minDim * 0.165f).coerceIn(11f * d, 24f * d)
+            canvas.drawText("$remPct%", cx, textCenterY, pctPaint)
+
+            subPaint.color = if (aodMode) 0x889E9EA8.toInt() else 0xFF8E8E98.toInt()
+            subPaint.textSize = (minDim * 0.068f).coerceIn(6.5f * d, 10f * d)
+            canvas.drawText(remHoursText, cx, textCenterY + subPaint.textSize * 1.25f, subPaint)
+        }
+    }
+
     fun buildDayProgressWidget(context: Context): FrameLayout {
         val d = context.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * d).toInt()
@@ -961,7 +1095,7 @@ object NothingWidgetsFactory {
             tag = false
             setTag(R.id.tag_widget_accent, Color.WHITE)
             background = cardBackground(false, dp(22).toFloat(), dp(1))
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setPadding(dp(10), dp(10), dp(10), dp(10))
             layoutParams = FrameLayout.LayoutParams(
                 dp(LockLayoutConfig.STANDARD_WIDGET_DP),
                 dp(LockLayoutConfig.STANDARD_WIDGET_DP),
@@ -972,53 +1106,14 @@ object NothingWidgetsFactory {
             }
         }
 
-        val col = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
+        val triView = DayProgressTriangleView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         }
-        val txtTitle = TextView(context).apply {
-            text = "DAY PROGRESS"
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            letterSpacing = 0.14f
-            gravity = Gravity.CENTER
-            maxLines = 1
-        }
-        val txtPct = TextView(context).apply {
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            gravity = Gravity.CENTER
-            maxLines = 1
-        }
-        val dotGrid = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(6) }
-        }
-        val txtSub = TextView(context).apply {
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
-            letterSpacing = 0.08f
-            gravity = Gravity.CENTER
-            maxLines = 1
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(4) }
-        }
-        col.addView(txtTitle)
-        col.addView(txtPct)
-        col.addView(dotGrid)
-        col.addView(txtSub)
-        root.addView(col)
-        root.setTag(R.id.tag_widget_holder_1, txtTitle)
-        root.setTag(R.id.tag_widget_holder_2, txtPct)
-        root.setTag(R.id.tag_widget_holder_3, dotGrid)
-        root.setTag(R.id.tag_widget_holder_4, txtSub)
+        root.addView(triView)
+        root.setTag(R.id.tag_widget_holder_1, triView)
         return root
     }
 
@@ -1031,81 +1126,33 @@ object NothingWidgetsFactory {
     ) {
         val d = root.resources.displayMetrics.density
         fun dp(v: Int): Int = (v * d).toInt()
-        val txtTitle = root.getTag(R.id.tag_widget_holder_1) as? TextView ?: return
-        val txtPct = root.getTag(R.id.tag_widget_holder_2) as? TextView ?: return
-        val dotGrid = root.getTag(R.id.tag_widget_holder_3) as? LinearLayout ?: return
-        val txtSub = root.getTag(R.id.tag_widget_holder_4) as? TextView ?: return
+        val triView = root.getTag(R.id.tag_widget_holder_1) as? DayProgressTriangleView ?: return
         val w = (root.width.takeIf { it > 0 } ?: root.layoutParams?.width ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(84))
         val h = (root.height.takeIf { it > 0 } ?: root.layoutParams?.height ?: dp(LockLayoutConfig.STANDARD_WIDGET_DP)).coerceAtLeast(dp(72))
 
         val cal = Calendar.getInstance().apply { time = now }
         val minsPassed = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-        val pct = ((minsPassed / 1440f) * 100f).toInt().coerceIn(0, 100)
         val minsLeft = (1440 - minsPassed).coerceAtLeast(0)
-        val leftStr = "${minsLeft / 60}H ${minsLeft % 60}M LEFT"
-        val curHour = cal.get(Calendar.HOUR_OF_DAY)
+        val remPct = ((minsLeft / 1440f) * 100f).toInt().coerceIn(0, 100)
+        val hour12 = cal.get(Calendar.HOUR)
+        val minute = cal.get(Calendar.MINUTE)
+        val tenMinStep = minute / 10
+        val remHoursText = "${minsLeft / 60}H ${minsLeft % 60}M"
 
-        val key = "$pct|$curHour|$aodMode|$w|$h|$accentColor"
+        val key = "$remPct|$hour12|$tenMinStep|$aodMode|$w|$h|$accentColor"
         if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
         root.setTag(R.id.tag_widget_last_key, key)
         root.setTag(R.id.tag_widget_accent, accentColor)
         root.tag = aodMode
 
         root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
-        val minDimDp = min(w, h) / d
-        val customTint = (accentColor != Color.WHITE)
-
-        txtTitle.setTextColor(if (aodMode) 0x88B0B0B8.toInt() else 0xFFA4A4AE.toInt())
-        txtTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.068f).coerceIn(8f, 12f))
-
-        txtPct.text = "$pct%"
-        txtPct.setTextColor(if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE)
-        txtPct.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.22f).coerceIn(15f, 36f))
-
-        val showSub = h >= dp(96)
-        txtSub.visibility = if (showSub) View.VISIBLE else View.GONE
-        txtSub.text = leftStr
-        txtSub.setTextColor(if (aodMode) 0x77909098.toInt() else 0xFF8C8C96.toInt())
-        txtSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, (minDimDp * 0.062f).coerceIn(7.5f, 11f))
-
-        val showDots = h >= dp(104) && w >= dp(116)
-        dotGrid.visibility = if (showDots) View.VISIBLE else View.GONE
-        if (showDots) {
-            dotGrid.removeAllViews()
-            val dotPx = dp(min(8, ((minDimDp * 0.048f).toInt().coerceAtLeast(4))))
-            for (r in 0 until 2) {
-                val row = LinearLayout(root.context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { if (r > 0) topMargin = dp(4) }
-                }
-                for (c in 0 until 12) {
-                    val hrIdx = r * 12 + c
-                    val isLit = hrIdx <= curHour
-                    val isCurrent = hrIdx == curHour
-                    val dotColor = if (isCurrent && !customTint) 0xFFD71921.toInt() else accentColor
-                    row.addView(View(root.context).apply {
-                        background = GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL
-                            if (aodMode) {
-                                setColor(Color.TRANSPARENT)
-                                setStroke(dp(1), if (isLit) dotColor else 0x38FFFFFF)
-                            } else {
-                                setColor(if (isLit) dotColor else 0x2EFFFFFF)
-                            }
-                        }
-                        layoutParams = LinearLayout.LayoutParams(dotPx, dotPx).apply {
-                            marginStart = dp(2)
-                            marginEnd = dp(2)
-                        }
-                    })
-                }
-                dotGrid.addView(row)
-            }
-        }
+        triView.hour12 = hour12
+        triView.minute = minute
+        triView.remPct = remPct
+        triView.remHoursText = remHoursText
+        triView.aodMode = aodMode
+        triView.accentColor = accentColor
+        triView.invalidate()
     }
 
     fun buildBatteryRingWidget(context: Context): FrameLayout {

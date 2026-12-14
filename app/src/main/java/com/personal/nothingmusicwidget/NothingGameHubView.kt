@@ -133,6 +133,17 @@ open class NothingGameHubView(
     private var lastMoveY = 0f
     private var longPressTriggered = false
     private var switcherSlideOffset = 0f
+    private var isBounceAnimating = false
+    private var restScaleX = 1f
+    private var restScaleY = 1f
+    private val autoSelectRunnable = Runnable {
+        if (isSwitcherMode) {
+            HapticHelper.click(context, this)
+            isSwitcherMode = false
+            playPopInBounce()
+            invalidate()
+        }
+    }
     private val longPressRunnable = Runnable {
         if (!playable || !isAttachedToWindow) return@Runnable
         longPressTriggered = true
@@ -211,6 +222,7 @@ open class NothingGameHubView(
 
     private fun stopAllLoops() {
         handler.removeCallbacks(longPressRunnable)
+        handler.removeCallbacks(autoSelectRunnable)
         stopGameLoop()
     }
 
@@ -235,18 +247,28 @@ open class NothingGameHubView(
     }
 
     private fun playPopInBounce() {
+        if (!isBounceAnimating) {
+            restScaleX = scaleX
+            restScaleY = scaleY
+        }
+        isBounceAnimating = true
+        val baseX = restScaleX
+        val baseY = restScaleY
         animate().cancel()
-        scaleX = 0.90f
-        scaleY = 0.90f
+        scaleX = baseX * 0.90f
+        scaleY = baseY * 0.90f
         animate()
-            .scaleX(1.05f)
-            .scaleY(1.05f)
+            .scaleX(baseX * 1.05f)
+            .scaleY(baseY * 1.05f)
             .setDuration(130L)
             .withEndAction {
                 animate()
-                    .scaleX(1.0f)
-                    .scaleY(1.0f)
+                    .scaleX(baseX)
+                    .scaleY(baseY)
                     .setDuration(110L)
+                    .withEndAction {
+                        isBounceAnimating = false
+                    }
                     .start()
             }
             .start()
@@ -254,11 +276,14 @@ open class NothingGameHubView(
 
     private fun enterSwitcherMode() {
         HapticHelper.heavy(context, this)
+        handler.removeCallbacks(autoSelectRunnable)
         stopGameLoop()
         isGameActive = false
         gameOver = false
         isSwitcherMode = true
         switcherSlideOffset = 0f
+        downX = lastMoveX
+        downY = lastMoveY
         playPopInBounce()
         invalidate()
     }
@@ -595,8 +620,11 @@ open class NothingGameHubView(
                     return true
                 }
 
+                handler.removeCallbacks(autoSelectRunnable)
                 handler.removeCallbacks(longPressRunnable)
-                handler.postDelayed(longPressRunnable, 410L)
+                if (!isSwitcherMode) {
+                    handler.postDelayed(longPressRunnable, 410L)
+                }
 
                 if (isGameActive && !isSwitcherMode) {
                     when (currentGame) {
@@ -621,15 +649,17 @@ open class NothingGameHubView(
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                lastMoveX = event.x
+                lastMoveY = event.y
                 val dxTotal = event.x - downX
                 val dyTotal = event.y - downY
-                if (abs(dxTotal) > 12f * d || abs(dyTotal) > 12f * d) {
+                if (!longPressTriggered && (abs(dxTotal) > 12f * d || abs(dyTotal) > 12f * d)) {
                     handler.removeCallbacks(longPressRunnable)
                 }
-                if (longPressTriggered) return true
 
                 if (isSwitcherMode) {
-                    if (abs(dxTotal) > 32f * d) {
+                    handler.removeCallbacks(autoSelectRunnable)
+                    if (abs(dxTotal) > 26f * d) {
                         switchGameBy(if (dxTotal < 0f) 1 else -1)
                         downX = event.x
                         downY = event.y
@@ -664,19 +694,25 @@ open class NothingGameHubView(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 handler.removeCallbacks(longPressRunnable)
-                if (longPressTriggered) return true
-
                 val dxTotal = event.x - downX
                 val dyTotal = event.y - downY
                 val isTap = abs(dxTotal) < 14f * d && abs(dyTotal) < 14f * d
 
                 if (isSwitcherMode) {
-                    if (isTap) {
+                    handler.removeCallbacks(autoSelectRunnable)
+                    if (!longPressTriggered && isTap) {
                         HapticHelper.click(context, this)
                         isSwitcherMode = false
                         playPopInBounce()
                         invalidate()
+                    } else {
+                        handler.postDelayed(autoSelectRunnable, 1_400L)
                     }
+                    longPressTriggered = false
+                    return true
+                }
+                if (longPressTriggered) {
+                    longPressTriggered = false
                     return true
                 }
 
