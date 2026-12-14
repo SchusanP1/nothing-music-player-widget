@@ -527,15 +527,12 @@ class MusicWidgetProvider : AppWidgetProvider() {
                 resolvePhoneBattery(context)
             }
             val pctText = if (batteryPct in 0..100) "$batteryPct%" else "--"
-            views.setTextViewText(
-                R.id.txt_battery_pct,
-                if (ecoOn) "ECO $pctText" else pctText
-            )
+            views.setTextViewText(R.id.txt_battery_pct, pctText)
             views.setTextColor(
                 R.id.txt_battery_pct,
                 if (ecoOn) 0xFF9C9C9C.toInt() else 0xFFE0E0E0.toInt()
             )
-            views.setOnClickPendingIntent(R.id.btn_widget_eco, actionIntent(context, ACTION_TOGGLE_ECO, 25))
+            views.setOnClickPendingIntent(R.id.btn_widget_eco, null)
 
             // Sleep Timer middle box (shows duration for 2.5s when adjusting, otherwise Sleep Timer icon)
             val timerOn = WidgetState.isTimerEnabled(context)

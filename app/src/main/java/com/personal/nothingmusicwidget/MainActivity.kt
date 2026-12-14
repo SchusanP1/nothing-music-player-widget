@@ -47,7 +47,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tileAudio: TileRefs
     private lateinit var tileBluetooth: TileRefs
     private lateinit var tileLockScreen: TileRefs
-    private lateinit var tileEco: TileRefs
     private lateinit var tileExtract: TileRefs
     private lateinit var tileLyricsFolder: TileRefs
     private lateinit var tileRefresh: TileRefs
@@ -179,11 +178,6 @@ class MainActivity : AppCompatActivity() {
             } else {
                 WidgetState.setLockScreenPlayerEnabled(this, next)
             }
-            refreshStatus()
-        }
-        tileEco = initTile(R.id.tile_eco, R.drawable.ic_power_saver, "Ultra ECO Saver") {
-            HapticHelper.heavy(this, it)
-            UltraEcoController.toggle(this)
             refreshStatus()
         }
         tileExtract = initTile(R.id.tile_extract_lyrics, R.drawable.ic_lyrics_icon, "Extract Lyrics") {
@@ -414,7 +408,6 @@ class MainActivity : AppCompatActivity() {
         val storageOk = LocalLyricsFinder.hasAudioReadPermission(this)
         val overlayOk = Settings.canDrawOverlays(this)
         val lockOn = WidgetState.isLockScreenPlayerEnabled(this)
-        val ecoOn = WidgetState.isEcoMode(this)
 
         applyTilesAndStatus(
             notifOk = notifOk,
@@ -423,7 +416,6 @@ class MainActivity : AppCompatActivity() {
             storageOk = storageOk,
             overlayOk = overlayOk,
             lockOn = lockOn,
-            ecoOn = ecoOn,
             savedCount = cachedSavedCount,
             safCount = cachedSafCount,
             slot1Label = cachedSlot1Label,
@@ -449,7 +441,6 @@ class MainActivity : AppCompatActivity() {
                         storageOk = storageOk,
                         overlayOk = overlayOk,
                         lockOn = lockOn,
-                        ecoOn = ecoOn,
                         savedCount = savedCount,
                         safCount = safCount,
                         slot1Label = slot1Label,
@@ -467,7 +458,6 @@ class MainActivity : AppCompatActivity() {
         storageOk: Boolean,
         overlayOk: Boolean,
         lockOn: Boolean,
-        ecoOn: Boolean,
         savedCount: Int,
         safCount: Int,
         slot1Label: String?,
@@ -502,11 +492,6 @@ class MainActivity : AppCompatActivity() {
             isNeeded = lockOn && !overlayOk
         )
         styleTile(
-            tileEco,
-            if (ecoOn) "ON • AMOLED + Power Cut" else "OFF • Tap to Save Battery",
-            isActive = ecoOn
-        )
-        styleTile(
             tileExtract,
             if (lastExtractSummary.isNotBlank()) lastExtractSummary else "Scan Local + Cache",
             isActive = savedCount > 0
@@ -535,7 +520,7 @@ class MainActivity : AppCompatActivity() {
         txtStatus.text = buildString {
             appendLine("Now Playing: ${WidgetState.songTitle} — ${WidgetState.artistName}")
             appendLine("Lyrics Folder: $savedCount saved • External SAF: $safCount")
-            append("Ultra ECO: ${if (ecoOn) "ON" else "OFF"} • Online Auto-Lyrics: ON when network available")
+            append("Stay On Mode: ${if (WidgetState.isEcoMode(this@MainActivity)) "ON" else "OFF"} • Online Auto-Lyrics: ON when network available")
         }
     }
 
