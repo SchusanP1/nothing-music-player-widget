@@ -3328,10 +3328,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 val dur = (endMs - startMs).coerceAtLeast(900L).toFloat()
                 val progress = ((posMs - startMs).toFloat() / dur).coerceIn(0.06f, 1.0f)
                 val edge = (progress + 0.14f).coerceAtMost(1.0f)
+                val isRtlLine = containsRtlScript(parsedLyrics[idx].text)
                 activeTv.paint.shader = LinearGradient(
+                    if (isRtlLine) w else 0f,
                     0f,
-                    0f,
-                    w,
+                    if (isRtlLine) 0f else w,
                     0f,
                     intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), 0x85FFFFFF.toInt(), 0x70FFFFFF),
                     floatArrayOf(0f, progress, edge, 1f),
@@ -3342,6 +3343,18 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         } else if (plainLyricsText.isNotEmpty() && txtLyrics.text != plainLyricsText) {
             showPlainOrStatusLyrics(plainLyricsText)
         }
+    }
+
+    private fun containsRtlScript(text: String): Boolean {
+        for (i in 0 until text.length) {
+            val dir = Character.getDirectionality(text[i])
+            if (dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT ||
+                dir == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+            ) {
+                return true
+            }
+        }
+        return false
     }
 
     private fun setupTorchController() {

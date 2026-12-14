@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 3ef4416
-# pg_map_hash: SHA-256 3ef441680b7318f67145cad53c63d70e2799e52bf21cac2bcdc570cbb9402829
+# pg_map_id: 3f02a9f
+# pg_map_hash: SHA-256 3f02a9f503947a6479b39c644e79d25fa50016f9ddeb85b6f6743ad749ed3868
 android.support.v4.app.RemoteActionCompatParcelizer -> android.support.v4.app.RemoteActionCompatParcelizer:
 # {"id":"sourceFile","fileName":"RemoteActionCompatParcelizer.java"}
     0:3:void <init>():8:8 -> <init>
@@ -96855,7 +96855,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     80:81:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.minByOrNull(java.lang.Object[],kotlin.jvm.functions.Function1):16583:16583 -> applyAlwaysOnUi
     80:81:void applyAlwaysOnUi(boolean):767 -> applyAlwaysOnUi
     82:86:int kotlin.collections.ArraysKt___ArraysKt.getLastIndex(java.lang.Object[]):7884:7884 -> applyAlwaysOnUi
-    82:86:void applyAlwaysOnUi(boolean):3473 -> applyAlwaysOnUi
+    82:86:void applyAlwaysOnUi(boolean):3486 -> applyAlwaysOnUi
     87:93:void applyAlwaysOnUi(boolean):767:767 -> applyAlwaysOnUi
     94:95:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.minByOrNull(java.lang.Object[],kotlin.jvm.functions.Function1):16588:16588 -> applyAlwaysOnUi
     94:95:void applyAlwaysOnUi(boolean):767 -> applyAlwaysOnUi
@@ -98039,6 +98039,8 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     111:119:java.lang.String cleanPlainLyrics(java.lang.String):3223:3223 -> cleanPlainLyrics
     5:13:java.lang.CharSequence cleanPlainLyrics$lambda$234(java.lang.String):3221:3221 -> cleanPlainLyrics$lambda$234
     0:3:void clockThemeAutoHideRunnable$lambda$0(com.personal.nothingmusicwidget.LockScreenPlayerActivity):114:114 -> clockThemeAutoHideRunnable$lambda$0
+    0:7:boolean containsRtlScript(java.lang.String):3349:3349 -> containsRtlScript
+    8:27:boolean containsRtlScript(java.lang.String):3350:3350 -> containsRtlScript
     0:5:android.widget.LinearLayout createPlaybackRow():1843:1843 -> createPlaybackRow
     6:10:android.widget.LinearLayout createPlaybackRow():1844:1844 -> createPlaybackRow
     11:13:android.widget.LinearLayout createPlaybackRow():1845:1845 -> createPlaybackRow
@@ -98155,10 +98157,10 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     17:20:void exitClockThemeEdit():2621:2621 -> exitClockThemeEdit
     0:3:void $r8$lambda$0bf3ebHV9OX7yOU-Kk8od-SCtWg(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.LinearLayout,android.app.Dialog,android.view.View):0:0 -> f
       # {"id":"com.android.tools.r8.synthesized"}
-    2:10:java.lang.String formatTime(long):3459:3459 -> formatTime
-    11:12:java.lang.String formatTime(long):3460:3460 -> formatTime
-    13:19:java.lang.String formatTime(long):3461:3461 -> formatTime
-    20:59:java.lang.String formatTime(long):3462:3462 -> formatTime
+    2:10:java.lang.String formatTime(long):3472:3472 -> formatTime
+    11:12:java.lang.String formatTime(long):3473:3473 -> formatTime
+    13:19:java.lang.String formatTime(long):3474:3474 -> formatTime
+    20:59:java.lang.String formatTime(long):3475:3475 -> formatTime
     0:3:void $r8$lambda$19MS9v4LKSd9x9ypSYy-09cn8U4(java.lang.String,com.personal.nothingmusicwidget.LockScreenPlayerActivity,java.lang.String):0:0 -> g
       # {"id":"com.android.tools.r8.synthesized"}
     0:19:long getCurrentPlaybackPositionMs():3167:3167 -> getCurrentPlaybackPositionMs
@@ -98182,9 +98184,9 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     2:5:void hideTiltLyricsButton$lambda$189(android.widget.TextView):2291:2291 -> hideTiltLyricsButton$lambda$189
     0:3:void $r8$lambda$3ACtt0KBbhiwcoqMVbcWKum9mhI(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):0:0 -> i
       # {"id":"com.android.tools.r8.synthesized"}
-    0:18:boolean isAudioMuted():3380:3380 -> isAudioMuted
-    19:24:boolean isAudioMuted():3381:3381 -> isAudioMuted
-    25:32:boolean isAudioMuted():3382:3382 -> isAudioMuted
+    0:18:boolean isAudioMuted():3393:3393 -> isAudioMuted
+    19:24:boolean isAudioMuted():3394:3394 -> isAudioMuted
+    25:32:boolean isAudioMuted():3395:3395 -> isAudioMuted
     0:6:boolean isPowerSaverActive():3061:3061 -> isPowerSaverActive
     0:4:java.lang.CharSequence $r8$lambda$3MmgiCPODub4gySwup5DWm7dfoI(java.lang.String):0:0 -> j
       # {"id":"com.android.tools.r8.synthesized"}
@@ -98485,9 +98487,9 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     469:477:void kotlin.collections.CollectionsKt___CollectionsKt.sortBy(java.util.List,kotlin.jvm.functions.Function1):1010:1010 -> parseLrc
     469:477:java.util.List parseLrc(java.lang.String):3268 -> parseLrc
     478:480:void com.personal.nothingmusicwidget.LockScreenPlayerActivity$parseLrc$$inlined$sortBy$1.<init>():0:0 -> parseLrc
-    478:480:java.util.List parseLrc(java.lang.String):3512 -> parseLrc
+    478:480:java.util.List parseLrc(java.lang.String):3525 -> parseLrc
     481:490:void kotlin.collections.CollectionsKt__MutableCollectionsJVMKt.sortWith(java.util.List,java.util.Comparator):42:42 -> parseLrc
-    481:490:java.util.List parseLrc(java.lang.String):3512 -> parseLrc
+    481:490:java.util.List parseLrc(java.lang.String):3525 -> parseLrc
     0:5:android.graphics.drawable.GradientDrawable pillDrawable(int):529:529 -> pillDrawable
     6:11:android.graphics.drawable.GradientDrawable pillDrawable(int):530:530 -> pillDrawable
     12:14:android.graphics.drawable.GradientDrawable pillDrawable(int):531:531 -> pillDrawable
@@ -98692,7 +98694,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     1652:1653:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.minByOrNull(java.lang.Object[],kotlin.jvm.functions.Function1):16583:16583 -> renderUi
     1652:1653:void renderUi():2991 -> renderUi
     1654:1659:int kotlin.collections.ArraysKt___ArraysKt.getLastIndex(java.lang.Object[]):7884:7884 -> renderUi
-    1654:1659:void renderUi():3500 -> renderUi
+    1654:1659:void renderUi():3513 -> renderUi
     1660:1667:void renderUi():2991:2991 -> renderUi
     1668:1669:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.minByOrNull(java.lang.Object[],kotlin.jvm.functions.Function1):16588:16588 -> renderUi
     1668:1669:void renderUi():2991 -> renderUi
@@ -98784,23 +98786,23 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     14:22:void scheduleMediaActionSync():2718:2718 -> scheduleMediaActionSync
     23:31:void scheduleMediaActionSync():2719:2719 -> scheduleMediaActionSync
     32:41:void scheduleMediaActionSync():2720:2720 -> scheduleMediaActionSync
-    0:13:void sendWidgetAction(java.lang.String):3466:3466 -> sendWidgetAction
+    0:13:void sendWidgetAction(java.lang.String):3479:3479 -> sendWidgetAction
     0:8:void setupStrictHorizontalListener():2299:2299 -> setupStrictHorizontalListener
-    0:17:void setupTorchController():3348:3348 -> setupTorchController
-    18:19:void setupTorchController():3349:3349 -> setupTorchController
-    20:28:void setupTorchController():3351:3351 -> setupTorchController
+    0:17:void setupTorchController():3361:3361 -> setupTorchController
+    18:19:void setupTorchController():3362:3362 -> setupTorchController
+    20:28:void setupTorchController():3364:3364 -> setupTorchController
     29:34:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.firstOrNull(java.lang.Object[],kotlin.jvm.functions.Function1):1310:1310 -> setupTorchController
-    29:34:void setupTorchController():3351 -> setupTorchController
-    35:60:void setupTorchController():3352:3352 -> setupTorchController
+    29:34:void setupTorchController():3364 -> setupTorchController
+    35:60:void setupTorchController():3365:3365 -> setupTorchController
     61:65:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> setupTorchController
-    61:65:void setupTorchController():3350 -> setupTorchController
+    61:65:void setupTorchController():3363 -> setupTorchController
     66:71:boolean kotlin.Result.isFailure-impl(java.lang.Object):38:38 -> setupTorchController
-    66:71:void setupTorchController():3354 -> setupTorchController
-    72:73:void setupTorchController():3354:3354 -> setupTorchController
-    74:77:void setupTorchController():3350:3350 -> setupTorchController
-    78:81:void setupTorchController():3355:3355 -> setupTorchController
-    82:89:void setupTorchController():3357:3357 -> setupTorchController
-    90:92:void setupTorchController():3358:3358 -> setupTorchController
+    66:71:void setupTorchController():3367 -> setupTorchController
+    72:73:void setupTorchController():3367:3367 -> setupTorchController
+    74:77:void setupTorchController():3363:3363 -> setupTorchController
+    78:81:void setupTorchController():3368:3368 -> setupTorchController
+    82:89:void setupTorchController():3370:3370 -> setupTorchController
+    90:92:void setupTorchController():3371:3371 -> setupTorchController
     0:1:void showPlainOrStatusLyrics(java.lang.String):3176:3176 -> showPlainOrStatusLyrics
     2:7:void showPlainOrStatusLyrics(java.lang.String):3177:3177 -> showPlainOrStatusLyrics
     8:11:void showPlainOrStatusLyrics(java.lang.String):3178:3178 -> showPlainOrStatusLyrics
@@ -99104,40 +99106,40 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     43:45:void toggleAlwaysOn(android.view.View):726:726 -> toggleAlwaysOn
     46:49:void toggleAlwaysOn(android.view.View):727:727 -> toggleAlwaysOn
     50:53:void toggleAlwaysOn(android.view.View):728:728 -> toggleAlwaysOn
-    0:18:void toggleMediaMute():3386:3386 -> toggleMediaMute
-    19:26:void toggleMediaMute():3387:3387 -> toggleMediaMute
-    27:30:void toggleMediaMute():3388:3388 -> toggleMediaMute
-    31:39:void toggleMediaMute():3389:3389 -> toggleMediaMute
-    40:42:void toggleMediaMute():3390:3390 -> toggleMediaMute
-    43:48:void toggleMediaMute():3391:3391 -> toggleMediaMute
-    49:73:void toggleMediaMute():3392:3392 -> toggleMediaMute
-    74:83:void toggleMediaMute():3393:3393 -> toggleMediaMute
-    84:90:void toggleMediaMute():3396:3396 -> toggleMediaMute
-    91:93:void toggleMediaMute():3397:3397 -> toggleMediaMute
-    94:105:void toggleMediaMute():3398:3398 -> toggleMediaMute
-    106:108:void toggleMediaMute():3399:3399 -> toggleMediaMute
-    109:111:void toggleMediaMute():3402:3402 -> toggleMediaMute
-    112:113:void toggleMediaMute():3403:3403 -> toggleMediaMute
+    0:18:void toggleMediaMute():3399:3399 -> toggleMediaMute
+    19:26:void toggleMediaMute():3400:3400 -> toggleMediaMute
+    27:30:void toggleMediaMute():3401:3401 -> toggleMediaMute
+    31:39:void toggleMediaMute():3402:3402 -> toggleMediaMute
+    40:42:void toggleMediaMute():3403:3403 -> toggleMediaMute
+    43:48:void toggleMediaMute():3404:3404 -> toggleMediaMute
+    49:73:void toggleMediaMute():3405:3405 -> toggleMediaMute
+    74:83:void toggleMediaMute():3406:3406 -> toggleMediaMute
+    84:90:void toggleMediaMute():3409:3409 -> toggleMediaMute
+    91:93:void toggleMediaMute():3410:3410 -> toggleMediaMute
+    94:105:void toggleMediaMute():3411:3411 -> toggleMediaMute
+    106:108:void toggleMediaMute():3412:3412 -> toggleMediaMute
+    109:111:void toggleMediaMute():3415:3415 -> toggleMediaMute
+    112:113:void toggleMediaMute():3416:3416 -> toggleMediaMute
     114:120:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):395:395 -> toggleMediaMute
-    114:120:void toggleMediaMute():3403 -> toggleMediaMute
+    114:120:void toggleMediaMute():3416 -> toggleMediaMute
     0:4:void togglePowerSaver():3065:3065 -> togglePowerSaver
     5:7:void togglePowerSaver():3066:3066 -> togglePowerSaver
     8:11:void togglePowerSaver():3067:3067 -> togglePowerSaver
-    0:27:void toggleTorch():3364:3364 -> toggleTorch
-    28:31:void toggleTorch():3365:3365 -> toggleTorch
-    32:40:void toggleTorch():3366:3366 -> toggleTorch
+    0:27:void toggleTorch():3377:3377 -> toggleTorch
+    28:31:void toggleTorch():3378:3378 -> toggleTorch
+    32:40:void toggleTorch():3379:3379 -> toggleTorch
     41:46:java.lang.Object kotlin.collections.ArraysKt___ArraysKt.firstOrNull(java.lang.Object[],kotlin.jvm.functions.Function1):1310:1310 -> toggleTorch
-    41:46:void toggleTorch():3366 -> toggleTorch
-    47:72:void toggleTorch():3367:3367 -> toggleTorch
+    41:46:void toggleTorch():3379 -> toggleTorch
+    47:72:void toggleTorch():3380:3380 -> toggleTorch
     73:77:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> toggleTorch
-    73:77:void toggleTorch():3365 -> toggleTorch
+    73:77:void toggleTorch():3378 -> toggleTorch
     78:82:boolean kotlin.Result.isFailure-impl(java.lang.Object):38:38 -> toggleTorch
-    78:82:void toggleTorch():3369 -> toggleTorch
-    83:93:void toggleTorch():3369:3369 -> toggleTorch
-    94:97:void toggleTorch():3371:3371 -> toggleTorch
-    98:100:void toggleTorch():3373:3373 -> toggleTorch
-    101:102:void toggleTorch():3374:3374 -> toggleTorch
-    103:106:void toggleTorch():3375:3375 -> toggleTorch
+    78:82:void toggleTorch():3382 -> toggleTorch
+    83:93:void toggleTorch():3382:3382 -> toggleTorch
+    94:97:void toggleTorch():3384:3384 -> toggleTorch
+    98:100:void toggleTorch():3386:3386 -> toggleTorch
+    101:102:void toggleTorch():3387:3387 -> toggleTorch
+    103:106:void toggleTorch():3388:3388 -> toggleTorch
     0:15:void triggerDirectUnlock():1798:1798 -> triggerDirectUnlock
     16:22:void triggerDirectUnlock():1799:1799 -> triggerDirectUnlock
     23:31:void triggerDirectUnlock():1805:1805 -> triggerDirectUnlock
@@ -99198,27 +99200,32 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     252:259:void updateLyricsDisplay(long):3319:3319 -> updateLyricsDisplay
     260:270:void updateLyricsDisplay(long):3320:3320 -> updateLyricsDisplay
     271:278:void updateLyricsDisplay(long):3322:3322 -> updateLyricsDisplay
-    279:281:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():85:85 -> updateLyricsDisplay
-    279:281:void updateLyricsDisplay(long):3322 -> updateLyricsDisplay
+    279:282:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():85:85 -> updateLyricsDisplay
+    279:282:void updateLyricsDisplay(long):3322 -> updateLyricsDisplay
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    282:289:void updateLyricsDisplay(long):3323:3323 -> updateLyricsDisplay
-    290:297:void updateLyricsDisplay(long):3324:3324 -> updateLyricsDisplay
-    298:300:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():85:85 -> updateLyricsDisplay
-    298:300:void updateLyricsDisplay(long):3324 -> updateLyricsDisplay
+    283:290:void updateLyricsDisplay(long):3323:3323 -> updateLyricsDisplay
+    291:298:void updateLyricsDisplay(long):3324:3324 -> updateLyricsDisplay
+    299:301:long com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getTimeMs():85:85 -> updateLyricsDisplay
+    299:301:void updateLyricsDisplay(long):3324 -> updateLyricsDisplay
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    301:313:void updateLyricsDisplay(long):3326:3326 -> updateLyricsDisplay
+    302:313:void updateLyricsDisplay(long):3326:3326 -> updateLyricsDisplay
     314:325:void updateLyricsDisplay(long):3328:3328 -> updateLyricsDisplay
     326:333:void updateLyricsDisplay(long):3329:3329 -> updateLyricsDisplay
     334:337:void updateLyricsDisplay(long):3330:3330 -> updateLyricsDisplay
-    338:349:void updateLyricsDisplay(long):3331:3331 -> updateLyricsDisplay
-    350:354:void updateLyricsDisplay(long):3336:3336 -> updateLyricsDisplay
-    355:368:void updateLyricsDisplay(long):3337:3337 -> updateLyricsDisplay
-    369:376:void updateLyricsDisplay(long):3338:3338 -> updateLyricsDisplay
-    377:382:void updateLyricsDisplay(long):3331:3331 -> updateLyricsDisplay
-    383:386:void updateLyricsDisplay(long):3340:3340 -> updateLyricsDisplay
-    387:410:void updateLyricsDisplay(long):3342:3342 -> updateLyricsDisplay
-    411:416:void updateLyricsDisplay(long):3343:3343 -> updateLyricsDisplay
-    417:423:void updateLyricsDisplay(long):3342:3342 -> updateLyricsDisplay
+    338:345:void updateLyricsDisplay(long):3331:3331 -> updateLyricsDisplay
+    346:347:java.lang.String com.personal.nothingmusicwidget.LockScreenPlayerActivity$LyricLine.getText():85:85 -> updateLyricsDisplay
+    346:347:void updateLyricsDisplay(long):3331 -> updateLyricsDisplay
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    348:351:void updateLyricsDisplay(long):3331:3331 -> updateLyricsDisplay
+    352:373:void updateLyricsDisplay(long):3332:3332 -> updateLyricsDisplay
+    374:378:void updateLyricsDisplay(long):3337:3337 -> updateLyricsDisplay
+    379:390:void updateLyricsDisplay(long):3338:3338 -> updateLyricsDisplay
+    391:399:void updateLyricsDisplay(long):3339:3339 -> updateLyricsDisplay
+    400:405:void updateLyricsDisplay(long):3332:3332 -> updateLyricsDisplay
+    406:409:void updateLyricsDisplay(long):3341:3341 -> updateLyricsDisplay
+    410:433:void updateLyricsDisplay(long):3343:3343 -> updateLyricsDisplay
+    434:439:void updateLyricsDisplay(long):3344:3344 -> updateLyricsDisplay
+    440:446:void updateLyricsDisplay(long):3343:3343 -> updateLyricsDisplay
     0:10:void updateLyricsDisplay$lambda$237(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):3312:3312 -> updateLyricsDisplay$lambda$237
     11:29:void updateLyricsDisplay$lambda$237(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):3313:3313 -> updateLyricsDisplay$lambda$237
     30:37:void updateLyricsDisplay$lambda$237(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.widget.TextView):3314:3314 -> updateLyricsDisplay$lambda$237
@@ -99256,44 +99263,44 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     2:6:void updateSwipePages$lambda$196(android.view.View):2534:2534 -> updateSwipePages$lambda$196
     7:10:void updateSwipePages$lambda$196(android.view.View):2535:2535 -> updateSwipePages$lambda$196
     11:14:void updateSwipePages$lambda$196(android.view.View):2536:2536 -> updateSwipePages$lambda$196
-    0:5:void updateTorchMuteUi():3407:3407 -> updateTorchMuteUi
-    6:11:void updateTorchMuteUi():3408:3408 -> updateTorchMuteUi
-    12:15:void updateTorchMuteUi():3410:3410 -> updateTorchMuteUi
-    16:69:void updateTorchMuteUi():3412:3412 -> updateTorchMuteUi
-    70:78:void updateTorchMuteUi():3413:3413 -> updateTorchMuteUi
-    79:80:void updateTorchMuteUi():3414:3414 -> updateTorchMuteUi
-    81:97:void updateTorchMuteUi():3416:3416 -> updateTorchMuteUi
+    0:5:void updateTorchMuteUi():3420:3420 -> updateTorchMuteUi
+    6:11:void updateTorchMuteUi():3421:3421 -> updateTorchMuteUi
+    12:15:void updateTorchMuteUi():3423:3423 -> updateTorchMuteUi
+    16:69:void updateTorchMuteUi():3425:3425 -> updateTorchMuteUi
+    70:78:void updateTorchMuteUi():3426:3426 -> updateTorchMuteUi
+    79:80:void updateTorchMuteUi():3427:3427 -> updateTorchMuteUi
+    81:97:void updateTorchMuteUi():3429:3429 -> updateTorchMuteUi
     98:101:void updateTorchMuteUi():0:0 -> updateTorchMuteUi
       # {"id":"com.android.tools.r8.outlineCallsite","positions":{"0":237,"2":239,"5":242},"outline":"LF0/N;e(I)Landroid/graphics/drawable/GradientDrawable;"}
-    102:105:void updateTorchMuteUi():3419:3419 -> updateTorchMuteUi
-    106:111:void updateTorchMuteUi():3420:3420 -> updateTorchMuteUi
-    112:114:void updateTorchMuteUi():3423:3423 -> updateTorchMuteUi
-    115:127:void updateTorchMuteUi():3424:3424 -> updateTorchMuteUi
-    128:130:void updateTorchMuteUi():3427:3427 -> updateTorchMuteUi
-    131:142:void updateTorchMuteUi():3428:3428 -> updateTorchMuteUi
-    143:145:void updateTorchMuteUi():3416:3416 -> updateTorchMuteUi
-    146:149:void updateTorchMuteUi():3432:3432 -> updateTorchMuteUi
-    150:157:void updateTorchMuteUi():3433:3433 -> updateTorchMuteUi
-    158:160:void updateTorchMuteUi():3432:3432 -> updateTorchMuteUi
-    161:164:void updateTorchMuteUi():3436:3436 -> updateTorchMuteUi
+    102:105:void updateTorchMuteUi():3432:3432 -> updateTorchMuteUi
+    106:111:void updateTorchMuteUi():3433:3433 -> updateTorchMuteUi
+    112:114:void updateTorchMuteUi():3436:3436 -> updateTorchMuteUi
+    115:127:void updateTorchMuteUi():3437:3437 -> updateTorchMuteUi
+    128:130:void updateTorchMuteUi():3440:3440 -> updateTorchMuteUi
+    131:142:void updateTorchMuteUi():3441:3441 -> updateTorchMuteUi
+    143:145:void updateTorchMuteUi():3429:3429 -> updateTorchMuteUi
+    146:149:void updateTorchMuteUi():3445:3445 -> updateTorchMuteUi
+    150:157:void updateTorchMuteUi():3446:3446 -> updateTorchMuteUi
+    158:160:void updateTorchMuteUi():3445:3445 -> updateTorchMuteUi
+    161:164:void updateTorchMuteUi():3449:3449 -> updateTorchMuteUi
     165:170:void updateTorchMuteUi():0:0 -> updateTorchMuteUi
       # {"id":"com.android.tools.r8.outlineCallsite","positions":{"0":243,"2":245,"5":248},"outline":"LF0/N;e(I)Landroid/graphics/drawable/GradientDrawable;"}
-    171:176:void updateTorchMuteUi():3440:3440 -> updateTorchMuteUi
-    177:179:void updateTorchMuteUi():3443:3443 -> updateTorchMuteUi
-    180:190:void updateTorchMuteUi():3444:3444 -> updateTorchMuteUi
-    191:193:void updateTorchMuteUi():3447:3447 -> updateTorchMuteUi
-    194:203:void updateTorchMuteUi():3448:3448 -> updateTorchMuteUi
-    204:206:void updateTorchMuteUi():3436:3436 -> updateTorchMuteUi
-    207:222:void updateTorchMuteUi():3452:3452 -> updateTorchMuteUi
-    223:228:void updateTorchMuteUi():3453:3453 -> updateTorchMuteUi
-    229:232:void updateTorchMuteUi():3454:3454 -> updateTorchMuteUi
-    233:236:void updateTorchMuteUi():3453:3453 -> updateTorchMuteUi
-    237:237:void updateTorchMuteUi():3416:3416 -> updateTorchMuteUi
-    239:239:void updateTorchMuteUi():3416:3416 -> updateTorchMuteUi
-    242:242:void updateTorchMuteUi():3417:3417 -> updateTorchMuteUi
-    243:243:void updateTorchMuteUi():3436:3436 -> updateTorchMuteUi
-    245:245:void updateTorchMuteUi():3436:3436 -> updateTorchMuteUi
-    248:248:void updateTorchMuteUi():3437:3437 -> updateTorchMuteUi
+    171:176:void updateTorchMuteUi():3453:3453 -> updateTorchMuteUi
+    177:179:void updateTorchMuteUi():3456:3456 -> updateTorchMuteUi
+    180:190:void updateTorchMuteUi():3457:3457 -> updateTorchMuteUi
+    191:193:void updateTorchMuteUi():3460:3460 -> updateTorchMuteUi
+    194:203:void updateTorchMuteUi():3461:3461 -> updateTorchMuteUi
+    204:206:void updateTorchMuteUi():3449:3449 -> updateTorchMuteUi
+    207:222:void updateTorchMuteUi():3465:3465 -> updateTorchMuteUi
+    223:228:void updateTorchMuteUi():3466:3466 -> updateTorchMuteUi
+    229:232:void updateTorchMuteUi():3467:3467 -> updateTorchMuteUi
+    233:236:void updateTorchMuteUi():3466:3466 -> updateTorchMuteUi
+    237:237:void updateTorchMuteUi():3429:3429 -> updateTorchMuteUi
+    239:239:void updateTorchMuteUi():3429:3429 -> updateTorchMuteUi
+    242:242:void updateTorchMuteUi():3430:3430 -> updateTorchMuteUi
+    243:243:void updateTorchMuteUi():3449:3449 -> updateTorchMuteUi
+    245:245:void updateTorchMuteUi():3449:3449 -> updateTorchMuteUi
+    248:248:void updateTorchMuteUi():3450:3450 -> updateTorchMuteUi
     0:3:void $r8$lambda$G5F_8IEgywFmwbJVSpHA27cFUPw(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> v
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$IOwppL066SgTfrMoLIV_XQ55zBQ(com.personal.nothingmusicwidget.LockScreenPlayerActivity,android.view.View):0:0 -> w
@@ -100274,7 +100281,7 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$amoledShiftRunnable$1 -
     509:555:void run():342:342 -> run
     556:561:void run():350:350 -> run
     562:565:void run():351:351 -> run
-    566:581:void run():3470:3470 -> run
+    566:581:void run():3483:3483 -> run
     582:588:void run():353:353 -> run
     589:591:void run():354:354 -> run
     592:595:void run():355:355 -> run
