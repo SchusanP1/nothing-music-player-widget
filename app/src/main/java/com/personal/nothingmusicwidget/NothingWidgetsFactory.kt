@@ -977,32 +977,27 @@ object NothingWidgetsFactory {
             val activeColor = if (customTint) accentColor else Color.WHITE
             val currentColor = if (!customTint && !aodMode) 0xFFD71921.toInt() else activeColor
 
-            val dotR = (minDim * 0.082f).coerceIn(5.5f * d, 13f * d)
+            val dotR = (minDim * 0.086f).coerceIn(5.5f * d, 13.5f * d)
             val cx = w * 0.50f
-            val cy = h * 0.50f
-            val topY = dotR + 5f * d
-            val botY = h - dotR - 5f * d
-            val leftX = dotR + 6f * d
-            val rightX = w - dotR - 6f * d
-            val midY = topY + (botY - topY) * 0.44f
+            val leftX = dotR + 10f * d
+            val rightX = w - dotR - 10f * d
 
-            // 6-dot triangle with 3 horizontal dots along the bottom
-            val dotXs = floatArrayOf(
-                cx,
-                cx + (rightX - cx) * 0.56f,
-                rightX,
-                cx,
-                leftX,
-                cx - (cx - leftX) * 0.56f
-            )
-            val dotYs = floatArrayOf(
-                topY,
-                midY,
-                botY,
-                botY,
-                botY,
-                midY
-            )
+            // Big bold remaining time at the top inside the widget
+            pctPaint.color = if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE
+            pctPaint.textSize = (minDim * 0.195f).coerceIn(13f * d, 27f * d)
+            val timeY = pctPaint.textSize + 6f * d
+            canvas.drawText(remHoursText, cx, timeY, pctPaint)
+
+            subPaint.color = if (aodMode) 0x889E9EA8.toInt() else 0xFF8E8E98.toInt()
+            subPaint.textSize = (minDim * 0.062f).coerceIn(6f * d, 9.5f * d)
+            val subY = timeY + subPaint.textSize * 1.25f
+            canvas.drawText("LEFT", cx, subY, subPaint)
+
+            // 3 circles at the top horizontal row, 3 circles at the bottom horizontal row
+            val rowTopY = (subY + dotR + 8f * d).coerceAtMost(h - dotR * 3f - 10f * d)
+            val rowBotY = (h - dotR - 7f * d).coerceAtLeast(rowTopY + dotR * 2.2f)
+            val dotXs = floatArrayOf(leftX, cx, rightX, leftX, cx, rightX)
+            val dotYs = floatArrayOf(rowTopY, rowTopY, rowTopY, rowBotY, rowBotY, rowBotY)
 
             val hMod = ((hour12 % 12) + 12) % 12
             val tenMinSteps = (minute / 10).coerceIn(0, 5)
@@ -1065,16 +1060,6 @@ object NothingWidgetsFactory {
                     }
                 }
             }
-
-            // Remaining time in big bold letters inside (no %)
-            val textBaseY = cy + 3f * d
-            pctPaint.color = if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE
-            pctPaint.textSize = (minDim * 0.175f).coerceIn(12f * d, 25f * d)
-            canvas.drawText(remHoursText, cx, textBaseY, pctPaint)
-
-            subPaint.color = if (aodMode) 0x889E9EA8.toInt() else 0xFF8E8E98.toInt()
-            subPaint.textSize = (minDim * 0.062f).coerceIn(6f * d, 9.5f * d)
-            canvas.drawText("LEFT", cx, textBaseY + subPaint.textSize * 1.35f, subPaint)
         }
     }
 

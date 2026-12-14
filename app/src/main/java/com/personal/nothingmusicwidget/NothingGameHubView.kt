@@ -178,23 +178,27 @@ open class NothingGameHubView(
 
     // --- 3: BRICK DOT state ---
     private var paddleX = 0.5f
+    private var paddleHalfW = 0.14f
     private var ballX = 0.5f
     private var ballY = 0.65f
-    private var ballVx = 0.42f
-    private var ballVy = -0.58f
+    private var ballVx = 0.48f
+    private var ballVy = -0.68f
+    private var brickWave = 1
     private val brickCols = 6
-    private val brickRows = 3
-    private val bricks = BooleanArray(brickCols * brickRows) { true }
+    private val brickRows = 4
+    private val bricks = IntArray(brickCols * brickRows) { 1 } // 0=gone, 1=normal, 2=armored
 
     // --- 4: SPACE DOT state ---
     private var shipX = 0.5f
-    private data class Asteroid(var xFrac: Float, var yFrac: Float, var rFrac: Float, var speed: Float)
+    private data class Asteroid(var xFrac: Float, var yFrac: Float, var vxFrac: Float, var rFrac: Float, var speed: Float, var hp: Int)
     private data class Bullet(var xFrac: Float, var yFrac: Float)
-    private val asteroids = ArrayList<Asteroid>(10)
-    private val bullets = ArrayList<Bullet>(12)
+    private val asteroids = ArrayList<Asteroid>(14)
+    private val bullets = ArrayList<Bullet>(16)
     private var lastFireMs = 0L
     private var lastAsteroidSpawnMs = 0L
     private var dinoStepPhase = 0f
+    private var spaceFlameTick = 0f
+    private var snakeTurnedInGesture = false
 
     init {
         clipToOutline = true
@@ -353,11 +357,13 @@ open class NothingGameHubView(
             }
             GAME_BRICK -> {
                 paddleX = 0.5f
+                paddleHalfW = 0.14f
+                brickWave = 1
                 ballX = 0.5f
                 ballY = 0.72f
-                ballVx = if (Random.nextBoolean()) 0.44f else -0.44f
-                ballVy = -0.62f
-                for (i in bricks.indices) bricks[i] = true
+                ballVx = if (Random.nextBoolean()) 0.48f else -0.48f
+                ballVy = -0.68f
+                resetBrickWave(1)
             }
             GAME_SPACE -> {
                 shipX = 0.5f
@@ -365,7 +371,7 @@ open class NothingGameHubView(
                 bullets.clear()
                 lastFireMs = now
                 lastAsteroidSpawnMs = now
-                asteroids.add(Asteroid(0.25f + Random.nextFloat() * 0.5f, 0.10f, 0.055f, 0.28f))
+                asteroids.add(Asteroid(0.25f + Random.nextFloat() * 0.5f, 0.10f, 0f, 0.055f, 0.30f, 1))
             }
         }
         startGameLoop()
@@ -507,6 +513,16 @@ open class NothingGameHubView(
         }
     }
 
+    private fun resetBrickWave(wave: Int) {
+        paddleHalfW = (0.145f - (wave - 1) * 0.014f).coerceAtLeast(0.095f)
+        for (r in 0 until brickRows) {
+            for (c in 0 until brickCols) {
+                val idx = r * brickCols + c
+                bricks[idx] = if (r == 0 || (wave >= 2 && r == 1 && (c + r) % 2 == 0)) 2 else 1
+            }
+        }
+    }
+
     private fun stepBrick(dt: Float) {
         ballX += ballVx * dt
         ballY += ballVy * dt
@@ -523,33 +539,33 @@ open class NothingGameHubView(
         }
         // Paddle bounce
         val paddleY = 0.86f
-        val paddleHalfW = 0.15f
         if (ballVy > 0f && ballY >= paddleY - 0.03f && ballY <= paddleY + 0.04f && abs(ballX - paddleX) <= paddleHalfW + 0.03f) {
             ballY = paddleY - 0.03f
             val offset = ((ballX - paddleX) / paddleHalfW).coerceIn(-1f, 1f)
-            ballVx = (offset * 0.65f).let { if (abs(it) < 0.14f) if (it >= 0) 0.18f else -0.18f else it }
-            ballVy = -abs(ballVy).coerceAtLeast(0.55f)
+            val speedBoost = (1.0f + (brickWave - 1) * 0.08f).coerceAtMost(1.38f)
+            ballVx = (offset * 0.72f * speedBoost).let { if (abs(it) < 0.16f) if (it >= 0) 0.20f else -0.20f else it }
+            ballVy = -(0.68f * speedBoost).coerceAtMost(1.05f)
             HapticHelper.tick(context, this)
         }
         // Brick collisions
-        val topBricks = 0.19f
-        val brickH = 0.075f
+        val topBricks = 0.17f
+        val brickH = 0.068f
         val brickW = 0.86f / brickCols
         var remaining = 0
         for (r in 0 until brickRows) {
             for (c in 0 until brickCols) {
                 val idx = r * brickCols + c
-                if (!bricks[idx]) continue
+                if (bricks[idx] <= 0) continue
                 remaining++
                 val bx0 = 0.07f + c * brickW
                 val bx1 = bx0 + brickW - 0.015f
                 val by0 = topBricks + r * brickH
                 val by1 = by0 + brickH - 0.018f
                 if (ballX in bx0..bx1 && ballY in by0..by1) {
-                    bricks[idx] = false
-                    remaining--
+                    bricks[idx]--
+                    if (bricks[idx] <= 0) remaining--
                     ballVy = -ballVy
-                    score += 1
+                    score += if (bricks[idx] == 1) 1 else 2
                     HapticHelper.tick(context, this)
                     updateBestScore(score)
                     break
@@ -557,9 +573,9 @@ open class NothingGameHubView(
             }
         }
         if (remaining == 0) {
-            // Next wave faster!
-            for (i in bricks.indices) bricks[i] = true
-            ballVy = -abs(ballVy * 1.08f).coerceAtMost(0.95f)
+            brickWave++
+            resetBrickWave(brickWave)
+            ballVy = -abs(ballVy * 1.08f).coerceAtMost(1.05f)
         }
         if (ballY > 0.96f) {
             triggerCrash()
@@ -567,40 +583,57 @@ open class NothingGameHubView(
     }
 
     private fun stepSpace(dt: Float, now: Long) {
-        if (now - lastFireMs >= 280L) {
+        spaceFlameTick = (spaceFlameTick + dt * 24f) % 2f
+        val fireInterval = (260L - score * 2L).coerceAtLeast(165L)
+        if (now - lastFireMs >= fireInterval) {
             lastFireMs = now
-            bullets.add(Bullet(shipX, 0.80f))
+            bullets.add(Bullet(shipX, 0.77f))
         }
-        val spawnInterval = (780L - score * 12L).coerceAtLeast(320L)
+        val spawnInterval = (700L - score * 14L).coerceAtLeast(240L)
         if (now - lastAsteroidSpawnMs >= spawnInterval) {
             lastAsteroidSpawnMs = now
+            val isHeavy = score >= 5 && Random.nextFloat() < 0.30f
+            val vx = if (score >= 3) (Random.nextFloat() - 0.5f) * (0.28f + (score * 0.01f).coerceAtMost(0.25f)) else 0f
             asteroids.add(
                 Asteroid(
                     xFrac = 0.12f + Random.nextFloat() * 0.76f,
                     yFrac = 0.08f,
-                    rFrac = 0.045f + Random.nextFloat() * 0.025f,
-                    speed = 0.25f + (score * 0.008f).coerceAtMost(0.28f)
+                    vxFrac = vx,
+                    rFrac = if (isHeavy) 0.072f else 0.044f + Random.nextFloat() * 0.020f,
+                    speed = (0.28f + (score * 0.010f).coerceAtMost(0.36f)) * if (isHeavy) 0.80f else 1.08f,
+                    hp = if (isHeavy) 2 else 1
                 )
             )
         }
         for (i in bullets.size - 1 downTo 0) {
             val b = bullets[i]
-            b.yFrac -= 1.15f * dt
+            b.yFrac -= 1.25f * dt
             if (b.yFrac < 0.08f) bullets.removeAt(i)
         }
         for (ai in asteroids.size - 1 downTo 0) {
             val a = asteroids[ai]
             a.yFrac += a.speed * dt
+            a.xFrac += a.vxFrac * dt
+            if (a.xFrac < 0.08f || a.xFrac > 0.92f) {
+                a.vxFrac = -a.vxFrac
+                a.xFrac = a.xFrac.coerceIn(0.08f, 0.92f)
+            }
             var destroyed = false
             for (bi in bullets.size - 1 downTo 0) {
                 val b = bullets[bi]
-                if (abs(b.xFrac - a.xFrac) < a.rFrac + 0.03f && abs(b.yFrac - a.yFrac) < a.rFrac + 0.04f) {
+                if (abs(b.xFrac - a.xFrac) < a.rFrac + 0.035f && abs(b.yFrac - a.yFrac) < a.rFrac + 0.045f) {
                     bullets.removeAt(bi)
-                    asteroids.removeAt(ai)
-                    score++
-                    HapticHelper.tick(context, this)
-                    updateBestScore(score)
-                    destroyed = true
+                    a.hp--
+                    if (a.hp <= 0) {
+                        asteroids.removeAt(ai)
+                        score++
+                        HapticHelper.tick(context, this)
+                        updateBestScore(score)
+                        destroyed = true
+                    } else {
+                        a.rFrac *= 0.84f
+                        HapticHelper.tick(context, this)
+                    }
                     break
                 }
             }
@@ -626,6 +659,7 @@ open class NothingGameHubView(
                 lastMoveX = event.x
                 lastMoveY = event.y
                 longPressTriggered = false
+                snakeTurnedInGesture = false
 
                 // Close X button when playing
                 if (isGameActive && !isSwitcherMode && event.x >= width - 38f * d && event.y <= 38f * d) {
@@ -636,8 +670,8 @@ open class NothingGameHubView(
 
                 handler.removeCallbacks(autoSelectRunnable)
                 handler.removeCallbacks(longPressRunnable)
-                if (!isSwitcherMode) {
-                    handler.postDelayed(longPressRunnable, if (isGameActive) 540L else 380L)
+                if (!isGameActive && !isSwitcherMode) {
+                    handler.postDelayed(longPressRunnable, 380L)
                 }
 
                 if (isGameActive && !isSwitcherMode) {
@@ -688,12 +722,13 @@ open class NothingGameHubView(
                         GAME_SNAKE -> {
                             val sdx = event.x - lastMoveX
                             val sdy = event.y - lastMoveY
-                            if (abs(sdx) > 10f * d || abs(sdy) > 10f * d) {
+                            if (abs(sdx) > 8f * d || abs(sdy) > 8f * d) {
                                 if (abs(sdx) > abs(sdy)) {
                                     turnSnakeToward(if (sdx > 0) 1 else -1, 0)
                                 } else {
                                     turnSnakeToward(0, if (sdy > 0) 1 else -1)
                                 }
+                                snakeTurnedInGesture = true
                                 lastMoveX = event.x
                                 lastMoveY = event.y
                             }
@@ -738,13 +773,21 @@ open class NothingGameHubView(
                     return true
                 }
 
-                if (isGameActive && currentGame == GAME_SNAKE && isTap) {
-                    val qdx = event.x - width * 0.5f
-                    val qdy = event.y - height * 0.5f
-                    if (abs(qdx) > abs(qdy)) {
-                        turnSnakeToward(if (qdx > 0) 1 else -1, 0)
+                if (isGameActive && currentGame == GAME_SNAKE && !snakeTurnedInGesture) {
+                    if (!isTap) {
+                        if (abs(dxTotal) > abs(dyTotal)) {
+                            turnSnakeToward(if (dxTotal > 0) 1 else -1, 0)
+                        } else {
+                            turnSnakeToward(0, if (dyTotal > 0) 1 else -1)
+                        }
                     } else {
-                        turnSnakeToward(0, if (qdy > 0) 1 else -1)
+                        val qdx = event.x - width * 0.5f
+                        val qdy = event.y - height * 0.5f
+                        if (abs(qdx) > abs(qdy)) {
+                            turnSnakeToward(if (qdx > 0) 1 else -1, 0)
+                        } else {
+                            turnSnakeToward(0, if (qdy > 0) 1 else -1)
+                        }
                     }
                 }
                 return true
@@ -981,21 +1024,31 @@ open class NothingGameHubView(
     }
 
     private fun drawBrick(canvas: Canvas, w: Float, h: Float, d: Float, minDim: Float, accent: Int) {
-        val topBricks = 0.19f * h
-        val brickH = 0.075f * h
+        val topBricks = 0.17f * h
+        val brickH = 0.068f * h
         val brickW = (0.86f * w) / brickCols
         for (r in 0 until brickRows) {
             for (c in 0 until brickCols) {
-                if (!bricks[r * brickCols + c]) continue
+                val hp = bricks[r * brickCols + c]
+                if (hp <= 0) continue
                 val bx0 = 0.07f * w + c * brickW
                 val bx1 = bx0 + brickW - 0.015f * w
                 val by0 = topBricks + r * brickH
                 val by1 = by0 + brickH - 0.018f * h
-                fillPaint.color = if (r == 0) accent else if (aodMode) 0x99FFFFFF.toInt() else 0xFFD8D8E0.toInt()
+                fillPaint.color = when {
+                    hp >= 2 -> accent
+                    r == 0 -> accent
+                    aodMode -> 0x99FFFFFF.toInt()
+                    else -> 0xFFD8D8E0.toInt()
+                }
                 canvas.drawRoundRect(bx0, by0, bx1, by1, 3f * d, 3f * d, fillPaint)
+                if (hp >= 2) {
+                    fillPaint.color = Color.WHITE
+                    canvas.drawCircle((bx0 + bx1) * 0.5f, (by0 + by1) * 0.5f, 1.8f * d, fillPaint)
+                }
             }
         }
-        val pw = 0.28f * w
+        val pw = (paddleHalfW * 2f) * w
         val px = paddleX * w
         val py = 0.86f * h
         fillPaint.color = Color.WHITE
@@ -1006,22 +1059,38 @@ open class NothingGameHubView(
     }
 
     private fun drawSpace(canvas: Canvas, w: Float, h: Float, d: Float, minDim: Float, accent: Int) {
-        fillPaint.color = if (aodMode) 0xAAFFFFFF.toInt() else 0xFFDCDCE2.toInt()
         for (i in 0 until asteroids.size) {
             val a = asteroids[i]
-            canvas.drawCircle(a.xFrac * w, a.yFrac * h, a.rFrac * minDim, fillPaint)
+            val ax = a.xFrac * w
+            val ay = a.yFrac * h
+            val ar = a.rFrac * minDim
+            fillPaint.color = if (a.hp >= 2) accent else if (aodMode) 0xAAFFFFFF.toInt() else 0xFFDCDCE2.toInt()
+            canvas.drawCircle(ax, ay, ar, fillPaint)
+            if (a.hp >= 2) {
+                fillPaint.color = Color.WHITE
+                canvas.drawCircle(ax, ay, ar * 0.40f, fillPaint)
+            }
         }
         fillPaint.color = accent
         for (i in 0 until bullets.size) {
             val b = bullets[i]
-            canvas.drawCircle(b.xFrac * w, b.yFrac * h, 2.6f * d, fillPaint)
+            canvas.drawRoundRect(b.xFrac * w - 1.4f * d, b.yFrac * h - 4f * d, b.xFrac * w + 1.4f * d, b.yFrac * h + 2f * d, 1.4f * d, 1.4f * d, fillPaint)
         }
+        // Rocket ship + animated fire exhaust cones
         val sx = shipX * w
         val sy = h * 0.85f
-        val sr = (minDim * 0.055f).coerceIn(5f * d, 9f * d)
-        fillPaint.color = Color.WHITE
-        canvas.drawCircle(sx, sy, sr, fillPaint)
+        val sr = (minDim * 0.068f).coerceIn(6f * d, 11f * d)
+        val flameLen = sr * (if (spaceFlameTick < 1f) 1.15f else 0.75f)
+        // Fire cones below thrusters
         fillPaint.color = accent
-        canvas.drawCircle(sx, sy - sr * 1.15f, sr * 0.45f, fillPaint)
+        canvas.drawRoundRect(sx - sr * 0.24f, sy + sr * 0.45f, sx + sr * 0.24f, sy + sr * 0.45f + flameLen, 2f * d, 2f * d, fillPaint)
+        fillPaint.color = 0xFFFFB347.toInt()
+        canvas.drawCircle(sx, sy + sr * 0.65f, sr * 0.22f, fillPaint)
+        // Rocket body + nose cone + fins
+        fillPaint.color = Color.WHITE
+        canvas.drawRoundRect(sx - sr * 0.34f, sy - sr * 0.75f, sx + sr * 0.34f, sy + sr * 0.50f, sr * 0.26f, sr * 0.26f, fillPaint)
+        canvas.drawRoundRect(sx - sr * 0.68f, sy + sr * 0.05f, sx + sr * 0.68f, sy + sr * 0.45f, 2f * d, 2f * d, fillPaint)
+        fillPaint.color = accent
+        canvas.drawCircle(sx, sy - sr * 0.80f, sr * 0.26f, fillPaint)
     }
 }
