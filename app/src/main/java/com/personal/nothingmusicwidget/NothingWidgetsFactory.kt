@@ -984,25 +984,24 @@ object NothingWidgetsFactory {
             val botY = h - dotR - 5f * d
             val leftX = dotR + 6f * d
             val rightX = w - dotR - 6f * d
-            val topMidY = topY + (cy - topY) * 0.56f
-            val botMidY = cy + (botY - cy) * 0.44f
+            val midY = topY + (botY - topY) * 0.44f
 
-            // 6 dots on a 4-sided pastry/diamond-triangle frame (top, left, right, bottom)
+            // 6-dot triangle with 3 horizontal dots along the bottom
             val dotXs = floatArrayOf(
                 cx,
+                cx + (rightX - cx) * 0.56f,
                 rightX,
-                cx + (rightX - cx) * 0.72f,
                 cx,
-                cx - (cx - leftX) * 0.72f,
-                leftX
+                leftX,
+                cx - (cx - leftX) * 0.56f
             )
             val dotYs = floatArrayOf(
                 topY,
-                topMidY,
-                botMidY,
+                midY,
                 botY,
-                botMidY,
-                topMidY
+                botY,
+                botY,
+                midY
             )
 
             val hMod = ((hour12 % 12) + 12) % 12

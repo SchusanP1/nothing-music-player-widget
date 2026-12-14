@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 4710955
-# pg_map_hash: SHA-256 4710955a6cd4002f6a5137ad9d35ace7ee9f0e6e76223f8692a7484a26da7379
+# pg_map_id: ba6ffdb
+# pg_map_hash: SHA-256 ba6ffdb994c19bef5a48f2ce5c85b2b40f8bff2d95e1f3ce5afdc2f488b98ccc
 android.support.v4.app.RemoteActionCompatParcelizer -> android.support.v4.app.RemoteActionCompatParcelizer:
 # {"id":"sourceFile","fileName":"RemoteActionCompatParcelizer.java"}
     0:3:void <init>():8:8 -> <init>
@@ -85011,8 +85011,8 @@ com.google.android.material.sidesheet.SideSheetBehavior$$ExternalSyntheticLambda
     41:68:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMonthCalendarWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMonthCalendarWidget$root$1,int):774:774 -> run
     69:88:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1,int):266:266 -> run
     89:116:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1,int):267:267 -> run
-    117:136:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1,int):1091:1091 -> run
-    137:164:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1,int):1092:1092 -> run
+    117:136:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1,int):1090:1090 -> run
+    137:164:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1,int):1091:1091 -> run
     165:184:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1,int):391:391 -> run
     185:212:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1,int):392:392 -> run
     213:224:void com.google.android.material.sidesheet.SideSheetBehavior.lambda$setState$0(int):651:651 -> run
@@ -96908,14 +96908,14 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     203:216:void applyClockThemeUi(java.util.Date):2673:2673 -> applyClockThemeUi
     217:222:void applyClockThemeUi(java.util.Date):2674:2674 -> applyClockThemeUi
     223:224:void applyClockThemeUi(java.util.Date):2675:2675 -> applyClockThemeUi
-    225:231:void buildPortraitLayout():1121:1121 -> applyClockThemeUi
-    225:231:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateDayProgressWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.view.View,java.util.Date,boolean,boolean,int,int,java.lang.Object):1121 -> applyClockThemeUi
+    225:231:void buildPortraitLayout():1120:1120 -> applyClockThemeUi
+    225:231:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateDayProgressWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.view.View,java.util.Date,boolean,boolean,int,int,java.lang.Object):1120 -> applyClockThemeUi
     225:231:void applyClockThemeUi(java.util.Date):2675 -> applyClockThemeUi
     232:245:void applyClockThemeUi(java.util.Date):2677:2677 -> applyClockThemeUi
     246:251:void applyClockThemeUi(java.util.Date):2678:2678 -> applyClockThemeUi
     252:253:void applyClockThemeUi(java.util.Date):2679:2679 -> applyClockThemeUi
-    254:260:void buildPortraitLayout():1235:1235 -> applyClockThemeUi
-    254:260:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateBatteryRingWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.content.Context,android.view.View,boolean,boolean,int,int,java.lang.Object):1235 -> applyClockThemeUi
+    254:260:void buildPortraitLayout():1234:1234 -> applyClockThemeUi
+    254:260:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateBatteryRingWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.content.Context,android.view.View,boolean,boolean,int,int,java.lang.Object):1234 -> applyClockThemeUi
     254:260:void applyClockThemeUi(java.util.Date):2679 -> applyClockThemeUi
     261:274:void applyClockThemeUi(java.util.Date):2681:2681 -> applyClockThemeUi
     275:280:void applyClockThemeUi(java.util.Date):2682:2682 -> applyClockThemeUi
@@ -99523,9 +99523,9 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
     28:52:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda45.run():0 -> run
     53:81:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildScreenTimeWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildScreenTimeWidget$root$1,int,android.content.Context):589:589 -> run
     53:81:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda45.run():0 -> run
-    82:106:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1,int,android.content.Context):1166:1166 -> run
+    82:106:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1,int,android.content.Context):1165:1165 -> run
     82:106:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda45.run():0 -> run
-    107:135:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1,int,android.content.Context):1167:1167 -> run
+    107:135:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged$lambda$0(com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1,int,android.content.Context):1166:1166 -> run
     107:135:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda45.run():0 -> run
     136:145:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda45.run():0:0 -> run
     146:175:void com.personal.nothingmusicwidget.NothingWidgetsFactory.queryTodayScreenTimeMinutesAsync$lambda$3(int,kotlin.jvm.functions.Function1,android.content.Context):102:102 -> run
@@ -100225,9 +100225,9 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$buildLandscapeLayout$ou
     68:72:boolean F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1.onInterceptTouchEvent(android.view.MotionEvent):0 -> onInterceptTouchEvent
     73:79:boolean onInterceptTouchEvent(android.view.MotionEvent):551:551 -> onInterceptTouchEvent
     73:79:boolean F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1.onInterceptTouchEvent(android.view.MotionEvent):0 -> onInterceptTouchEvent
-    9:14:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged(int,int,int,int):1163:1163 -> onSizeChanged
-    15:34:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged(int,int,int,int):1164:1164 -> onSizeChanged
-    35:47:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged(int,int,int,int):1165:1165 -> onSizeChanged
+    9:14:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged(int,int,int,int):1162:1162 -> onSizeChanged
+    15:34:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged(int,int,int,int):1163:1163 -> onSizeChanged
+    35:47:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildBatteryRingWidget$root$1.onSizeChanged(int,int,int,int):1164:1164 -> onSizeChanged
     15:36:boolean com.personal.nothingmusicwidget.LockScreenPlayerActivity$buildPortraitLayout$swipeFrame$1.onTouchEvent(android.view.MotionEvent):1310:1310 -> onTouchEvent
     15:36:boolean F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1.onTouchEvent(android.view.MotionEvent):0 -> onTouchEvent
       # {"id":"com.android.tools.r8.synthesized"}
@@ -100708,15 +100708,14 @@ com.personal.nothingmusicwidget.LockScreenPreviewActivity -> com.personal.nothin
     199:202:void renderClockPreview():2478:2478 -> C
     203:206:void renderClockPreview():2479:2479 -> C
     207:219:void renderClockPreview():2480:2480 -> C
-    220:222:void buildStudioHud(android.widget.FrameLayout):1121:1121 -> C
-    220:222:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateDayProgressWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.view.View,java.util.Date,boolean,boolean,int,int,java.lang.Object):1121 -> C
+    220:222:void buildStudioHud(android.widget.FrameLayout):1120:1120 -> C
+    220:222:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateDayProgressWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.view.View,java.util.Date,boolean,boolean,int,int,java.lang.Object):1120 -> C
     220:222:void renderClockPreview():2479 -> C
     223:230:void renderClockPreview():2483:2483 -> C
     231:234:void renderClockPreview():2484:2484 -> C
     235:238:void renderClockPreview():2485:2485 -> C
     239:251:void renderClockPreview():2486:2486 -> C
-    252:254:void buildStudioHud(android.widget.FrameLayout):1235:1235 -> C
-    252:254:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateBatteryRingWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.content.Context,android.view.View,boolean,boolean,int,int,java.lang.Object):1235 -> C
+    252:254:void com.personal.nothingmusicwidget.NothingWidgetsFactory.updateBatteryRingWidget$default(com.personal.nothingmusicwidget.NothingWidgetsFactory,android.content.Context,android.view.View,boolean,boolean,int,int,java.lang.Object):1234:1234 -> C
     252:254:void renderClockPreview():2485 -> C
     255:262:void renderClockPreview():2489:2489 -> C
     263:268:void renderClockPreview():2490:2490 -> C
@@ -105753,9 +105752,9 @@ com.personal.nothingmusicwidget.LockScreenPreviewActivity$buildWidgetSlotContain
     45:50:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1.onSizeChanged(int,int,int,int):263:263 -> onSizeChanged
     51:70:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1.onSizeChanged(int,int,int,int):264:264 -> onSizeChanged
     71:80:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildMiniClockWidget$root$1.onSizeChanged(int,int,int,int):265:265 -> onSizeChanged
-    81:86:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged(int,int,int,int):1088:1088 -> onSizeChanged
-    87:106:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged(int,int,int,int):1089:1089 -> onSizeChanged
-    107:116:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged(int,int,int,int):1090:1090 -> onSizeChanged
+    81:86:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged(int,int,int,int):1087:1087 -> onSizeChanged
+    87:106:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged(int,int,int,int):1088:1088 -> onSizeChanged
+    107:116:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.onSizeChanged(int,int,int,int):1089:1089 -> onSizeChanged
     117:122:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1.onSizeChanged(int,int,int,int):388:388 -> onSizeChanged
     123:142:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1.onSizeChanged(int,int,int,int):389:389 -> onSizeChanged
     143:153:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildCalendarWidget$root$1.onSizeChanged(int,int,int,int):390:390 -> onSizeChanged
@@ -109599,93 +109598,93 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory -> F0.t1:
     0:6:void <clinit>():45:45 -> <clinit>
     7:8:void <clinit>():47:47 -> <clinit>
     9:11:void <clinit>():49:49 -> <clinit>
-    0:9:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1158:1158 -> a
+    0:9:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1157:1157 -> a
     0:9:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Le/j;)LF0/T;"}
-    10:15:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1161:1161 -> a
+    10:15:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1160:1160 -> a
     10:15:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    16:21:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1171:1171 -> a
+    16:21:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1170:1170 -> a
     16:21:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    22:42:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1172:1172 -> a
+    22:42:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1171:1171 -> a
     22:42:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    43:59:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1173:1173 -> a
+    43:59:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1172:1172 -> a
     43:59:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    60:62:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1174:1174 -> a
+    60:62:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1173:1173 -> a
     60:62:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    63:80:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1175:1175 -> a
+    63:80:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1174:1174 -> a
     63:80:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    81:88:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1180:1180 -> a
+    81:88:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1179:1179 -> a
     81:88:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    89:90:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1181:1181 -> a
+    89:90:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1180:1180 -> a
     89:90:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    91:93:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1175:1175 -> a
+    91:93:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1174:1174 -> a
     91:93:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    94:98:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1185:1185 -> a
+    94:98:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1184:1184 -> a
     94:98:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    99:103:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1186:1186 -> a
+    99:103:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1185:1185 -> a
     99:103:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    104:106:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1187:1187 -> a
+    104:106:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1186:1186 -> a
     104:106:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    107:114:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1188:1188 -> a
+    107:114:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1187:1187 -> a
     107:114:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    115:119:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1193:1193 -> a
+    115:119:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1192:1192 -> a
     115:119:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    120:124:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1194:1194 -> a
+    120:124:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1193:1193 -> a
     120:124:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    125:129:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1195:1195 -> a
+    125:129:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1194:1194 -> a
     125:129:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
     130:132:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0:0 -> a
-    133:135:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1198:1198 -> a
+    133:135:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1197:1197 -> a
     133:135:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    136:140:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1200:1200 -> a
+    136:140:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1199:1199 -> a
     136:140:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    141:147:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1201:1201 -> a
+    141:147:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1200:1200 -> a
     141:147:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    148:150:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1202:1202 -> a
+    148:150:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1201:1201 -> a
     148:150:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    151:153:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1203:1203 -> a
+    151:153:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1202:1202 -> a
     151:153:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    154:158:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1205:1205 -> a
+    154:158:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1204:1204 -> a
     154:158:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    159:161:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1206:1206 -> a
+    159:161:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1205:1205 -> a
     159:161:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    162:164:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1207:1207 -> a
+    162:164:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1206:1206 -> a
     162:164:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    165:174:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1208:1208 -> a
+    165:174:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1207:1207 -> a
     165:174:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    175:176:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1211:1211 -> a
+    175:176:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1210:1210 -> a
     175:176:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    177:179:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1208:1208 -> a
+    177:179:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1207:1207 -> a
     177:179:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    180:187:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1213:1213 -> a
+    180:187:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1212:1212 -> a
     180:187:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
     188:190:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0:0 -> a
-    191:193:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1217:1217 -> a
+    191:193:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1216:1216 -> a
     191:193:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    194:202:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1218:1218 -> a
+    194:202:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1217:1217 -> a
     194:202:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    203:204:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1221:1221 -> a
+    203:204:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1220:1220 -> a
     203:204:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    205:207:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1218:1218 -> a
+    205:207:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1217:1217 -> a
     205:207:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    208:210:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1223:1223 -> a
+    208:210:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1222:1222 -> a
     208:210:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    211:213:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1224:1224 -> a
+    211:213:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1223:1223 -> a
     211:213:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    214:216:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1225:1225 -> a
+    214:216:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1224:1224 -> a
     214:216:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    217:219:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1226:1226 -> a
+    217:219:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1225:1225 -> a
     217:219:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    220:225:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1227:1227 -> a
+    220:225:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1226:1226 -> a
     220:225:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    226:231:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1228:1228 -> a
+    226:231:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1227:1227 -> a
     226:231:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    232:237:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1229:1229 -> a
+    232:237:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1228:1228 -> a
     232:237:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    238:243:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1230:1230 -> a
+    238:243:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1229:1229 -> a
     238:243:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
-    244:247:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1231:1231 -> a
+    244:247:android.widget.FrameLayout buildBatteryRingWidget(android.content.Context):1230:1230 -> a
     244:247:F0.LockScreenPlayerActivity$buildLandscapeLayout$outer$1 F0.NothingWidgetsFactory.buildBatteryRingWidget(e.AppCompatActivity):0 -> a
     0:9:android.widget.FrameLayout buildCalendarWidget(android.content.Context):383:383 -> b
     0:9:F0.LockScreenPreviewActivity$buildWidgetSlotContainer$wrapper$1 F0.NothingWidgetsFactory.buildCalendarWidget(e.AppCompatActivity):0 -> b
@@ -109763,23 +109762,23 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory -> F0.t1:
     201:206:F0.LockScreenPreviewActivity$buildWidgetSlotContainer$wrapper$1 F0.NothingWidgetsFactory.buildCalendarWidget(e.AppCompatActivity):0 -> b
     207:210:android.widget.FrameLayout buildCalendarWidget(android.content.Context):444:444 -> b
     207:210:F0.LockScreenPreviewActivity$buildWidgetSlotContainer$wrapper$1 F0.NothingWidgetsFactory.buildCalendarWidget(e.AppCompatActivity):0 -> b
-    0:9:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1083:1083 -> c
+    0:9:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1082:1082 -> c
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Le/j;)LF0/E0;"}
-    10:12:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1086:1086 -> c
-    13:15:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.<init>(android.content.Context):1086:1086 -> c
-    13:15:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1086 -> c
-    16:21:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1096:1096 -> c
-    22:42:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1097:1097 -> c
-    43:54:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1098:1098 -> c
-    55:57:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1099:1099 -> c
-    58:75:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1100:1100 -> c
-    76:83:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1105:1105 -> c
-    84:85:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1106:1106 -> c
-    86:88:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1100:1100 -> c
-    89:93:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1110:1110 -> c
-    94:101:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1111:1111 -> c
-    102:107:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1116:1116 -> c
-    108:111:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1117:1117 -> c
+    10:12:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1085:1085 -> c
+    13:15:void com.personal.nothingmusicwidget.NothingWidgetsFactory$buildDayProgressWidget$root$1.<init>(android.content.Context):1085:1085 -> c
+    13:15:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1085 -> c
+    16:21:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1095:1095 -> c
+    22:42:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1096:1096 -> c
+    43:54:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1097:1097 -> c
+    55:57:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1098:1098 -> c
+    58:75:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1099:1099 -> c
+    76:83:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1104:1104 -> c
+    84:85:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1105:1105 -> c
+    86:88:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1099:1099 -> c
+    89:93:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1109:1109 -> c
+    94:101:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1110:1110 -> c
+    102:107:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1115:1115 -> c
+    108:111:android.widget.FrameLayout buildDayProgressWidget(android.content.Context):1116:1116 -> c
     0:9:android.widget.FrameLayout buildMiniClockWidget(android.content.Context):258:258 -> d
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Le/j;)LF0/E0;"}
     10:12:android.widget.FrameLayout buildMiniClockWidget(android.content.Context):261:261 -> d
@@ -109989,110 +109988,110 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory -> F0.t1:
     40:47:void queryTodayScreenTimeMinutesAsync$lambda$3$lambda$2$syncUnlockedState(kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$LongRef,long,kotlin.jvm.internal.Ref$LongRef,long):133:133 -> i
     48:55:void queryTodayScreenTimeMinutesAsync$lambda$3$lambda$2$syncUnlockedState(kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$LongRef,long,kotlin.jvm.internal.Ref$LongRef,long):135:135 -> i
     56:58:void queryTodayScreenTimeMinutesAsync$lambda$3$lambda$2$syncUnlockedState(kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$BooleanRef,kotlin.jvm.internal.Ref$LongRef,long,kotlin.jvm.internal.Ref$LongRef,long):137:137 -> i
-    13:25:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1242:1242 -> j
+    13:25:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1241:1241 -> j
     13:25:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
       # {"id":"com.android.tools.r8.synthesized"}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Le/j;Landroid/view/View;ZZI)V"}
-    26:45:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1244:1244 -> j
+    26:45:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1243:1243 -> j
     26:45:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    46:64:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1245:1245 -> j
+    46:64:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1244:1244 -> j
     46:64:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    65:83:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1246:1246 -> j
+    65:83:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1245:1245 -> j
     65:83:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    84:99:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1247:1247 -> j
+    84:99:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1246:1246 -> j
     84:99:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    100:114:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1249:1249 -> j
+    100:114:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1248:1248 -> j
     100:114:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    115:127:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1250:1250 -> j
+    115:127:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1249:1249 -> j
     115:127:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
     128:133:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> j
-    128:133:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1250 -> j
+    128:133:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1249 -> j
     128:133:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
     134:138:boolean kotlin.Result.isFailure-impl(java.lang.Object):38:38 -> j
-    134:138:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1250 -> j
+    134:138:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1249 -> j
     134:138:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    139:143:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1250:1250 -> j
+    139:143:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1249:1249 -> j
     139:143:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    144:155:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1251:1251 -> j
+    144:155:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1250:1250 -> j
     144:155:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    156:176:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1252:1252 -> j
+    156:176:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1251:1251 -> j
     156:176:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    177:184:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1253:1253 -> j
+    177:184:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1252:1252 -> j
     177:184:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    185:197:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1254:1254 -> j
+    185:197:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1253:1253 -> j
     185:197:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    198:225:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1255:1255 -> j
+    198:225:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1254:1254 -> j
     198:225:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    226:231:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1260:1260 -> j
+    226:231:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1259:1259 -> j
     226:231:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    232:234:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1258:1258 -> j
+    232:234:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1257:1257 -> j
     232:234:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    235:236:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1259:1259 -> j
+    235:236:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1258:1258 -> j
     235:236:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    237:292:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1263:1263 -> j
+    237:292:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1262:1262 -> j
     237:292:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    293:344:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1264:1264 -> j
+    293:344:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1263:1263 -> j
     293:344:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    345:393:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1266:1266 -> j
+    345:393:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1265:1265 -> j
     345:393:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    394:404:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1267:1267 -> j
+    394:404:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1266:1266 -> j
     394:404:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    405:407:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1268:1268 -> j
+    405:407:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1267:1267 -> j
     405:407:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    408:417:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1269:1269 -> j
+    408:417:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1268:1268 -> j
     408:417:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    418:434:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1270:1270 -> j
+    418:434:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1269:1269 -> j
     418:434:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    435:441:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1272:1272 -> j
+    435:441:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1271:1271 -> j
     435:441:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    442:483:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1273:1273 -> j
+    442:483:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1272:1272 -> j
     442:483:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    484:498:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1282:1282 -> j
+    484:498:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1281:1281 -> j
     484:498:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    499:506:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1283:1283 -> j
+    499:506:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1282:1282 -> j
     499:506:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    507:545:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1285:1285 -> j
+    507:545:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1284:1284 -> j
     507:545:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    546:556:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1286:1286 -> j
+    546:556:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1285:1285 -> j
     546:556:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    557:576:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1287:1287 -> j
+    557:576:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1286:1286 -> j
     557:576:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    577:579:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1290:1290 -> j
+    577:579:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1289:1289 -> j
     577:579:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    580:591:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1291:1291 -> j
+    580:591:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1290:1290 -> j
     580:591:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    592:602:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1292:1292 -> j
+    592:602:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1291:1291 -> j
     592:602:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    603:630:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1293:1293 -> j
+    603:630:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1292:1292 -> j
     603:630:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    631:635:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1296:1296 -> j
+    631:635:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1295:1295 -> j
     631:635:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    636:651:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1298:1298 -> j
+    636:651:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1297:1297 -> j
     636:651:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    652:668:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1300:1300 -> j
+    652:668:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1299:1299 -> j
     652:668:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    669:683:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1301:1301 -> j
+    669:683:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1300:1300 -> j
     669:683:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    684:689:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1304:1304 -> j
+    684:689:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1303:1303 -> j
     684:689:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
     690:696:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0:0 -> j
-    697:710:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1308:1308 -> j
+    697:710:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1307:1307 -> j
     697:710:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    711:725:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1309:1309 -> j
+    711:725:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1308:1308 -> j
     711:725:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    726:728:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1311:1311 -> j
+    726:728:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1310:1310 -> j
     726:728:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    729:731:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1305:1305 -> j
+    729:731:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1304:1304 -> j
     729:731:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    732:740:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1314:1314 -> j
+    732:740:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1313:1313 -> j
     732:740:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    741:743:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1315:1315 -> j
+    741:743:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1314:1314 -> j
     741:743:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    744:746:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1316:1316 -> j
+    744:746:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1315:1315 -> j
     744:746:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    747:749:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1314:1314 -> j
+    747:749:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1313:1313 -> j
     747:749:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
-    750:758:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1304:1304 -> j
+    750:758:void updateBatteryRingWidget(android.content.Context,android.view.View,boolean,boolean,int):1303:1303 -> j
     750:758:void F0.NothingWidgetsFactory.updateBatteryRingWidget(e.AppCompatActivity,android.view.View,boolean,boolean,int):0 -> j
     18:30:void updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):455:455 -> k
     18:30:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
@@ -110153,7 +110152,7 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory -> F0.t1:
     479:506:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
     507:515:void updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):502:502 -> k
     507:515:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
-    516:524:void updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):1326:1326 -> k
+    516:524:void updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):1325:1325 -> k
     516:524:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
     525:533:void updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):505:505 -> k
     525:533:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
@@ -110182,35 +110181,35 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory -> F0.t1:
     605:620:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
     621:630:void updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):505:505 -> k
     621:630:void F0.NothingWidgetsFactory.updateCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> k
-    10:22:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1128:1128 -> l
-    23:38:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1130:1130 -> l
-    39:87:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1131:1131 -> l
-    88:136:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1132:1132 -> l
-    137:145:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1134:1134 -> l
-    146:165:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1135:1135 -> l
-    166:169:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1137:1137 -> l
-    170:173:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1138:1138 -> l
-    174:175:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1139:1139 -> l
-    176:204:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1140:1140 -> l
-    205:259:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1142:1142 -> l
-    260:270:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1143:1143 -> l
-    271:273:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1144:1144 -> l
-    274:283:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1145:1145 -> l
-    284:300:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1146:1146 -> l
-    301:307:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1148:1148 -> l
+    10:22:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1127:1127 -> l
+    23:38:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1129:1129 -> l
+    39:87:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1130:1130 -> l
+    88:136:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1131:1131 -> l
+    137:145:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1133:1133 -> l
+    146:165:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1134:1134 -> l
+    166:169:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1136:1136 -> l
+    170:173:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1137:1137 -> l
+    174:175:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1138:1138 -> l
+    176:204:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1139:1139 -> l
+    205:259:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1141:1141 -> l
+    260:270:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1142:1142 -> l
+    271:273:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1143:1143 -> l
+    274:283:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1144:1144 -> l
+    284:300:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1145:1145 -> l
+    301:307:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1147:1147 -> l
     308:309:void com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView.setHour12(int):951:951 -> l
-    308:309:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1149 -> l
+    308:309:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1148 -> l
     310:311:void com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView.setMinute(int):952:952 -> l
-    310:311:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1150 -> l
+    310:311:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1149 -> l
     312:316:void com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView.setRemHoursText(java.lang.String):0:0 -> l
-    312:316:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1151 -> l
+    312:316:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1150 -> l
     317:318:void com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView.setRemHoursText(java.lang.String):953:953 -> l
-    317:318:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1151 -> l
+    317:318:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1150 -> l
     319:320:void com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView.setAodMode(boolean):954:954 -> l
-    319:320:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1152 -> l
+    319:320:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1151 -> l
     321:322:void com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView.setAccentColor(int):955:955 -> l
-    321:322:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1153 -> l
-    323:326:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1154:1154 -> l
+    321:322:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1152 -> l
+    323:326:void updateDayProgressWidget(android.view.View,java.util.Date,boolean,boolean,int):1153:1153 -> l
     18:30:void updateMiniClockWidget(android.view.View,java.util.Date,boolean,boolean,int):330:330 -> m
     31:50:void updateMiniClockWidget(android.view.View,java.util.Date,boolean,boolean,int):332:332 -> m
     51:65:void updateMiniClockWidget(android.view.View,java.util.Date,boolean,boolean,int):333:333 -> m
@@ -110304,7 +110303,7 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory -> F0.t1:
     447:456:void F0.NothingWidgetsFactory.updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> n
     457:477:void updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):889:889 -> n
     457:477:void F0.NothingWidgetsFactory.updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> n
-    478:479:void updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):1328:1328 -> n
+    478:479:void updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):1327:1327 -> n
     478:479:void F0.NothingWidgetsFactory.updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> n
     480:488:void updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):891:891 -> n
     480:488:void F0.NothingWidgetsFactory.updateMonthCalendarWidget(android.view.View,java.util.Date,boolean,boolean,int):0 -> n
@@ -110557,39 +110556,38 @@ com.personal.nothingmusicwidget.NothingWidgetsFactory$DayProgressTriangleView ->
     69:71:void <init>(android.content.Context):965:965 -> <init>
     72:73:void <init>(android.content.Context):963:963 -> <init>
     74:81:void <init>(android.content.Context):967:967 -> <init>
-    9:11:void onDraw(android.graphics.Canvas):970:970 -> onDraw
-    12:16:void onDraw(android.graphics.Canvas):971:971 -> onDraw
-    17:32:void onDraw(android.graphics.Canvas):972:972 -> onDraw
-    33:42:void onDraw(android.graphics.Canvas):974:974 -> onDraw
-    43:46:void onDraw(android.graphics.Canvas):975:975 -> onDraw
-    47:62:void onDraw(android.graphics.Canvas):976:976 -> onDraw
-    63:84:void onDraw(android.graphics.Canvas):978:978 -> onDraw
-    85:113:void onDraw(android.graphics.Canvas):980:980 -> onDraw
+    11:13:void onDraw(android.graphics.Canvas):970:970 -> onDraw
+    14:18:void onDraw(android.graphics.Canvas):971:971 -> onDraw
+    19:34:void onDraw(android.graphics.Canvas):972:972 -> onDraw
+    35:44:void onDraw(android.graphics.Canvas):974:974 -> onDraw
+    45:48:void onDraw(android.graphics.Canvas):975:975 -> onDraw
+    49:64:void onDraw(android.graphics.Canvas):976:976 -> onDraw
+    65:86:void onDraw(android.graphics.Canvas):978:978 -> onDraw
+    87:113:void onDraw(android.graphics.Canvas):980:980 -> onDraw
     114:120:void onDraw(android.graphics.Canvas):987:987 -> onDraw
-    121:127:void onDraw(android.graphics.Canvas):988:988 -> onDraw
-    128:142:void onDraw(android.graphics.Canvas):994:994 -> onDraw
-    143:166:void onDraw(android.graphics.Canvas):997:997 -> onDraw
-    167:181:void onDraw(android.graphics.Canvas):1005:1005 -> onDraw
-    182:189:void onDraw(android.graphics.Canvas):1008:1008 -> onDraw
-    190:203:void onDraw(android.graphics.Canvas):1009:1009 -> onDraw
-    204:257:void onDraw(android.graphics.Canvas):1012:1012 -> onDraw
-    258:261:void onDraw(android.graphics.Canvas):1049:1049 -> onDraw
-    262:265:void onDraw(android.graphics.Canvas):1050:1050 -> onDraw
-    266:286:void onDraw(android.graphics.Canvas):1051:1051 -> onDraw
-    287:295:void onDraw(android.graphics.Canvas):1053:1053 -> onDraw
-    296:298:void onDraw(android.graphics.Canvas):1054:1054 -> onDraw
-    299:301:void onDraw(android.graphics.Canvas):1055:1055 -> onDraw
-    302:315:void onDraw(android.graphics.Canvas):1057:1057 -> onDraw
-    316:325:void onDraw(android.graphics.Canvas):1058:1058 -> onDraw
-    326:343:void onDraw(android.graphics.Canvas):1061:1061 -> onDraw
-    344:382:void onDraw(android.graphics.Canvas):1063:1063 -> onDraw
-    383:431:void onDraw(android.graphics.Canvas):1065:1065 -> onDraw
-    432:460:void onDraw(android.graphics.Canvas):1072:1072 -> onDraw
-    461:467:void onDraw(android.graphics.Canvas):1073:1073 -> onDraw
-    468:472:void onDraw(android.graphics.Canvas):1074:1074 -> onDraw
-    473:497:void onDraw(android.graphics.Canvas):1076:1076 -> onDraw
-    498:504:void onDraw(android.graphics.Canvas):1077:1077 -> onDraw
-    505:519:void onDraw(android.graphics.Canvas):1078:1078 -> onDraw
+    121:132:void onDraw(android.graphics.Canvas):992:992 -> onDraw
+    133:154:void onDraw(android.graphics.Canvas):996:996 -> onDraw
+    155:169:void onDraw(android.graphics.Canvas):1004:1004 -> onDraw
+    170:177:void onDraw(android.graphics.Canvas):1007:1007 -> onDraw
+    178:190:void onDraw(android.graphics.Canvas):1008:1008 -> onDraw
+    191:243:void onDraw(android.graphics.Canvas):1011:1011 -> onDraw
+    244:247:void onDraw(android.graphics.Canvas):1048:1048 -> onDraw
+    248:251:void onDraw(android.graphics.Canvas):1049:1049 -> onDraw
+    252:272:void onDraw(android.graphics.Canvas):1050:1050 -> onDraw
+    273:281:void onDraw(android.graphics.Canvas):1052:1052 -> onDraw
+    282:284:void onDraw(android.graphics.Canvas):1053:1053 -> onDraw
+    285:287:void onDraw(android.graphics.Canvas):1054:1054 -> onDraw
+    288:301:void onDraw(android.graphics.Canvas):1056:1056 -> onDraw
+    302:311:void onDraw(android.graphics.Canvas):1057:1057 -> onDraw
+    312:329:void onDraw(android.graphics.Canvas):1060:1060 -> onDraw
+    330:361:void onDraw(android.graphics.Canvas):1062:1062 -> onDraw
+    362:386:void onDraw(android.graphics.Canvas):1064:1064 -> onDraw
+    387:415:void onDraw(android.graphics.Canvas):1071:1071 -> onDraw
+    416:422:void onDraw(android.graphics.Canvas):1072:1072 -> onDraw
+    423:427:void onDraw(android.graphics.Canvas):1073:1073 -> onDraw
+    428:450:void onDraw(android.graphics.Canvas):1075:1075 -> onDraw
+    451:457:void onDraw(android.graphics.Canvas):1076:1076 -> onDraw
+    458:472:void onDraw(android.graphics.Canvas):1077:1077 -> onDraw
 com.personal.nothingmusicwidget.NothingWidgetsFactory$buildScreenTimeWidget$root$1 -> F0.s1:
 # {"id":"sourceFile","fileName":"NothingWidgetsFactory.kt"}
     com.personal.nothingmusicwidget.NothingWidgetsFactory$buildScreenTimeWidget$root$1$autoRefreshRunnable$1 autoRefreshRunnable -> a
