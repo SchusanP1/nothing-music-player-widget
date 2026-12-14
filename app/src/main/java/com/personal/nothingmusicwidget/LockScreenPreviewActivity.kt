@@ -131,6 +131,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
     private var mutePreviewRef: FrameLayout? = null
 
     private var timerPreviewBtn: FrameLayout? = null
+    private var ecoPreviewBtn: FrameLayout? = null
     private var outputPreviewPill: TextView? = null
     private var cardPreviewContainer: FrameLayout? = null
 
@@ -491,7 +492,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         registerPreviewElement(LockLayoutConfig.ELEM_CARD, cardView)
         root.addView(cardView)
 
-        // 3B. SLEEP TIMER button (freely draggable & positionable in Studio)
+        // 3B. SLEEP TIMER & BATTERY SAVER buttons (freely draggable & positionable in Studio)
         val timerBtn = FrameLayout(this).apply {
             background = pillDrawable(0x33FFFFFF)
             layoutParams = FrameLayout.LayoutParams(dp(40), dp(30), Gravity.TOP or Gravity.START)
@@ -504,6 +505,19 @@ class LockScreenPreviewActivity : AppCompatActivity() {
         timerPreviewBtn = timerBtn
         registerPreviewElement(LockLayoutConfig.ELEM_TIMER, timerBtn)
         root.addView(timerBtn)
+
+        val ecoBtn = FrameLayout(this).apply {
+            background = pillDrawable(0x2EFFFFFF)
+            layoutParams = FrameLayout.LayoutParams(dp(40), dp(30), Gravity.TOP or Gravity.START)
+            addView(ImageView(this@LockScreenPreviewActivity).apply {
+                setImageResource(R.drawable.ic_power_saver)
+                setColorFilter(Color.WHITE)
+                layoutParams = FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER)
+            })
+        }
+        ecoPreviewBtn = ecoBtn
+        registerPreviewElement(LockLayoutConfig.ELEM_ECO, ecoBtn)
+        root.addView(ecoBtn)
 
         // 4. HOSTED WIDGET SLOTS 1 & 2 (wrapped cleanly so any tap/drag moves them smoothly)
         val widgetSlot0 = buildWidgetSlotContainer(0)
@@ -1740,7 +1754,7 @@ class LockScreenPreviewActivity : AppCompatActivity() {
                     LockLayoutConfig.ELEM_WIDGET_FLAPPY, LockLayoutConfig.ELEM_WIDGET_SNAKE -> 22
                     LockLayoutConfig.ELEM_WIDGET_1, LockLayoutConfig.ELEM_WIDGET_2 -> 18
                     LockLayoutConfig.ELEM_TORCH, LockLayoutConfig.ELEM_MUTE, LockLayoutConfig.ELEM_UNLOCK,
-                    LockLayoutConfig.ELEM_TIMER, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS -> 99
+                    LockLayoutConfig.ELEM_TIMER, LockLayoutConfig.ELEM_ECO, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS -> 99
                     else -> 14
                 }
                 v.foreground = GradientDrawable().apply {
@@ -2539,6 +2553,27 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             }
         )
 
+        val ecoCfg = draftLayouts[LockLayoutConfig.ELEM_ECO] ?: LockLayoutConfig.ElementLayout()
+        ecoPreviewBtn?.background = if (ecoCfg.aodMode) {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(Color.BLACK)
+                setStroke(dp(1), if (ecoCfg.accentColor != Color.WHITE) ecoCfg.accentColor else 0x44FFFFFF)
+            }
+        } else if (ecoCfg.accentColor != Color.WHITE) {
+            pillDrawable(ecoCfg.accentColor)
+        } else {
+            pillDrawable(0x2EFFFFFF)
+        }
+        (ecoPreviewBtn?.getChildAt(0) as? ImageView)?.setColorFilter(
+            if (!ecoCfg.aodMode && ecoCfg.accentColor != Color.WHITE) {
+                LockLayoutConfig.contrastIconColor(ecoCfg.accentColor)
+            } else {
+                ecoCfg.accentColor
+            }
+        )
+
         outputPreviewPill?.visibility = if (draftInnerToggles.showOutputPill) View.VISIBLE else View.GONE
         outputPreviewPill?.alpha = draftInnerToggles.outputAlpha
         outputPreviewPill?.background = if (draftInnerToggles.outputAod) {
@@ -2641,12 +2676,23 @@ class LockScreenPreviewActivity : AppCompatActivity() {
             }
             val cardV = cardPreviewContainer
             if (cardV != null && cardV.width > 0) {
+                val ecoDraft = draftLayouts[LockLayoutConfig.ELEM_ECO] ?: LockLayoutConfig.ElementLayout()
+                if (!ecoDraft.hasCustomPos) {
+                    ecoPreviewBtn?.let { eb ->
+                        val lp = (eb.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(40), dp(30))
+                        lp.gravity = Gravity.TOP or Gravity.START
+                        lp.leftMargin = (cardV.right - dp(14) - dp(40)).coerceAtLeast(0)
+                        lp.topMargin = (cardV.top + dp(12)).coerceAtLeast(0)
+                        lp.marginStart = lp.leftMargin
+                        eb.layoutParams = lp
+                    }
+                }
                 val timerDraft = draftLayouts[LockLayoutConfig.ELEM_TIMER] ?: LockLayoutConfig.ElementLayout()
                 if (!timerDraft.hasCustomPos) {
                     timerPreviewBtn?.let { tb ->
                         val lp = (tb.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(40), dp(30))
                         lp.gravity = Gravity.TOP or Gravity.START
-                        lp.leftMargin = (cardV.right - dp(14) - dp(40)).coerceAtLeast(0)
+                        lp.leftMargin = (cardV.right - dp(14) - dp(40) - dp(8) - dp(40)).coerceAtLeast(0)
                         lp.topMargin = (cardV.top + dp(12)).coerceAtLeast(0)
                         lp.marginStart = lp.leftMargin
                         tb.layoutParams = lp

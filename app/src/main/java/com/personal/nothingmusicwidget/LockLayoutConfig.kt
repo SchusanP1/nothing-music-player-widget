@@ -164,6 +164,7 @@ object LockLayoutConfig {
         ELEM_WIDGET_SNAKE,
         ELEM_CARD,
         ELEM_TIMER,
+        ELEM_ECO,
         ELEM_STAY_ON,
         ELEM_TORCH,
         ELEM_MUTE,
@@ -187,6 +188,7 @@ object LockLayoutConfig {
         ELEM_WIDGET_SNAKE -> "GAME: SNAKE DOT"
         ELEM_CARD -> "MUSIC PLAYER CARD"
         ELEM_TIMER -> "SLEEP TIMER BUTTON"
+        ELEM_ECO -> "BATTERY SAVER BUTTON"
         ELEM_STAY_ON -> "STAY ON BUTTON"
         ELEM_TORCH -> "TORCH BUTTON"
         ELEM_MUTE -> "MUTE BUTTON"
@@ -196,6 +198,7 @@ object LockLayoutConfig {
         ELEM_UNLOCK -> "FINGERPRINT GLOW"
         ELEM_BATTERY -> "BATTERY %"
         INNER_TIMER -> "CARD: SLEEP TIMER ICON"
+        INNER_ECO -> "CARD: BATTERY SAVER ICON"
         INNER_OUTPUT -> "CARD: OUTPUT ROUTE PILL"
         else -> id.uppercase()
     }
@@ -233,18 +236,22 @@ object LockLayoutConfig {
         elementCache[id]?.let { return it }
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val defaultEnabled = when (id) {
+            ELEM_ECO -> sp.getBoolean(KEY_SHOW_ECO, true)
             ELEM_TIMER -> sp.getBoolean(KEY_SHOW_TIMER, true)
             else -> !isBuiltInBoxWidgetId(id)
         }
         val defaultAlpha = when (id) {
+            ELEM_ECO -> sp.getFloat(KEY_ALPHA_ECO, 1.0f)
             ELEM_TIMER -> sp.getFloat(KEY_ALPHA_TIMER, 1.0f)
             else -> 1.0f
         }
         val defaultAod = when (id) {
+            ELEM_ECO -> sp.getBoolean(KEY_AOD_ECO, false)
             ELEM_TIMER -> sp.getBoolean(KEY_AOD_TIMER, false)
             else -> false
         }
         val defaultColor = when (id) {
+            ELEM_ECO -> sp.getInt(KEY_COLOR_ECO, Color.WHITE)
             ELEM_TIMER -> sp.getInt(KEY_COLOR_TIMER, Color.WHITE)
             else -> Color.WHITE
         }

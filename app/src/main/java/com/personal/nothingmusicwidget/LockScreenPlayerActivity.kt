@@ -124,6 +124,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private var btnTimerToggle: FrameLayout? = null
     private var imgTimerCenter: ImageView? = null
+    private var btnPowerSaver: FrameLayout? = null
+    private var imgPowerSaver: ImageView? = null
     private var lastAppliedEcoBrightness: Boolean? = null
     private var lastAppliedEcoAnim: Boolean? = null
     private var lastAppliedCardVisualKey: String = ""
@@ -315,6 +317,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     snakeWidgetBox,
                     cardContainer,
                     btnTimerTopContainer,
+                    btnPowerSaver,
                     btnTiltLyrics,
                     widgetSlot0Container,
                     widgetSlot1Container,
@@ -442,7 +445,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         })
 
         isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        isAlwaysOn = WidgetState.isEcoMode(this)
+        isAlwaysOn = getSharedPreferences("lock_stay_on_prefs", Context.MODE_PRIVATE)
+            .getBoolean("stay_on_enabled", false)
         isLyricMode = false
         isRunning = true
         activeInstance = java.lang.ref.WeakReference(this)
@@ -704,12 +708,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun toggleAlwaysOn(anchor: View) {
         val next = !isAlwaysOn
         isAlwaysOn = next
+        getSharedPreferences("lock_stay_on_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("stay_on_enabled", next)
+            .apply()
         if (next) {
             HapticHelper.click(this, anchor)
         } else {
             HapticHelper.tick(this, anchor)
         }
-        UltraEcoController.setEnabled(this, next)
         applyAlwaysOnUi(animate = true)
         applyScreenTimeoutForMode()
         lastAppliedCardVisualKey = ""
@@ -832,6 +839,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                     snakeWidgetBox,
                     cardContainer,
                     btnTimerTopContainer,
+                    btnPowerSaver,
                     btnTiltLyrics,
                     widgetSlot0Container,
                     widgetSlot1Container,
@@ -1238,6 +1246,21 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             layoutParams = FrameLayout.LayoutParams(dp(40), dp(30), Gravity.TOP or Gravity.START)
         }
         btnTimerTopContainer = timerTopBtn
+        btnPowerSaver = FrameLayout(this).apply {
+            background = pillDrawable(0x2EFFFFFF)
+            layoutParams = FrameLayout.LayoutParams(dp(40), dp(30), Gravity.TOP or Gravity.START)
+            setOnClickListener {
+                if (!isPowerSaverActive()) {
+                    HapticHelper.heavy(this@LockScreenPlayerActivity, it)
+                }
+                togglePowerSaver()
+            }
+        }
+        imgPowerSaver = ImageView(this).apply {
+            setImageResource(R.drawable.ic_power_saver)
+            layoutParams = FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER)
+        }
+        btnPowerSaver?.addView(imgPowerSaver)
 
         topRow.addView(txtOutputPill)
         topRow.addView(topSpacer)
@@ -1381,6 +1404,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         card.addView(content)
         outer.addView(card)
         outer.addView(timerTopBtn)
+        btnPowerSaver?.let { outer.addView(it) }
 
         // Optional real Nothing OS / Android widgets hosted independently so preview positions apply 1:1
         widgetSlot0Container = null
@@ -1591,6 +1615,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             LockLayoutConfig.ELEM_WIDGET_SNAKE to snakeWidgetBox,
             LockLayoutConfig.ELEM_CARD to cardContainer,
             LockLayoutConfig.ELEM_TIMER to btnTimerTopContainer,
+            LockLayoutConfig.ELEM_ECO to btnPowerSaver,
             LockLayoutConfig.ELEM_STAY_ON to btnAlwaysOn,
             LockLayoutConfig.ELEM_TORCH to btnTorchContainer,
             LockLayoutConfig.ELEM_MUTE to btnMuteContainer,
@@ -1628,12 +1653,23 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         val cardV = cardContainer
         if (cardV != null && cardV.width > 0) {
+            val ecoCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_ECO)
+            if (!ecoCfg.hasCustomPos) {
+                btnPowerSaver?.let { eb ->
+                    val lp = (eb.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(40), dp(30))
+                    lp.gravity = Gravity.TOP or Gravity.START
+                    lp.leftMargin = (cardV.right - dp(14) - dp(40)).coerceAtLeast(0)
+                    lp.topMargin = (cardV.top + dp(12)).coerceAtLeast(0)
+                    lp.marginStart = lp.leftMargin
+                    eb.layoutParams = lp
+                }
+            }
             val timerCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TIMER)
             if (!timerCfg.hasCustomPos) {
                 btnTimerTopContainer?.let { tb ->
                     val lp = (tb.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(dp(40), dp(30))
                     lp.gravity = Gravity.TOP or Gravity.START
-                    lp.leftMargin = (cardV.right - dp(14) - dp(40)).coerceAtLeast(0)
+                    lp.leftMargin = (cardV.right - dp(14) - dp(40) - dp(8) - dp(40)).coerceAtLeast(0)
                     lp.topMargin = (cardV.top + dp(12)).coerceAtLeast(0)
                     lp.marginStart = lp.leftMargin
                     tb.layoutParams = lp
@@ -2270,7 +2306,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         super.onResume()
         applyImmersiveSystemBars()
         handler.postDelayed({ applyImmersiveSystemBars() }, 220L)
-        isAlwaysOn = WidgetState.isEcoMode(this)
+        isAlwaysOn = getSharedPreferences("lock_stay_on_prefs", Context.MODE_PRIVATE)
+            .getBoolean("stay_on_enabled", false)
         val landscapeLyricsEnabled = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS).enabled
         if (isLandscape || (landscapeLyricsEnabled && !isPowerSaverActive() && !isAlwaysOn)) {
             orientationListener?.enable()
@@ -2736,19 +2773,36 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
 
         val timerOn = WidgetState.isTimerEnabled(this)
-        val ecoOn = isPowerSaverActive() || isAlwaysOn
+        val ecoOn = isPowerSaverActive()
+        val deskSavingOn = ecoOn || isAlwaysOn
         val cardCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CARD)
+        val ecoCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_ECO)
         val timerCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TIMER)
         val innerToggles = LockLayoutConfig.getCardInnerToggles(this)
-        val cardDarkMode = ecoOn || cardCfg.aodMode
-        val cardVisualKey = "$cardDarkMode|$timerOn|${cardCfg.accentColor}|${cardCfg.aodMode}|" +
-            "${timerCfg.accentColor}|${timerCfg.aodMode}|" +
+        val cardDarkMode = deskSavingOn || cardCfg.aodMode
+        val cardVisualKey = "$cardDarkMode|$ecoOn|$timerOn|${cardCfg.accentColor}|${cardCfg.aodMode}|" +
+            "${ecoCfg.accentColor}|${ecoCfg.aodMode}|${timerCfg.accentColor}|${timerCfg.aodMode}|" +
             "${innerToggles.outputColor}|${innerToggles.outputAod}"
         if (lastAppliedCardVisualKey != cardVisualKey) {
             lastAppliedCardVisualKey = cardVisualKey
 
             imgCardBackdrop?.visibility = if (cardDarkMode) View.GONE else View.VISIBLE
-            imgAlbum.visibility = if (ecoOn) View.GONE else View.VISIBLE
+            imgAlbum.visibility = if (deskSavingOn) View.GONE else View.VISIBLE
+
+            val ecoActiveBg = ecoCfg.accentColor
+            btnPowerSaver?.background = when {
+                ecoOn -> pillDrawable(ecoActiveBg)
+                ecoCfg.aodMode -> GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f
+                    setColor(Color.BLACK)
+                    setStroke(dp(1), if (ecoCfg.accentColor != Color.WHITE) ecoCfg.accentColor else 0x44FFFFFF)
+                }
+                else -> pillDrawable(0x2EFFFFFF)
+            }
+            imgPowerSaver?.setColorFilter(
+                if (ecoOn) LockLayoutConfig.contrastIconColor(ecoActiveBg) else ecoCfg.accentColor
+            )
 
             val timerActiveBg = timerCfg.accentColor
             imgTimerCenter?.setImageResource(R.drawable.ic_sleep_timer)
@@ -2879,26 +2933,27 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         }
         btnTimerTopContainer?.alpha = timerCfg.alpha.coerceIn(0.05f, 1f)
+        btnPowerSaver?.alpha = ecoCfg.alpha.coerceIn(0.05f, 1f)
         txtOutputPill?.alpha = innerToggles.outputAlpha.coerceIn(0.05f, 1f)
         txtSong?.alpha = if (cardDarkMode) 0.72f else 1f
         txtArtist?.alpha = if (cardDarkMode) 0.60f else 1f
-        if (lastAppliedEcoAnim != ecoOn) {
-            lastAppliedEcoAnim = ecoOn
-            if (ecoOn) {
+        if (lastAppliedEcoAnim != deskSavingOn) {
+            lastAppliedEcoAnim = deskSavingOn
+            if (deskSavingOn) {
                 unlockGlowAnimator?.cancel()
                 btnUnlockRef?.alpha = 0.20f
                 if (!isLandscape) orientationListener?.disable()
             } else {
-                if (!isAlwaysOn) unlockGlowAnimator?.start()
+                unlockGlowAnimator?.start()
                 val landscapeLyricsEnabled = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS).enabled
                 if (isLandscape || landscapeLyricsEnabled) orientationListener?.enable()
             }
         }
-        if (lastAppliedEcoBrightness != ecoOn) {
-            lastAppliedEcoBrightness = ecoOn
-            val minRefreshMode = if (ecoOn) display?.supportedModes?.minByOrNull { it.refreshRate } else null
+        if (lastAppliedEcoBrightness != deskSavingOn) {
+            lastAppliedEcoBrightness = deskSavingOn
+            val minRefreshMode = if (deskSavingOn) display?.supportedModes?.minByOrNull { it.refreshRate } else null
             window.attributes = window.attributes.apply {
-                screenBrightness = if (ecoOn) 0.004f else -1f
+                screenBrightness = if (deskSavingOn) 0.004f else -1f
                 preferredDisplayModeId = minRefreshMode?.modeId ?: 0
             }
         }
@@ -2967,6 +3022,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private fun isPowerSaverActive(): Boolean {
         return WidgetState.isEcoMode(this)
+    }
+
+    private fun togglePowerSaver() {
+        UltraEcoController.toggle(this)
+        applyScreenTimeoutForMode()
+        renderUi()
     }
 
     private fun resolveActiveRouteName(): String {

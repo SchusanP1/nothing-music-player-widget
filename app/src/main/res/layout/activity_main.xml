@@ -139,43 +139,21 @@
             android:orientation="horizontal">
 
             <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_eco"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1" />
+
+            <com.personal.nothingmusicwidget.SquareTileView
                 android:id="@+id/tile_extract_lyrics"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="5dp"
-                android:layout_weight="1" />
-
-            <com.personal.nothingmusicwidget.SquareTileView
-                android:id="@+id/tile_lyrics_folder"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <!-- Row 4: Widget Sync & Lock Widget Slot 1 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:orientation="horizontal">
-
-            <com.personal.nothingmusicwidget.SquareTileView
-                android:id="@+id/tile_refresh_widget"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="5dp"
-                android:layout_weight="1" />
-
-            <com.personal.nothingmusicwidget.SquareTileView
-                android:id="@+id/tile_lock_widget_1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:layout_weight="1" />
-        </LinearLayout>
-
-        <!-- Row 5: Custom Lock Screen Nothing Widget Slot 2 -->
+        <!-- Row 4: Bottom 2 Square Cards -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -183,13 +161,36 @@
             android:orientation="horizontal">
 
             <com.personal.nothingmusicwidget.SquareTileView
-                android:id="@+id/tile_lock_widget_2"
+                android:id="@+id/tile_lyrics_folder"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1" />
 
-            <Space
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_refresh_widget"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Row 5: Custom Lock Screen Nothing Widget Slots -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:orientation="horizontal">
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_lock_widget_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:layout_weight="1" />
+
+            <com.personal.nothingmusicwidget.SquareTileView
+                android:id="@+id/tile_lock_widget_2"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
