@@ -133,6 +133,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var lastTimeTotalStr: String = ""
     private var lastSeekBarProgress: Int = -1
     private var lastBatteryText: String = ""
+    private var isAlwaysOnAwake: Boolean = false
+    private val alwaysOnSleepRunnable = Runnable {
+        if (isAlwaysOn && isAlwaysOnAwake) {
+            enterAlwaysOnStaticPicture()
+        }
+    }
     private var btnUnlockContainer: FrameLayout? = null
     private var btnUnlockRef: View? = null
     private var btnTorchContainer: FrameLayout? = null
@@ -253,16 +259,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private val refreshRunnable = object : Runnable {
         override fun run() {
             renderUi()
-            val ecoOrAlwaysOn = isPowerSaverActive() || isAlwaysOn
+            val staticPictureMode = (isAlwaysOn && !isAlwaysOnAwake) || (isPowerSaverActive() && !isAlwaysOnAwake)
             val delay = when {
-                ecoOrAlwaysOn && !isLyricMode && !isLandscape -> {
-                    if (WidgetState.isPlaying) {
-                        10_000L
-                    } else {
-                        (60_000L - (System.currentTimeMillis() % 60_000L)).coerceIn(2_000L, 60_000L)
-                    }
+                staticPictureMode && !isLyricMode && !isLandscape -> {
+                    (60_000L - (System.currentTimeMillis() % 60_000L)).coerceIn(2_000L, 60_000L)
                 }
-                ecoOrAlwaysOn -> if (WidgetState.isPlaying) 1_000L else 10_000L
+                isPowerSaverActive() -> if (WidgetState.isPlaying) 1_000L else 10_000L
                 !WidgetState.isPlaying -> 3_000L
                 (isLyricMode || isLandscape) && parsedLyrics.isNotEmpty() -> 320L
                 else -> 1_000L
@@ -461,6 +463,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (isAlwaysOn && (ev.actionMasked == MotionEvent.ACTION_DOWN || ev.actionMasked == MotionEvent.ACTION_UP)) {
+            wakeAlwaysOnFromTap()
+        }
         val rootH = outerRoot?.height?.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         if (ev.actionMasked == MotionEvent.ACTION_DOWN || ev.actionMasked == MotionEvent.ACTION_UP) {
             if (ev.y >= rootH - dp(56)) {
@@ -723,10 +728,36 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         renderUi()
     }
 
+    private fun wakeAlwaysOnFromTap() {
+        handler.removeCallbacks(alwaysOnSleepRunnable)
+        handler.postDelayed(alwaysOnSleepRunnable, 5_000L)
+        if (!isAlwaysOnAwake) {
+            isAlwaysOnAwake = true
+            lastAppliedCardVisualKey = ""
+            renderUi()
+            handler.removeCallbacks(refreshRunnable)
+            handler.postDelayed(refreshRunnable, 1_000L)
+        }
+    }
+
+    private fun enterAlwaysOnStaticPicture() {
+        handler.removeCallbacks(alwaysOnSleepRunnable)
+        if (isAlwaysOnAwake) {
+            isAlwaysOnAwake = false
+        }
+        lastAppliedCardVisualKey = ""
+        renderUi()
+        handler.removeCallbacks(refreshRunnable)
+        val toNextMinute = (60_000L - (System.currentTimeMillis() % 60_000L)).coerceIn(2_000L, 60_000L)
+        handler.postDelayed(refreshRunnable, toNextMinute)
+    }
+
     private fun applyAlwaysOnUi(animate: Boolean) {
         val btn = btnAlwaysOn
         val stayBaseAlpha = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON).alpha
         if (isAlwaysOn) {
+            isAlwaysOnAwake = false
+            handler.removeCallbacks(alwaysOnSleepRunnable)
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             if (!isLandscape) {
                 PocketMistouchController.forceDisableNow(this)
@@ -778,6 +809,8 @@ class LockScreenPlayerActivity : AppCompatActivity() {
                 btnUnlockRef?.alpha = 0.20f
             }
         } else {
+            isAlwaysOnAwake = false
+            handler.removeCallbacks(alwaysOnSleepRunnable)
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             PocketMistouchController.syncState(this)
             val landscapeLyricsEnabled = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS).enabled
@@ -2359,7 +2392,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         handler.removeCallbacks(refreshRunnable)
         handler.removeCallbacks(mediaActionSyncRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
+        handler.removeCallbacks(alwaysOnSleepRunnable)
         handler.removeCallbacks(tiltLyricsHideRunnable)
+        isAlwaysOnAwake = false
         unlockGlowAnimator?.cancel()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
@@ -2400,7 +2435,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         handler.removeCallbacks(clockThemeAutoHideRunnable)
         handler.removeCallbacks(mediaActionSyncRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
+        handler.removeCallbacks(alwaysOnSleepRunnable)
         handler.removeCallbacks(tiltLyricsHideRunnable)
+        isAlwaysOnAwake = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
         try {
@@ -2774,7 +2811,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
         val timerOn = WidgetState.isTimerEnabled(this)
         val ecoOn = isPowerSaverActive()
-        val deskSavingOn = ecoOn || isAlwaysOn
+        val deskSavingOn = ecoOn || (isAlwaysOn && !isAlwaysOnAwake)
         val cardCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_CARD)
         val ecoCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_ECO)
         val timerCfg = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_TIMER)
