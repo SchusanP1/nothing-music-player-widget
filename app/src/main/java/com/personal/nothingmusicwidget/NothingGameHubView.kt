@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -12,6 +13,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.random.Random
@@ -192,6 +194,17 @@ open class NothingGameHubView(
     private val bullets = ArrayList<Bullet>(12)
     private var lastFireMs = 0L
     private var lastAsteroidSpawnMs = 0L
+    private var dinoStepPhase = 0f
+
+    init {
+        clipToOutline = true
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                val r = 22f * resources.displayMetrics.density
+                outline.setRoundRect(0, 0, view.width, view.height, r)
+            }
+        }
+    }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -371,7 +384,7 @@ open class NothingGameHubView(
         when (currentGame) {
             GAME_FLAPPY -> stepFlappy(dt)
             GAME_SNAKE -> {
-                if (now - lastSnakeStepMs >= 195L) {
+                if (now - lastSnakeStepMs >= 145L) {
                     lastSnakeStepMs = now
                     stepSnake()
                 }
@@ -463,13 +476,14 @@ open class NothingGameHubView(
     }
 
     private fun stepDino(dt: Float) {
-        dinoVy -= 3.20f * dt
+        dinoVy -= 5.20f * dt
         dinoY += dinoVy * dt
         if (dinoY < 0f) {
             dinoY = 0f
             dinoVy = 0f
         }
-        dinoSpeed = (0.56f + score * 0.015f).coerceAtMost(0.95f)
+        dinoSpeed = (0.58f + score * 0.016f).coerceAtMost(1.05f)
+        dinoStepPhase = (dinoStepPhase + dt * dinoSpeed * 18f) % 2f
         val dinoX = 0.22f
         for (i in 0 until cacti.size) {
             val c = cacti[i]
@@ -480,7 +494,7 @@ open class NothingGameHubView(
                 HapticHelper.tick(context, this)
                 updateBestScore(score)
             }
-            if (abs(c.xFrac - dinoX) < c.widthFrac * 0.9f && dinoY < c.heightFrac * 0.85f) {
+            if (abs(c.xFrac - dinoX) < c.widthFrac * 0.85f && dinoY < c.heightFrac * 0.78f) {
                 triggerCrash()
                 return
             }
@@ -488,8 +502,8 @@ open class NothingGameHubView(
         if (cacti.isNotEmpty() && cacti[0].xFrac < -0.15f) {
             cacti.removeAt(0)
         }
-        if ((cacti.lastOrNull()?.xFrac ?: 0f) < 0.65f) {
-            cacti.add(Cactus(1.12f + Random.nextFloat() * 0.22f, 0.13f + Random.nextFloat() * 0.09f, 0.052f))
+        if ((cacti.lastOrNull()?.xFrac ?: 0f) < 0.62f) {
+            cacti.add(Cactus(1.12f + Random.nextFloat() * 0.24f, 0.14f + Random.nextFloat() * 0.08f, 0.052f))
         }
     }
 
@@ -623,7 +637,7 @@ open class NothingGameHubView(
                 handler.removeCallbacks(autoSelectRunnable)
                 handler.removeCallbacks(longPressRunnable)
                 if (!isSwitcherMode) {
-                    handler.postDelayed(longPressRunnable, 410L)
+                    handler.postDelayed(longPressRunnable, if (isGameActive) 540L else 380L)
                 }
 
                 if (isGameActive && !isSwitcherMode) {
@@ -633,9 +647,11 @@ open class NothingGameHubView(
                             flappyVy = -0.78f
                         }
                         GAME_DINO -> {
-                            if (dinoY <= 0.01f) {
+                            if (dinoY <= 0.015f) {
                                 HapticHelper.tick(context, this)
-                                dinoVy = 1.18f
+                                dinoVy = 1.65f
+                            } else if (dinoVy > 0f) {
+                                dinoVy = -0.45f
                             }
                         }
                         GAME_BRICK -> {
@@ -672,7 +688,7 @@ open class NothingGameHubView(
                         GAME_SNAKE -> {
                             val sdx = event.x - lastMoveX
                             val sdy = event.y - lastMoveY
-                            if (abs(sdx) > 16f * d || abs(sdy) > 16f * d) {
+                            if (abs(sdx) > 10f * d || abs(sdy) > 10f * d) {
                                 if (abs(sdx) > abs(sdy)) {
                                     turnSnakeToward(if (sdx > 0) 1 else -1, 0)
                                 } else {
@@ -757,25 +773,17 @@ open class NothingGameHubView(
         strokePaint.strokeWidth = if (isSwitcherMode) 1.5f * d else d
         canvas.drawRoundRect(rectF, corner, corner, bgPaint)
 
-        val saveCount = canvas.save()
-        clipRect.set(2f * d, 2f * d, w - 2f * d, h - 2f * d)
-        clipPath.reset()
-        clipPath.addRoundRect(clipRect, 20f * d, 20f * d, Path.Direction.CW)
-        canvas.clipPath(clipPath)
-
         val accent = if (accentColor != Color.WHITE) accentColor else 0xFFD71921.toInt()
         val minDim = min(w, h)
 
         if (isSwitcherMode) {
             drawSwitcherOverlay(canvas, w, h, d, minDim, accent)
-            canvas.restoreToCount(saveCount)
             canvas.drawRoundRect(rectF, corner, corner, strokePaint)
             return
         }
 
         if (!isGameActive) {
             drawIdleCard(canvas, w, h, d, minDim, accent)
-            canvas.restoreToCount(saveCount)
             canvas.drawRoundRect(rectF, corner, corner, strokePaint)
             return
         }
@@ -797,7 +805,6 @@ open class NothingGameHubView(
         subPaint.textSize = 11f * d
         canvas.drawText("✕", w - 16f * d, 18f * d, subPaint)
 
-        canvas.restoreToCount(saveCount)
         canvas.drawRoundRect(rectF, corner, corner, strokePaint)
     }
 
@@ -943,19 +950,33 @@ open class NothingGameHubView(
         fillPaint.color = 0x44FFFFFF
         canvas.drawRect(8f * d, groundY, w - 8f * d, groundY + 1.5f * d, fillPaint)
 
-        val dinoSize = (minDim * 0.11f).coerceIn(10f * d, 18f * d)
+        // Dot-matrix T-Rex
+        val s = (minDim * 0.125f).coerceIn(11f * d, 20f * d)
         val dx = w * 0.22f
         val dy = groundY - dinoY * h * 0.72f
         fillPaint.color = Color.WHITE
-        canvas.drawRoundRect(dx - dinoSize * 0.5f, dy - dinoSize, dx + dinoSize * 0.5f, dy, 4f * d, 4f * d, fillPaint)
-
+        // Body + tail
+        canvas.drawRoundRect(dx - s * 0.42f, dy - s * 0.72f, dx + s * 0.28f, dy - s * 0.18f, 3f * d, 3f * d, fillPaint)
+        // Head + snout
+        canvas.drawRoundRect(dx - s * 0.12f, dy - s * 1.08f, dx + s * 0.56f, dy - s * 0.64f, 3f * d, 3f * d, fillPaint)
+        // Running legs
+        val legLift = if (dinoY > 0.02f) 0f else if (dinoStepPhase < 1f) s * 0.12f else -s * 0.12f
+        canvas.drawRoundRect(dx - s * 0.30f, dy - s * 0.24f, dx - s * 0.10f, dy - legLift.coerceAtLeast(0f), 1.5f * d, 1.5f * d, fillPaint)
+        canvas.drawRoundRect(dx + s * 0.04f, dy - s * 0.24f, dx + s * 0.24f, dy - (-legLift).coerceAtLeast(0f), 1.5f * d, 1.5f * d, fillPaint)
+        // Eye dot
         fillPaint.color = accent
+        canvas.drawCircle(dx + s * 0.32f, dy - s * 0.88f, (s * 0.10f).coerceAtLeast(1.8f * d), fillPaint)
+
+        // Multi-stem Dot Cacti
         for (i in 0 until cacti.size) {
             val c = cacti[i]
             val cx = c.xFrac * w
             val cw = c.widthFrac * w
             val ch = c.heightFrac * h * 0.72f
-            canvas.drawRoundRect(cx - cw * 0.5f, groundY - ch, cx + cw * 0.5f, groundY, 3f * d, 3f * d, fillPaint)
+            fillPaint.color = accent
+            canvas.drawRoundRect(cx - cw * 0.36f, groundY - ch, cx + cw * 0.36f, groundY, 3f * d, 3f * d, fillPaint)
+            canvas.drawRoundRect(cx - cw * 0.90f, groundY - ch * 0.68f, cx - cw * 0.36f, groundY - ch * 0.38f, 2f * d, 2f * d, fillPaint)
+            canvas.drawRoundRect(cx + cw * 0.36f, groundY - ch * 0.55f, cx + cw * 0.90f, groundY - ch * 0.26f, 2f * d, 2f * d, fillPaint)
         }
     }
 

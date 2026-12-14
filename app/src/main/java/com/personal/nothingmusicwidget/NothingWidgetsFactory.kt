@@ -950,8 +950,7 @@ object NothingWidgetsFactory {
     private class DayProgressTriangleView(context: Context) : View(context) {
         var hour12: Int = 0
         var minute: Int = 0
-        var remPct: Int = 100
-        var remHoursText: String = "24H LEFT"
+        var remHoursText: String = "24H 0M"
         var aodMode: Boolean = false
         var accentColor: Int = Color.WHITE
 
@@ -978,30 +977,32 @@ object NothingWidgetsFactory {
             val activeColor = if (customTint) accentColor else Color.WHITE
             val currentColor = if (!customTint && !aodMode) 0xFFD71921.toInt() else activeColor
 
-            val dotR = (minDim * 0.088f).coerceIn(5.5f * d, 14f * d)
+            val dotR = (minDim * 0.082f).coerceIn(5.5f * d, 13f * d)
             val cx = w * 0.50f
-            val topY = dotR + 6f * d
-            val botY = h - dotR - 6f * d
-            val triH = (botY - topY).coerceAtLeast(24f * d)
-            val halfW = min(w * 0.50f - dotR - 6f * d, triH * 0.62f).coerceAtLeast(18f * d)
-            val midY = topY + triH * 0.50f
+            val cy = h * 0.50f
+            val topY = dotR + 5f * d
+            val botY = h - dotR - 5f * d
+            val leftX = dotR + 6f * d
+            val rightX = w - dotR - 6f * d
+            val topMidY = topY + (cy - topY) * 0.56f
+            val botMidY = cy + (botY - cy) * 0.44f
 
-            // 6 dots forming a hollow triangle perimeter
+            // 6 dots on a 4-sided pastry/diamond-triangle frame (top, left, right, bottom)
             val dotXs = floatArrayOf(
                 cx,
-                cx + halfW * 0.54f,
-                cx + halfW,
+                rightX,
+                cx + (rightX - cx) * 0.72f,
                 cx,
-                cx - halfW,
-                cx - halfW * 0.54f
+                cx - (cx - leftX) * 0.72f,
+                leftX
             )
             val dotYs = floatArrayOf(
                 topY,
-                midY,
+                topMidY,
+                botMidY,
                 botY,
-                botY,
-                botY,
-                midY
+                botMidY,
+                topMidY
             )
 
             val hMod = ((hour12 % 12) + 12) % 12
@@ -1066,15 +1067,15 @@ object NothingWidgetsFactory {
                 }
             }
 
-            // Remaining day displayed inside the triangle
-            val textCenterY = topY + triH * 0.62f
+            // Remaining time in big bold letters inside (no %)
+            val textBaseY = cy + 3f * d
             pctPaint.color = if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE
-            pctPaint.textSize = (minDim * 0.165f).coerceIn(11f * d, 24f * d)
-            canvas.drawText("$remPct%", cx, textCenterY, pctPaint)
+            pctPaint.textSize = (minDim * 0.175f).coerceIn(12f * d, 25f * d)
+            canvas.drawText(remHoursText, cx, textBaseY, pctPaint)
 
             subPaint.color = if (aodMode) 0x889E9EA8.toInt() else 0xFF8E8E98.toInt()
-            subPaint.textSize = (minDim * 0.068f).coerceIn(6.5f * d, 10f * d)
-            canvas.drawText(remHoursText, cx, textCenterY + subPaint.textSize * 1.25f, subPaint)
+            subPaint.textSize = (minDim * 0.062f).coerceIn(6f * d, 9.5f * d)
+            canvas.drawText("LEFT", cx, textBaseY + subPaint.textSize * 1.35f, subPaint)
         }
     }
 
@@ -1133,13 +1134,12 @@ object NothingWidgetsFactory {
         val cal = Calendar.getInstance().apply { time = now }
         val minsPassed = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
         val minsLeft = (1440 - minsPassed).coerceAtLeast(0)
-        val remPct = ((minsLeft / 1440f) * 100f).toInt().coerceIn(0, 100)
         val hour12 = cal.get(Calendar.HOUR)
         val minute = cal.get(Calendar.MINUTE)
         val tenMinStep = minute / 10
         val remHoursText = "${minsLeft / 60}H ${minsLeft % 60}M"
 
-        val key = "$remPct|$hour12|$tenMinStep|$aodMode|$w|$h|$accentColor"
+        val key = "$remHoursText|$hour12|$tenMinStep|$aodMode|$w|$h|$accentColor"
         if (!force && root.getTag(R.id.tag_widget_last_key) == key) return
         root.setTag(R.id.tag_widget_last_key, key)
         root.setTag(R.id.tag_widget_accent, accentColor)
@@ -1148,7 +1148,6 @@ object NothingWidgetsFactory {
         root.background = cardBackground(aodMode, dp(22).toFloat(), dp(1))
         triView.hour12 = hour12
         triView.minute = minute
-        triView.remPct = remPct
         triView.remHoursText = remHoursText
         triView.aodMode = aodMode
         triView.accentColor = accentColor
