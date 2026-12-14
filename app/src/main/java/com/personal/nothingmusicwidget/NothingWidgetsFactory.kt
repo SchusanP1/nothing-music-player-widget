@@ -962,7 +962,7 @@ object NothingWidgetsFactory {
             textAlign = Paint.Align.CENTER
         }
         private val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
         private val dotOval = RectF()
@@ -978,25 +978,25 @@ object NothingWidgetsFactory {
             val activeColor = if (customTint) accentColor else Color.WHITE
             val currentColor = if (!customTint && !aodMode) 0xFFD71921.toInt() else activeColor
 
-            val dotR = (minDim * 0.082f).coerceIn(5.5f * d, 12.5f * d)
+            val dotR = (minDim * 0.068f).coerceIn(4.5f * d, 10.5f * d)
             val cx = w * 0.50f
-            val leftX = dotR + 10f * d
-            val rightX = w - dotR - 10f * d
+            val leftX = dotR + 12f * d
+            val rightX = w - dotR - 12f * d
 
-            // Stacked remaining time: bold '3h' upside, '28m' downside
+            // Extra-large bold remaining time: '3h' upside, '28m' downside
             pctPaint.color = if (customTint) accentColor else if (aodMode) 0xFFDADAE0.toInt() else Color.WHITE
-            pctPaint.textSize = (minDim * 0.195f).coerceIn(13f * d, 27f * d)
-            val hY = pctPaint.textSize + 4f * d
+            pctPaint.textSize = (minDim * 0.255f).coerceIn(18f * d, 38f * d)
+            val hY = pctPaint.textSize + 2f * d
             canvas.drawText(remHoursText, cx, hY, pctPaint)
 
-            subPaint.color = if (aodMode) 0xAA9E9EA8.toInt() else 0xFFB0B0BA.toInt()
-            subPaint.textSize = (minDim * 0.13f).coerceIn(9.5f * d, 18f * d)
-            val mY = hY + subPaint.textSize * 1.10f
+            subPaint.color = if (aodMode) 0xAA9E9EA8.toInt() else 0xFFC8C8D2.toInt()
+            subPaint.textSize = (minDim * 0.195f).coerceIn(14f * d, 29f * d)
+            val mY = hY + subPaint.textSize * 0.96f
             canvas.drawText(remMinutesText, cx, mY, subPaint)
 
-            // 3 circles top row (brought further down) + 3 circles bottom row
-            val rowBotY = h - dotR - 6f * d
-            val rowTopY = (rowBotY - dotR * 2.35f).coerceAtLeast(mY + dotR + 6f * d)
+            // 3 circles top row + 3 circles bottom row neatly below the large time
+            val rowBotY = h - dotR - 5f * d
+            val rowTopY = (rowBotY - dotR * 2.30f).coerceAtLeast(mY + dotR + 5f * d)
             val dotXs = floatArrayOf(leftX, cx, rightX, leftX, cx, rightX)
             val dotYs = floatArrayOf(rowTopY, rowTopY, rowTopY, rowBotY, rowBotY, rowBotY)
 
