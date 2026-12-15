@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 3f02a9f
-# pg_map_hash: SHA-256 3f02a9f503947a6479b39c644e79d25fa50016f9ddeb85b6f6743ad749ed3868
+# pg_map_id: d23cf14
+# pg_map_hash: SHA-256 d23cf14cde861b9948a67ade95198e4ca1376918d9db79133b7461d4b8a0150a
 android.support.v4.app.RemoteActionCompatParcelizer -> android.support.v4.app.RemoteActionCompatParcelizer:
 # {"id":"sourceFile","fileName":"RemoteActionCompatParcelizer.java"}
     0:3:void <init>():8:8 -> <init>
@@ -111079,8 +111079,8 @@ com.personal.nothingmusicwidget.SquareTileView -> com.personal.nothingmusicwidge
 com.personal.nothingmusicwidget.UltraEcoController -> com.personal.nothingmusicwidget.UltraEcoController:
 # {"id":"sourceFile","fileName":"UltraEcoController.kt"}
     0:3:void <init>():12:12 -> <init>
-    0:4:int getGlobalInt(android.content.ContentResolver,java.lang.String,int):140:140 -> getGlobalInt
-    0:4:int getSecureInt(android.content.ContentResolver,java.lang.String,int):148:148 -> getSecureInt
+    0:4:int getGlobalInt(android.content.ContentResolver,java.lang.String,int):134:134 -> getGlobalInt
+    0:4:int getSecureInt(android.content.ContentResolver,java.lang.String,int):142:142 -> getSecureInt
     11:14:void setEnabled(android.content.Context,boolean):31:31 -> setEnabled
     15:21:void setEnabled(android.content.Context,boolean):32:32 -> setEnabled
     22:25:void setEnabled(android.content.Context,boolean):33:33 -> setEnabled
@@ -111125,35 +111125,32 @@ com.personal.nothingmusicwidget.UltraEcoController -> com.personal.nothingmusicw
     352:361:void setEnabled(android.content.Context,boolean):107:107 -> setEnabled
     362:367:void setEnabled(android.content.Context,boolean):109:109 -> setEnabled
     368:378:void setEnabled(android.content.Context,boolean):110:110 -> setEnabled
-    379:384:void setEnabled(android.content.Context,boolean):112:112 -> setEnabled
-    385:397:void setEnabled(android.content.Context,boolean):113:113 -> setEnabled
-    398:403:void setEnabled(android.content.Context,boolean):115:115 -> setEnabled
-    404:417:void setEnabled(android.content.Context,boolean):116:116 -> setEnabled
-    418:423:void setEnabled(android.content.Context,boolean):118:118 -> setEnabled
-    424:435:void setEnabled(android.content.Context,boolean):119:119 -> setEnabled
-    436:439:void setEnabled(android.content.Context,boolean):122:122 -> setEnabled
-    440:443:void setEnabled(android.content.Context,boolean):123:123 -> setEnabled
-    444:447:void setEnabled(android.content.Context,boolean):124:124 -> setEnabled
-    448:451:void setEnabled(android.content.Context,boolean):125:125 -> setEnabled
-    452:455:void setEnabled(android.content.Context,boolean):126:126 -> setEnabled
-    456:459:void setEnabled(android.content.Context,boolean):127:127 -> setEnabled
-    460:463:void setEnabled(android.content.Context,boolean):128:128 -> setEnabled
-    464:467:void setEnabled(android.content.Context,boolean):129:129 -> setEnabled
-    468:471:void setEnabled(android.content.Context,boolean):130:130 -> setEnabled
-    472:474:void setEnabled(android.content.Context,boolean):131:131 -> setEnabled
-    475:479:void setEnabled(android.content.Context,boolean):134:134 -> setEnabled
-    480:496:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):550:550 -> setEnabled
-    480:496:void setEnabled(android.content.Context,boolean):134 -> setEnabled
-    497:511:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):551:551 -> setEnabled
-    497:511:void setEnabled(android.content.Context,boolean):134 -> setEnabled
-    512:513:void setEnabled(android.content.Context,boolean):135:135 -> setEnabled
-    514:521:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):395:395 -> setEnabled
-    514:521:void setEnabled(android.content.Context,boolean):135 -> setEnabled
+    379:385:void setEnabled(android.content.Context,boolean):112:112 -> setEnabled
+    386:388:void setEnabled(android.content.Context,boolean):113:113 -> setEnabled
+    389:391:void setEnabled(android.content.Context,boolean):114:114 -> setEnabled
+    392:395:void setEnabled(android.content.Context,boolean):116:116 -> setEnabled
+    396:399:void setEnabled(android.content.Context,boolean):117:117 -> setEnabled
+    400:403:void setEnabled(android.content.Context,boolean):118:118 -> setEnabled
+    404:407:void setEnabled(android.content.Context,boolean):119:119 -> setEnabled
+    408:411:void setEnabled(android.content.Context,boolean):120:120 -> setEnabled
+    412:417:void setEnabled(android.content.Context,boolean):121:121 -> setEnabled
+    418:423:void setEnabled(android.content.Context,boolean):122:122 -> setEnabled
+    424:429:void setEnabled(android.content.Context,boolean):123:123 -> setEnabled
+    430:433:void setEnabled(android.content.Context,boolean):124:124 -> setEnabled
+    434:436:void setEnabled(android.content.Context,boolean):125:125 -> setEnabled
+    437:441:void setEnabled(android.content.Context,boolean):128:128 -> setEnabled
+    442:458:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):550:550 -> setEnabled
+    442:458:void setEnabled(android.content.Context,boolean):128 -> setEnabled
+    459:473:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):551:551 -> setEnabled
+    459:473:void setEnabled(android.content.Context,boolean):128 -> setEnabled
+    474:475:void setEnabled(android.content.Context,boolean):129:129 -> setEnabled
+    476:483:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):395:395 -> setEnabled
+    476:483:void setEnabled(android.content.Context,boolean):129 -> setEnabled
     5:12:boolean toggle(android.content.Context):25:25 -> toggle
     13:16:boolean toggle(android.content.Context):26:26 -> toggle
-    0:3:void tryPutGlobalInt(android.content.ContentResolver,java.lang.String,int):163:163 -> tryPutGlobalInt
-    0:3:void tryPutSecureInt(android.content.ContentResolver,java.lang.String,int):170:170 -> tryPutSecureInt
-    0:3:void tryPutSystemFloat(android.content.ContentResolver,java.lang.String,float):156:156 -> tryPutSystemFloat
+    0:3:void tryPutGlobalInt(android.content.ContentResolver,java.lang.String,int):157:157 -> tryPutGlobalInt
+    0:3:void tryPutSecureInt(android.content.ContentResolver,java.lang.String,int):164:164 -> tryPutSecureInt
+    0:3:void tryPutSystemFloat(android.content.ContentResolver,java.lang.String,float):150:150 -> tryPutSystemFloat
 com.personal.nothingmusicwidget.WidgetState -> com.personal.nothingmusicwidget.WidgetState:
 # {"id":"sourceFile","fileName":"WidgetState.kt"}
     7:10:void <clinit>():21:21 -> <clinit>

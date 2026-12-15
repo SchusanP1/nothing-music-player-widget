@@ -109,15 +109,9 @@ object UltraEcoController {
             if (prefs.contains(KEY_ORIG_DALTONIZER)) {
                 tryPutSecureInt(cr, "accessibility_display_daltonizer", prefs.getInt(KEY_ORIG_DALTONIZER, 3))
             }
-            if (prefs.contains(KEY_ORIG_DALTONIZER_EN)) {
-                tryPutSecureInt(cr, "accessibility_display_daltonizer_enabled", prefs.getInt(KEY_ORIG_DALTONIZER_EN, 0))
-            }
-            if (prefs.contains(KEY_ORIG_EXTRA_DIM)) {
-                tryPutSecureInt(cr, "reduce_bright_colors_activated", prefs.getInt(KEY_ORIG_EXTRA_DIM, 0))
-            }
-            if (prefs.contains(KEY_ORIG_LOW_POWER)) {
-                tryPutGlobalInt(cr, "low_power", prefs.getInt(KEY_ORIG_LOW_POWER, 0))
-            }
+            tryPutSecureInt(cr, "accessibility_display_daltonizer_enabled", 0)
+            tryPutSecureInt(cr, "reduce_bright_colors_activated", 0)
+            tryPutGlobalInt(cr, "low_power", 0)
 
             prefs.edit()
                 .remove(KEY_ORIG_REFRESH)
