@@ -7,7 +7,7 @@ import android.provider.Settings
 /**
  * Samsung Ultra Power Saving-style controller: toggles system and app power savers
  * cleanly and restores every modified setting back to the user's exact pre-ECO baseline.
- * Never modifies animation scales or Nothing Mistouch Prevention settings.
+ * Never modifies animation scales.
  */
 object UltraEcoController {
 

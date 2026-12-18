@@ -17,7 +17,6 @@ object WidgetState {
     private const val KEY_CLOCK_THEME = "clock_theme_index"
     private const val KEY_PRE_MUTE_VOL = "pre_mute_volume"
     private const val KEY_STAY_ON_BRIGHTNESS_MODE = "stay_on_brightness_mode"
-    private const val KEY_MISTOUCH_ENABLED = "mistouch_prevention_enabled"
 
     const val STAY_ON_BRIGHTNESS_DIMMER = 0
     const val STAY_ON_BRIGHTNESS_AUTO_SENSOR = 1
@@ -191,18 +190,6 @@ object WidgetState {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putInt(KEY_STAY_ON_BRIGHTNESS_MODE, mode.coerceIn(0, 2))
-            .apply()
-    }
-
-    fun isMistouchPreventionEnabled(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_MISTOUCH_ENABLED, true)
-    }
-
-    fun setMistouchPreventionEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_MISTOUCH_ENABLED, enabled)
             .apply()
     }
 }

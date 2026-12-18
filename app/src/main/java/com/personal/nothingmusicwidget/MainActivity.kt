@@ -54,7 +54,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tileLockWidget1: TileRefs
     private lateinit var tileLockWidget2: TileRefs
     private lateinit var tileStayOnBrightness: TileRefs
-    private lateinit var tileMistouch: TileRefs
 
     private var lastExtractSummary: String = ""
     private var cachedSavedCount: Int = 0
@@ -222,12 +221,6 @@ class MainActivity : AppCompatActivity() {
             HapticHelper.click(this, it)
             showStayOnBrightnessDropdown(it)
         }
-        tileMistouch = initTile(R.id.tile_mistouch, R.drawable.ic_grid_lock, "Pocket Mistouch") {
-            HapticHelper.click(this, it)
-            val next = !WidgetState.isMistouchPreventionEnabled(this)
-            PocketMistouchController.setUserMistouchEnabled(this, next)
-            refreshStatus()
-        }
 
         findViewById<TextView>(R.id.btn_open_lock_preview).apply {
             background = GradientDrawable().apply {
@@ -257,8 +250,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        PocketMistouchController.syncFromSystemSetting(this)
-        PocketMistouchController.syncState(this)
         refreshStatus()
         statusBgExecutor.execute {
             MusicWidgetProvider.updateAllWidgets(applicationContext)
@@ -553,12 +544,6 @@ class MainActivity : AppCompatActivity() {
                 else -> "DIMMER • Max Battery"
             },
             isActive = bMode != WidgetState.STAY_ON_BRIGHTNESS_DIMMER
-        )
-        val mistouchOn = WidgetState.isMistouchPreventionEnabled(this)
-        styleTile(
-            tileMistouch,
-            if (mistouchOn) "ON • Pocket Guard" else "OFF • Disabled",
-            isActive = mistouchOn
         )
 
         txtStatus.text = buildString {

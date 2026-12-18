@@ -197,7 +197,7 @@
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <!-- Row 6: Stay-On Brightness & Pocket Mistouch Prevention -->
+        <!-- Row 6: Stay-On Brightness -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -211,8 +211,7 @@
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1" />
 
-            <com.personal.nothingmusicwidget.SquareTileView
-                android:id="@+id/tile_mistouch"
+            <Space
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"

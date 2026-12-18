@@ -273,7 +273,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action ?: return
             if (action == Intent.ACTION_USER_PRESENT) {
-                PocketMistouchController.syncState(this@LockScreenPlayerActivity)
                 restoreOriginalScreenTimeout()
                 finish()
             } else if (action == LocalLyricsFinder.ACTION_LYRICS_UPDATED) {
@@ -826,8 +825,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             handler.removeCallbacks(alwaysOnSleepRunnable)
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             if (!isLandscape) {
-                PocketMistouchController.forceDisableNow(this)
-                PocketMistouchController.stopAll()
                 orientationListener?.disable()
             }
             val minRefreshMode = display?.supportedModes?.minByOrNull { it.refreshRate }
@@ -880,7 +877,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             stopAutoBrightnessSensor()
             handler.removeCallbacks(alwaysOnSleepRunnable)
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            PocketMistouchController.syncState(this)
             val landscapeLyricsEnabled = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_LANDSCAPE_LYRICS).enabled
             if (isLandscape || landscapeLyricsEnabled) {
                 orientationListener?.enable()
@@ -1087,7 +1083,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             setOnClickListener {
                 HapticHelper.click(this@LockScreenPlayerActivity, it)
                 hideTiltLyricsButton(animated = false)
-                PocketMistouchController.forceDisableNow(this@LockScreenPlayerActivity)
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             }
         }
@@ -1865,14 +1860,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun triggerDirectUnlock() {
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if (km == null || !km.isKeyguardLocked) {
-            PocketMistouchController.syncState(this@LockScreenPlayerActivity)
             restoreOriginalScreenTimeout()
             finish()
             return
         }
         km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() {
-                PocketMistouchController.syncState(this@LockScreenPlayerActivity)
                 restoreOriginalScreenTimeout()
                 finish()
             }
@@ -2409,16 +2402,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if ((km != null && !km.isKeyguardLocked) || !MediaListenerService.hasPlayableMedia(this)) {
-            PocketMistouchController.syncState(this)
             restoreOriginalScreenTimeout()
             finish()
             return
-        }
-        if (isAlwaysOn && !isLandscape) {
-            PocketMistouchController.forceDisableNow(this)
-            PocketMistouchController.stopAll()
-        } else {
-            PocketMistouchController.syncState(this)
         }
         setupTorchController()
         resetMediaUiCache()
@@ -2448,7 +2434,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         orientationListener?.disable()
         compassWidgetBox?.deactivateToStandby()
         hideTiltLyricsButton(animated = false)
-        PocketMistouchController.syncState(this)
         handler.removeCallbacks(refreshRunnable)
         handler.removeCallbacks(mediaActionSyncRunnable)
         handler.removeCallbacks(amoledShiftRunnable)
@@ -2491,7 +2476,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
         orientationListener?.disable()
         unbindDirectMediaCallbacks()
-        PocketMistouchController.syncState(this)
         unlockGlowAnimator?.cancel()
         handler.removeCallbacks(clockThemeAutoHideRunnable)
         handler.removeCallbacks(mediaActionSyncRunnable)
