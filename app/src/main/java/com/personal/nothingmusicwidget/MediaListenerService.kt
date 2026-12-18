@@ -10,6 +10,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -103,10 +107,39 @@ class MediaListenerService : NotificationListenerService() {
             pickAndBindController(controllers)
         }
 
+    private var proximitySensorManager: SensorManager? = null
+    private var proximityListener: SensorEventListener? = null
+    private val proximityTimeoutRunnable = Runnable {
+        unregisterOneShotProximity()
+        launchLockScreenIfReady()
+    }
+
+    private fun unregisterOneShotProximity() {
+        handler.removeCallbacks(proximityTimeoutRunnable)
+        proximityListener?.let { l ->
+            runCatching { proximitySensorManager?.unregisterListener(l) }
+        }
+        proximityListener = null
+    }
+
+    private fun launchLockScreenIfReady() {
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        if (pm?.isInteractive == true &&
+            km?.isKeyguardLocked == true &&
+            WidgetState.isLockScreenPlayerEnabled(this@MediaListenerService) &&
+            hasPlayableMedia(this@MediaListenerService)
+        ) {
+            launchLockScreenPlayer()
+        }
+    }
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val action = intent?.action ?: return
             if (action == Intent.ACTION_USER_PRESENT) {
+                unregisterOneShotProximity()
+                handler.removeCallbacks(screenWakeRunnable)
                 LockScreenPlayerActivity.closeIfRunning()
                 if (WidgetState.isPlaying && MusicWidgetProvider.hasAnyWidgets(this@MediaListenerService)) {
                     startVisualizerLoop()
@@ -114,10 +147,16 @@ class MediaListenerService : NotificationListenerService() {
                 return
             }
             if (!WidgetState.isLockScreenPlayerEnabled(this@MediaListenerService)) {
-                if (action == Intent.ACTION_SCREEN_OFF) stopVisualizerLoop()
+                if (action == Intent.ACTION_SCREEN_OFF) {
+                    unregisterOneShotProximity()
+                    handler.removeCallbacks(screenWakeRunnable)
+                    stopVisualizerLoop()
+                }
                 return
             }
             if (!hasPlayableMedia(this@MediaListenerService)) {
+                unregisterOneShotProximity()
+                handler.removeCallbacks(screenWakeRunnable)
                 LockScreenPlayerActivity.closeIfRunning()
                 if (action == Intent.ACTION_SCREEN_OFF) stopVisualizerLoop()
                 return
@@ -125,13 +164,14 @@ class MediaListenerService : NotificationListenerService() {
 
             if (action == Intent.ACTION_SCREEN_OFF) {
                 stopVisualizerLoop()
+                unregisterOneShotProximity()
                 handler.removeCallbacks(screenWakeRunnable)
                 // Close after sleep completes so keyguard returns un-occluded before next wake.
-                handler.postDelayed(screenSleepCleanupRunnable, 850L)
+                handler.postDelayed(screenSleepCleanupRunnable, 300L)
             } else if (action == Intent.ACTION_SCREEN_ON) {
                 handler.removeCallbacks(screenSleepCleanupRunnable)
                 handler.removeCallbacks(screenWakeRunnable)
-                handler.postDelayed(screenWakeRunnable, 120L)
+                handler.postDelayed(screenWakeRunnable, 350L)
             }
         }
     }
@@ -146,12 +186,39 @@ class MediaListenerService : NotificationListenerService() {
     private val screenWakeRunnable = Runnable {
         val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        if (pm?.isInteractive == true &&
-            km?.isKeyguardLocked == true &&
-            WidgetState.isLockScreenPlayerEnabled(this@MediaListenerService) &&
-            hasPlayableMedia(this@MediaListenerService)
+        if (pm?.isInteractive != true ||
+            km?.isKeyguardLocked != true ||
+            !WidgetState.isLockScreenPlayerEnabled(this@MediaListenerService) ||
+            !hasPlayableMedia(this@MediaListenerService)
         ) {
-            launchLockScreenPlayer()
+            return@Runnable
+        }
+        val sm = proximitySensorManager ?: (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
+        proximitySensorManager = sm
+        val prox = sm?.getDefaultSensor(Sensor.TYPE_PROXIMITY)
+        if (prox == null) {
+            launchLockScreenIfReady()
+            return@Runnable
+        }
+        unregisterOneShotProximity()
+        val threshold = minOf(prox.maximumRange, 3f)
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                unregisterOneShotProximity()
+                val dist = event.values.firstOrNull() ?: threshold
+                if (dist >= threshold) {
+                    launchLockScreenIfReady()
+                }
+            }
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        proximityListener = listener
+        if (sm.registerListener(listener, prox, SensorManager.SENSOR_DELAY_FASTEST, handler)) {
+            handler.postDelayed(proximityTimeoutRunnable, 180L)
+        } else {
+            proximityListener = null
+            launchLockScreenIfReady()
         }
     }
 
@@ -455,6 +522,9 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        unregisterOneShotProximity()
+        handler.removeCallbacks(screenWakeRunnable)
+        handler.removeCallbacks(screenSleepCleanupRunnable)
         handler.removeCallbacks(sleepWatchdogRunnable)
         try {
             unregisterReceiver(screenReceiver)

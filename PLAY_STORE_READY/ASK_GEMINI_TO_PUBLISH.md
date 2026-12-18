@@ -51,7 +51,7 @@ Using the files right inside this PLAY_STORE_READY folder, walk me through / hel
 4. Upload Release Bundle & Submit:
    - Go to Testing -> Closed testing (required for new personal Play Console accounts) or Production -> Create new release
    - Keep Play App Signing enabled (recommended default)
-   - Upload NothingMusicPlayer-v1.2.0-release.aab
+   - Upload NothingMusicPlayer-v1.2.1-release.aab
    - Upload mapping.txt under Deobfuscation / ReTrace files
    - Save, check any warnings, and click Submit for review!
 ```
@@ -59,8 +59,8 @@ Using the files right inside this PLAY_STORE_READY folder, walk me through / hel
 ---
 
 ## Complete File List Inside `PLAY_STORE_READY/`
-- `NothingMusicPlayer-v1.2.0-release.aab` — **Upload this `.aab` to Google Play Console**
-- `NothingMusicPlayer-v1.2.0-release.apk` — Signed standalone APK for sideload testing on Android
+- `NothingMusicPlayer-v1.2.1-release.aab` — **Upload this `.aab` to Google Play Console**
+- `NothingMusicPlayer-v1.2.1-release.apk` — Signed standalone APK for sideload testing on Android
 - `mapping.txt` — R8 crash deobfuscation file for Play Console
 - `STORE_LISTING_COPY_PASTE.md` — Copy-paste App Name (20 chars), Short Description (78 chars), Full Description (<4,000 chars including Ultra ECO Battery Saver), and SEO keywords
 - `PLAY_CONSOLE_ANSWERS.md` — Copy-paste answers for Data Safety, Privacy Policy URL, Ads, Target Audience, and Sensitive Permissions
