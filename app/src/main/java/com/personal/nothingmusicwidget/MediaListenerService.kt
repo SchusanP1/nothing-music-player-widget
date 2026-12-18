@@ -201,6 +201,7 @@ class MediaListenerService : NotificationListenerService() {
         super.onListenerConnected()
         instanceRef = java.lang.ref.WeakReference(this)
         PocketMistouchController.syncState(this)
+        scheduleSleepWatchdogInternal()
         try {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
@@ -311,9 +312,37 @@ class MediaListenerService : NotificationListenerService() {
         syncFromController(preferred)
     }
 
+    private val sleepWatchdogRunnable = object : Runnable {
+        override fun run() {
+            if (!WidgetState.isTimerEnabled(this@MediaListenerService)) return
+            if (!SleepTimerController.checkAndExpireIfDue(this@MediaListenerService)) {
+                val rem = (WidgetState.getTimerEndMs(this@MediaListenerService) - System.currentTimeMillis())
+                    .coerceIn(1_000L, 15_000L)
+                handler.postDelayed(this, rem)
+            }
+        }
+    }
+
+    private fun scheduleSleepWatchdogInternal() {
+        handler.removeCallbacks(sleepWatchdogRunnable)
+        if (!WidgetState.isTimerEnabled(this)) return
+        if (!SleepTimerController.checkAndExpireIfDue(this)) {
+            val rem = (WidgetState.getTimerEndMs(this) - System.currentTimeMillis())
+                .coerceIn(500L, 15_000L)
+            handler.postDelayed(sleepWatchdogRunnable, rem)
+        }
+    }
+
     private fun syncFromController(controller: MediaController?) {
         if (controller == null) return
         val stateVal = controller.playbackState?.state ?: PlaybackState.STATE_NONE
+        if (SleepTimerController.checkAndExpireIfDue(this)) return
+        if (SleepTimerController.wasRecentlyExpired() &&
+            (stateVal == PlaybackState.STATE_PLAYING || stateVal == PlaybackState.STATE_BUFFERING)
+        ) {
+            runCatching { controller.transportControls.pause() }
+            return
+        }
         syncFromControllerSnapshot(this, controller)
 
         LocalLyricsFinder.prefetchOfflineAsync(
@@ -434,6 +463,7 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(sleepWatchdogRunnable)
         PocketMistouchController.stopAll()
         try {
             unregisterReceiver(screenReceiver)
@@ -544,6 +574,11 @@ class MediaListenerService : NotificationListenerService() {
             } catch (_: Exception) {
                 null
             }
+        }
+
+        fun syncSleepTimerWatchdog(context: Context) {
+            val svc = instanceRef?.get() ?: return
+            svc.handler.post { svc.scheduleSleepWatchdogInternal() }
         }
 
         fun syncEcoState(context: Context) {

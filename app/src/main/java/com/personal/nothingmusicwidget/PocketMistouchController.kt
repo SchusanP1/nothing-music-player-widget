@@ -101,10 +101,13 @@ object PocketMistouchController {
         appCtx = ctx
         if (!hasWriteSecure(ctx)) return
 
-        if (!shouldMonitorPocket(ctx) || isHorizontalDisplay(ctx)) {
+        if (!WidgetState.isMistouchPreventionEnabled(ctx) ||
+            !shouldMonitorPocket(ctx) ||
+            isHorizontalDisplay(ctx)
+        ) {
             pocketMatchCount = 0
             writeMistouchEnabled(ctx, false)
-            if (!shouldMonitorPocket(ctx)) {
+            if (!WidgetState.isMistouchPreventionEnabled(ctx) || !shouldMonitorPocket(ctx)) {
                 stopSensor()
             }
             return

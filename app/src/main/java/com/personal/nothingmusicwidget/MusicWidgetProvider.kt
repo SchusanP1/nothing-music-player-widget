@@ -172,17 +172,7 @@ class MusicWidgetProvider : AppWidgetProvider() {
             }
 
             ACTION_TIMER_EXPIRED -> {
-                val mins = WidgetState.getTimerMinutes(context)
-                WidgetState.setTimerState(context, false, mins, 0L)
-                WidgetState.showTimerTextUntilMs = 0L
-                val controller = MediaListenerService.getActiveController(context)
-                if (controller != null) {
-                    controller.transportControls.pause()
-                } else {
-                    sendMediaKey(audioManager, KeyEvent.KEYCODE_MEDIA_PAUSE)
-                }
-                WidgetState.isPlaying = false
-                updateAllWidgets(context)
+                SleepTimerController.expireNow(context)
             }
 
             ACTION_OUTPUT_SWITCH -> {
@@ -287,25 +277,11 @@ class MusicWidgetProvider : AppWidgetProvider() {
     }
 
     private fun scheduleSleepAlarm(context: Context, triggerAtWallMs: Long) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pi = PendingIntent.getBroadcast(
-            context,
-            99,
-            Intent(context, MusicWidgetProvider::class.java).apply { action = ACTION_TIMER_EXPIRED },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtWallMs, pi)
+        SleepTimerController.schedule(context, triggerAtWallMs)
     }
 
     private fun cancelSleepAlarm(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pi = PendingIntent.getBroadcast(
-            context,
-            99,
-            Intent(context, MusicWidgetProvider::class.java).apply { action = ACTION_TIMER_EXPIRED },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        alarmManager.cancel(pi)
+        SleepTimerController.cancel(context)
     }
 
     private fun scheduleRevertTimerIcon(context: Context) {

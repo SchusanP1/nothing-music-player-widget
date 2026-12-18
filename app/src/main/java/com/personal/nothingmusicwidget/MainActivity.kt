@@ -53,6 +53,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tileRefresh: TileRefs
     private lateinit var tileLockWidget1: TileRefs
     private lateinit var tileLockWidget2: TileRefs
+    private lateinit var tileStayOnBrightness: TileRefs
+    private lateinit var tileMistouch: TileRefs
 
     private var lastExtractSummary: String = ""
     private var cachedSavedCount: Int = 0
@@ -215,6 +217,22 @@ class MainActivity : AppCompatActivity() {
         tileLockWidget2 = initTile(R.id.tile_lock_widget_2, R.drawable.ic_grid_widget, "Lock Widget 2") {
             HapticHelper.click(this, it)
             openLockWidgetPickerDialog(1)
+        }
+        tileStayOnBrightness = initTile(R.id.tile_stay_on_brightness, R.drawable.ic_power_saver, "Stay-On Brightness") {
+            HapticHelper.click(this, it)
+            showStayOnBrightnessDropdown(it)
+        }
+        tileMistouch = initTile(R.id.tile_mistouch, R.drawable.ic_grid_lock, "Pocket Mistouch") {
+            HapticHelper.click(this, it)
+            val next = !WidgetState.isMistouchPreventionEnabled(this)
+            WidgetState.setMistouchPreventionEnabled(this, next)
+            if (next) {
+                PocketMistouchController.syncState(this)
+            } else {
+                PocketMistouchController.forceDisableNow(this)
+                PocketMistouchController.stopAll()
+            }
+            refreshStatus()
         }
 
         findViewById<TextView>(R.id.btn_open_lock_preview).apply {
@@ -531,12 +549,49 @@ class MainActivity : AppCompatActivity() {
             if (slot2Label != null) "ON • $slot2Label" else "Optional • 2nd Slot",
             isActive = slot2Label != null
         )
+        val bMode = WidgetState.getStayOnBrightnessMode(this)
+        styleTile(
+            tileStayOnBrightness,
+            when (bMode) {
+                WidgetState.STAY_ON_BRIGHTNESS_AUTO_SENSOR -> "AUTO • Light Sensor"
+                WidgetState.STAY_ON_BRIGHTNESS_DONT_DIM -> "NO DIM • Keep Bright"
+                else -> "DIMMER • Max Battery"
+            },
+            isActive = bMode != WidgetState.STAY_ON_BRIGHTNESS_DIMMER
+        )
+        val mistouchOn = WidgetState.isMistouchPreventionEnabled(this)
+        styleTile(
+            tileMistouch,
+            if (mistouchOn) "ON • Pocket Guard" else "OFF • Disabled",
+            isActive = mistouchOn
+        )
 
         txtStatus.text = buildString {
             appendLine("Now Playing: ${WidgetState.songTitle} — ${WidgetState.artistName}")
             appendLine("Lyrics Folder: $savedCount saved • External SAF: $safCount")
             append("Ultra ECO: ${if (ecoOn) "ON" else "OFF"} • Online Auto-Lyrics: ON when network available")
         }
+    }
+
+    private fun showStayOnBrightnessDropdown(anchor: View) {
+        val popup = android.widget.PopupMenu(this, anchor)
+        val current = WidgetState.getStayOnBrightnessMode(this)
+        val labels = listOf(
+            "Keep Dimmer (Max Battery)",
+            "Auto (Phone Brightness Sensor)",
+            "Don't Dim (Keep Normal)"
+        )
+        labels.forEachIndexed { idx, label ->
+            val prefix = if (idx == current) "● " else "○ "
+            popup.menu.add(0, idx, idx, "$prefix$label")
+        }
+        popup.setOnMenuItemClickListener { item ->
+            HapticHelper.tick(this, anchor)
+            WidgetState.setStayOnBrightnessMode(this, item.itemId)
+            refreshStatus()
+            true
+        }
+        popup.show()
     }
 
     private fun extractLyricsNow() {

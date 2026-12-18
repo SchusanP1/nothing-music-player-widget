@@ -28,6 +28,10 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -134,6 +138,31 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private var lastSeekBarProgress: Int = -1
     private var lastBatteryText: String = ""
     private var isAlwaysOnAwake: Boolean = false
+    private var lightSensorManager: SensorManager? = null
+    private var isLightSensorListening: Boolean = false
+    private var lastAutoLuxBrightness: Float = -1f
+    private val lightSensorListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (event.sensor.type != Sensor.TYPE_LIGHT) return
+            if (!isAlwaysOn || isAlwaysOnAwake) return
+            if (WidgetState.getStayOnBrightnessMode(this@LockScreenPlayerActivity) != WidgetState.STAY_ON_BRIGHTNESS_AUTO_SENSOR) return
+            val lux = event.values[0].coerceAtLeast(0f)
+            val mapped = when {
+                lux <= 2f -> 0.012f
+                lux <= 30f -> 0.03f + ((lux - 2f) / 28f) * 0.09f
+                lux <= 300f -> 0.12f + ((lux - 30f) / 270f) * 0.28f
+                else -> (0.40f + ((lux - 300f) / 1200f) * 0.35f).coerceAtMost(0.78f)
+            }
+            if (kotlin.math.abs(mapped - lastAutoLuxBrightness) >= 0.02f) {
+                lastAutoLuxBrightness = mapped
+                window.attributes = window.attributes.apply {
+                    screenBrightness = mapped
+                }
+            }
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    }
     private val alwaysOnSleepRunnable = Runnable {
         if (isAlwaysOn && isAlwaysOnAwake) {
             enterAlwaysOnStaticPicture()
@@ -752,6 +781,43 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         handler.postDelayed(refreshRunnable, toNextMinute)
     }
 
+    private fun startAutoBrightnessSensorIfNeeded() {
+        if (!isAlwaysOn || isAlwaysOnAwake) {
+            stopAutoBrightnessSensor()
+            return
+        }
+        if (WidgetState.getStayOnBrightnessMode(this) != WidgetState.STAY_ON_BRIGHTNESS_AUTO_SENSOR) {
+            stopAutoBrightnessSensor()
+            return
+        }
+        if (isLightSensorListening) return
+        val sm = lightSensorManager ?: (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
+        lightSensorManager = sm
+        val light = sm?.getDefaultSensor(Sensor.TYPE_LIGHT) ?: return
+        if (sm.registerListener(lightSensorListener, light, 500_000)) {
+            isLightSensorListening = true
+        }
+    }
+
+    private fun stopAutoBrightnessSensor() {
+        if (!isLightSensorListening) return
+        runCatching { lightSensorManager?.unregisterListener(lightSensorListener) }
+        isLightSensorListening = false
+        lastAutoLuxBrightness = -1f
+    }
+
+    private fun resolveDeskTargetBrightness(): Float {
+        if (isPowerSaverActive() && !(isAlwaysOn && isAlwaysOnAwake)) return 0.004f
+        if (!isAlwaysOn || isAlwaysOnAwake) return -1f
+        return when (WidgetState.getStayOnBrightnessMode(this)) {
+            WidgetState.STAY_ON_BRIGHTNESS_AUTO_SENSOR -> {
+                if (lastAutoLuxBrightness > 0f) lastAutoLuxBrightness else -1f
+            }
+            WidgetState.STAY_ON_BRIGHTNESS_DONT_DIM -> -1f
+            else -> 0.004f
+        }
+    }
+
     private fun applyAlwaysOnUi(animate: Boolean) {
         val btn = btnAlwaysOn
         val stayBaseAlpha = LockLayoutConfig.getElement(this, LockLayoutConfig.ELEM_STAY_ON).alpha
@@ -766,11 +832,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
             val minRefreshMode = display?.supportedModes?.minByOrNull { it.refreshRate }
             window.attributes = window.attributes.apply {
-                screenBrightness = 0.004f
+                screenBrightness = resolveDeskTargetBrightness()
                 if (minRefreshMode != null) {
                     preferredDisplayModeId = minRefreshMode.modeId
                 }
             }
+            startAutoBrightnessSensorIfNeeded()
             lastAppliedEcoBrightness = true
             btn?.let {
                 it.text = "ALWAYS ON"
@@ -810,6 +877,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             }
         } else {
             isAlwaysOnAwake = false
+            stopAutoBrightnessSensor()
             handler.removeCallbacks(alwaysOnSleepRunnable)
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             PocketMistouchController.syncState(this)
@@ -2193,19 +2261,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             val chosenMins = optionsMinutes[selectedIdx]
             if (chosenMins == 0) {
                 WidgetState.setTimerState(this, false, WidgetState.getTimerMinutes(this), 0L)
+                SleepTimerController.cancel(this)
             } else {
                 val endMs = System.currentTimeMillis() + chosenMins * 60_000L
                 WidgetState.setTimerState(this, true, chosenMins, endMs)
-                val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                val pi = PendingIntent.getBroadcast(
-                    this,
-                    99,
-                    Intent(this, MusicWidgetProvider::class.java).apply {
-                        action = MusicWidgetProvider.ACTION_TIMER_EXPIRED
-                    },
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                alarmManager.set(AlarmManager.RTC_WAKEUP, endMs, pi)
+                SleepTimerController.schedule(this, endMs)
             }
             MusicWidgetProvider.updateAllWidgets(this)
             renderUi()
@@ -2394,6 +2454,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         handler.removeCallbacks(amoledShiftRunnable)
         handler.removeCallbacks(alwaysOnSleepRunnable)
         handler.removeCallbacks(tiltLyricsHideRunnable)
+        stopAutoBrightnessSensor()
         isAlwaysOnAwake = false
         unlockGlowAnimator?.cancel()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -2437,6 +2498,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         handler.removeCallbacks(amoledShiftRunnable)
         handler.removeCallbacks(alwaysOnSleepRunnable)
         handler.removeCallbacks(tiltLyricsHideRunnable)
+        stopAutoBrightnessSensor()
         isAlwaysOnAwake = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
@@ -2775,6 +2837,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     private fun renderUi() {
+        SleepTimerController.checkAndExpireIfDue(this)
         val controller = MediaListenerService.refreshFromActiveSession(this)
         val now = Date()
         applyClockThemeUi(now)
@@ -2990,9 +3053,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             lastAppliedEcoBrightness = deskSavingOn
             val minRefreshMode = if (deskSavingOn) display?.supportedModes?.minByOrNull { it.refreshRate } else null
             window.attributes = window.attributes.apply {
-                screenBrightness = if (deskSavingOn) 0.004f else -1f
+                screenBrightness = resolveDeskTargetBrightness()
                 preferredDisplayModeId = minRefreshMode?.modeId ?: 0
             }
+            if (deskSavingOn) startAutoBrightnessSensorIfNeeded() else stopAutoBrightnessSensor()
         }
 
         val duration = controller?.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
