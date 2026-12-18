@@ -45,7 +45,7 @@ object PocketMistouchController {
             if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
             val ctx = appCtx ?: return
 
-            if (!shouldMonitorPocket(ctx)) {
+            if (!WidgetState.isMistouchPreventionEnabled(ctx) || !shouldMonitorPocket(ctx)) {
                 pocketMatchCount = 0
                 writeMistouchEnabled(ctx, false)
                 stopSensor()
@@ -75,12 +75,11 @@ object PocketMistouchController {
             val ny = gravY / mag
             val nz = gravZ / mag
 
-            // Strict pocket angle only:
-            // Never horizontal/landscape, never flat on a table/lap,
-            // only top-down inverted pocket (ny <= -0.64) or deeply vertical (ny >= 0.82)
-            val inStrictPocketAngle = abs(nx) <= 0.36f &&
-                abs(nz) <= 0.76f &&
-                (ny <= -0.64f || (ny >= 0.82f && abs(nz) <= 0.57f))
+            // Strict vertical-up or vertical-down pocket angle only:
+            // OFF when horizontal, OFF when flat on desk, active only at specific vertical position
+            val inStrictPocketAngle = abs(nx) <= 0.28f &&
+                abs(nz) <= 0.45f &&
+                abs(ny) >= 0.85f
 
             if (inStrictPocketAngle) {
                 if (pocketMatchCount < 2) pocketMatchCount++
@@ -96,18 +95,55 @@ object PocketMistouchController {
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     }
 
+    fun syncFromSystemSetting(context: Context): Boolean {
+        val ctx = context.applicationContext
+        appCtx = ctx
+        val sysVal = try {
+            Settings.Secure.getInt(ctx.contentResolver, KEY_NT_MISTOUCH, -1)
+        } catch (_: Exception) {
+            -1
+        }
+        if (sysVal == 0 || sysVal == 1) {
+            val enabled = sysVal == 1
+            if (WidgetState.isMistouchPreventionEnabled(ctx) != enabled) {
+                WidgetState.setMistouchPreventionEnabled(ctx, enabled)
+            }
+            return enabled
+        }
+        return WidgetState.isMistouchPreventionEnabled(ctx)
+    }
+
+    fun setUserMistouchEnabled(context: Context, enabled: Boolean) {
+        val ctx = context.applicationContext
+        appCtx = ctx
+        WidgetState.setMistouchPreventionEnabled(ctx, enabled)
+        if (hasWriteSecure(ctx)) {
+            try {
+                Settings.Secure.putInt(ctx.contentResolver, KEY_NT_MISTOUCH, if (enabled) 1 else 0)
+            } catch (_: Exception) {
+            }
+        }
+        if (enabled) {
+            syncState(ctx)
+        } else {
+            forceDisableNow(ctx)
+            stopAll()
+        }
+    }
+
     fun syncState(context: Context) {
         val ctx = context.applicationContext
         appCtx = ctx
         if (!hasWriteSecure(ctx)) return
 
-        if (!WidgetState.isMistouchPreventionEnabled(ctx) ||
+        val userEnabled = syncFromSystemSetting(ctx)
+        if (!userEnabled ||
             !shouldMonitorPocket(ctx) ||
             isHorizontalDisplay(ctx)
         ) {
             pocketMatchCount = 0
             writeMistouchEnabled(ctx, false)
-            if (!WidgetState.isMistouchPreventionEnabled(ctx) || !shouldMonitorPocket(ctx)) {
+            if (!userEnabled || !shouldMonitorPocket(ctx)) {
                 stopSensor()
             }
             return
@@ -191,16 +227,6 @@ object PocketMistouchController {
         }
         try {
             Settings.Secure.putInt(ctx.contentResolver, KEY_FULLSCREEN_MISTOUCH, target)
-            if (!enable) {
-                val ntVal = try {
-                    Settings.Secure.getInt(ctx.contentResolver, KEY_NT_MISTOUCH, 0)
-                } catch (_: Exception) {
-                    0
-                }
-                if (ntVal != 0) {
-                    Settings.Secure.putInt(ctx.contentResolver, KEY_NT_MISTOUCH, 0)
-                }
-            }
             lastWrittenValue = target
         } catch (_: Exception) {
         }

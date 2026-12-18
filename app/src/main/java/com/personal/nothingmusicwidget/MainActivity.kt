@@ -225,13 +225,7 @@ class MainActivity : AppCompatActivity() {
         tileMistouch = initTile(R.id.tile_mistouch, R.drawable.ic_grid_lock, "Pocket Mistouch") {
             HapticHelper.click(this, it)
             val next = !WidgetState.isMistouchPreventionEnabled(this)
-            WidgetState.setMistouchPreventionEnabled(this, next)
-            if (next) {
-                PocketMistouchController.syncState(this)
-            } else {
-                PocketMistouchController.forceDisableNow(this)
-                PocketMistouchController.stopAll()
-            }
+            PocketMistouchController.setUserMistouchEnabled(this, next)
             refreshStatus()
         }
 
@@ -263,6 +257,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        PocketMistouchController.syncFromSystemSetting(this)
         PocketMistouchController.syncState(this)
         refreshStatus()
         statusBgExecutor.execute {
