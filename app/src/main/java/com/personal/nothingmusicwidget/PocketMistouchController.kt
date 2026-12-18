@@ -39,6 +39,8 @@ object PocketMistouchController {
     private var hasGravitySample = false
     private var pocketMatchCount = 0
     private var lastWrittenValue: Int = -1
+    @Volatile
+    private var suppressExternalSyncUntilMs: Long = 0L
 
     private val accelListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -47,14 +49,14 @@ object PocketMistouchController {
 
             if (!WidgetState.isMistouchPreventionEnabled(ctx) || !shouldMonitorPocket(ctx)) {
                 pocketMatchCount = 0
-                writeMistouchEnabled(ctx, false)
+                writeMistouchEnabled(ctx, active = false, keepMasterToggle = true)
                 stopSensor()
                 return
             }
 
             if (isHorizontalDisplay(ctx)) {
                 pocketMatchCount = 0
-                writeMistouchEnabled(ctx, false)
+                writeMistouchEnabled(ctx, active = false, keepMasterToggle = false)
                 return
             }
 
@@ -84,20 +86,29 @@ object PocketMistouchController {
             if (inStrictPocketAngle) {
                 if (pocketMatchCount < 2) pocketMatchCount++
                 if (pocketMatchCount >= 2) {
-                    writeMistouchEnabled(ctx, true)
+                    writeMistouchEnabled(ctx, active = true, keepMasterToggle = true)
                 }
             } else {
                 pocketMatchCount = 0
-                writeMistouchEnabled(ctx, false)
+                writeMistouchEnabled(ctx, active = false, keepMasterToggle = false)
             }
         }
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
     }
 
+    fun onSystemSettingChanged(context: Context) {
+        if (android.os.SystemClock.elapsedRealtime() < suppressExternalSyncUntilMs) return
+        syncFromSystemSetting(context)
+        syncState(context)
+    }
+
     fun syncFromSystemSetting(context: Context): Boolean {
         val ctx = context.applicationContext
         appCtx = ctx
+        if (android.os.SystemClock.elapsedRealtime() < suppressExternalSyncUntilMs) {
+            return WidgetState.isMistouchPreventionEnabled(ctx)
+        }
         val sysVal = try {
             Settings.Secure.getInt(ctx.contentResolver, KEY_NT_MISTOUCH, -1)
         } catch (_: Exception) {
@@ -118,6 +129,7 @@ object PocketMistouchController {
         appCtx = ctx
         WidgetState.setMistouchPreventionEnabled(ctx, enabled)
         if (hasWriteSecure(ctx)) {
+            suppressExternalSyncUntilMs = android.os.SystemClock.elapsedRealtime() + 450L
             try {
                 Settings.Secure.putInt(ctx.contentResolver, KEY_NT_MISTOUCH, if (enabled) 1 else 0)
             } catch (_: Exception) {
@@ -136,21 +148,30 @@ object PocketMistouchController {
         appCtx = ctx
         if (!hasWriteSecure(ctx)) return
 
-        val userEnabled = syncFromSystemSetting(ctx)
-        if (!userEnabled ||
-            !shouldMonitorPocket(ctx) ||
-            isHorizontalDisplay(ctx)
-        ) {
+        val userEnabled = WidgetState.isMistouchPreventionEnabled(ctx)
+        if (!userEnabled) {
             pocketMatchCount = 0
-            writeMistouchEnabled(ctx, false)
-            if (!userEnabled || !shouldMonitorPocket(ctx)) {
-                stopSensor()
-            }
+            writeMistouchEnabled(ctx, active = false, keepMasterToggle = false)
+            stopSensor()
             return
         }
 
-        // Device is locked + screen interactive + not horizontal: wait for strict pocket angle confirmation
-        writeMistouchEnabled(ctx, false)
+        if (!shouldMonitorPocket(ctx)) {
+            pocketMatchCount = 0
+            // When unlocked, keep System Settings toggle in sync with user preference, fullscreen=0
+            writeMistouchEnabled(ctx, active = false, keepMasterToggle = true)
+            stopSensor()
+            return
+        }
+
+        if (isHorizontalDisplay(ctx)) {
+            pocketMatchCount = 0
+            writeMistouchEnabled(ctx, active = false, keepMasterToggle = false)
+            return
+        }
+
+        // Device is locked + screen interactive + not horizontal: wait for strict vertical pocket angle
+        writeMistouchEnabled(ctx, active = false, keepMasterToggle = false)
         startSensor(ctx)
     }
 
@@ -158,7 +179,7 @@ object PocketMistouchController {
         val ctx = context.applicationContext
         appCtx = ctx
         pocketMatchCount = 0
-        writeMistouchEnabled(ctx, false)
+        writeMistouchEnabled(ctx, active = false, keepMasterToggle = false)
     }
 
     fun stopAll() {
@@ -214,20 +235,25 @@ object PocketMistouchController {
             PackageManager.PERMISSION_GRANTED
     }
 
-    private fun writeMistouchEnabled(ctx: Context, enable: Boolean) {
+    private fun writeMistouchEnabled(ctx: Context, active: Boolean, keepMasterToggle: Boolean) {
         if (!hasWriteSecure(ctx)) return
-        val target = if (enable) 1 else 0
-        if (lastWrittenValue == target) {
-            val actual = try {
-                Settings.Secure.getInt(ctx.contentResolver, KEY_FULLSCREEN_MISTOUCH, -1)
-            } catch (_: Exception) {
-                target
-            }
-            if (actual == target) return
+        val targetFull = if (active) 1 else 0
+        val targetNt = if (active) {
+            1
+        } else if (keepMasterToggle && WidgetState.isMistouchPreventionEnabled(ctx)) {
+            1
+        } else {
+            0
         }
+        suppressExternalSyncUntilMs = android.os.SystemClock.elapsedRealtime() + 350L
         try {
-            Settings.Secure.putInt(ctx.contentResolver, KEY_FULLSCREEN_MISTOUCH, target)
-            lastWrittenValue = target
+            if (Settings.Secure.getInt(ctx.contentResolver, KEY_FULLSCREEN_MISTOUCH, -1) != targetFull) {
+                Settings.Secure.putInt(ctx.contentResolver, KEY_FULLSCREEN_MISTOUCH, targetFull)
+            }
+            if (Settings.Secure.getInt(ctx.contentResolver, KEY_NT_MISTOUCH, -1) != targetNt) {
+                Settings.Secure.putInt(ctx.contentResolver, KEY_NT_MISTOUCH, targetNt)
+            }
+            lastWrittenValue = targetFull
         } catch (_: Exception) {
         }
     }

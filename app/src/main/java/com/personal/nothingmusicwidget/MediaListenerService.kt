@@ -197,11 +197,28 @@ class MediaListenerService : NotificationListenerService() {
         }
     }
 
+    private var mistouchObserver: android.database.ContentObserver? = null
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         instanceRef = java.lang.ref.WeakReference(this)
+        PocketMistouchController.syncFromSystemSetting(this)
         PocketMistouchController.syncState(this)
         scheduleSleepWatchdogInternal()
+        try {
+            val obs = object : android.database.ContentObserver(handler) {
+                override fun onChange(selfChange: Boolean) {
+                    PocketMistouchController.onSystemSettingChanged(this@MediaListenerService)
+                }
+            }
+            contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor("nt_mistouch_prevention_enable"),
+                false,
+                obs
+            )
+            mistouchObserver = obs
+        } catch (_: Exception) {
+        }
         try {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
@@ -236,6 +253,8 @@ class MediaListenerService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         try {
+            mistouchObserver?.let { contentResolver.unregisterContentObserver(it) }
+            mistouchObserver = null
             unregisterReceiver(screenReceiver)
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             am?.unregisterAudioDeviceCallback(audioDeviceCallback)
