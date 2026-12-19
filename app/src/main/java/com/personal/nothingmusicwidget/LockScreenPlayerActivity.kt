@@ -269,13 +269,24 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     private lateinit var swipeDetector: GestureDetector
 
+    private var isUnlockReceiverRegistered = false
+    private var isLyricsReceiverRegistered = false
+
     private val unlockReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val action = intent?.action ?: return
-            if (action == Intent.ACTION_USER_PRESENT) {
-                restoreOriginalScreenTimeout()
-                finish()
-            } else if (action == LocalLyricsFinder.ACTION_LYRICS_UPDATED) {
+            if (intent?.action == Intent.ACTION_USER_PRESENT) {
+                closeImmediately()
+            }
+        }
+    }
+
+    private val lyricsReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == LocalLyricsFinder.ACTION_LYRICS_UPDATED) {
+                if (isFinishing || isDestroyed || !isPhoneLocked()) {
+                    closeImmediately()
+                    return
+                }
                 if (parsedLyrics.isEmpty() && !isPowerSaverActive() && (isLyricMode || isLandscape)) {
                     lastLyricsKey = ""
                     maybeFetchLyrics()
@@ -284,9 +295,69 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun isPhoneLocked(): Boolean {
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        return km?.isKeyguardLocked == true
+    }
+
+    private fun unregisterUnlockReceivers() {
+        if (isUnlockReceiverRegistered) {
+            isUnlockReceiverRegistered = false
+            runCatching { unregisterReceiver(unlockReceiver) }
+        }
+        if (isLyricsReceiverRegistered) {
+            isLyricsReceiverRegistered = false
+            runCatching { unregisterReceiver(lyricsReceiver) }
+        }
+    }
+
+    private fun closeImmediately() {
+        isRunning = false
+        isLyricMode = false
+        isAlwaysOnAwake = false
+        if (activeInstance?.get() === this) {
+            activeInstance = null
+        }
+        handler.removeCallbacksAndMessages(null)
+        unbindDirectMediaCallbacks()
+        orientationListener?.disable()
+        compassWidgetBox?.deactivateToStandby()
+        stopAutoBrightnessSensor()
+        unlockGlowAnimator?.cancel()
+        if (isWidgetHostListening) {
+            runCatching { lockWidgetHost?.stopListening() }
+            isWidgetHostListening = false
+        }
+        if (isTorchCallbackRegistered) {
+            runCatching { cameraManager?.unregisterTorchCallback(torchCallback) }
+            isTorchCallbackRegistered = false
+        }
+        unregisterUnlockReceivers()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        restoreOriginalScreenTimeout()
+        runCatching { setShowWhenLocked(false) }
+        if (!isFinishing && !isDestroyed) {
+            finishAndRemoveTask()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+            } else {
+                @Suppress("DEPRECATION")
+                overridePendingTransition(0, 0)
+            }
+        }
+    }
+
     private val refreshRunnable = object : Runnable {
         override fun run() {
+            if (isFinishing || isDestroyed || !isRunning || !isPhoneLocked()) {
+                closeImmediately()
+                return
+            }
             renderUi()
+            if (isFinishing || isDestroyed || !isRunning || !isPhoneLocked()) {
+                closeImmediately()
+                return
+            }
             val staticPictureMode = (isAlwaysOn && !isAlwaysOnAwake) || (isPowerSaverActive() && !isAlwaysOnAwake)
             val delay = when {
                 staticPictureMode && !isLyricMode && !isLandscape -> {
@@ -399,19 +470,29 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         setShowWhenLocked(true)
         setTurnScreenOn(false)
 
-        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        if (WidgetState.isEndedUntilMusicPlays(this) || (km != null && !km.isKeyguardLocked)) {
-            restoreOriginalScreenTimeout()
-            finish()
+        if (WidgetState.isEndedUntilMusicPlays(this) || !isPhoneLocked()) {
+            closeImmediately()
             return
         }
 
         try {
-            val f = IntentFilter().apply {
-                addAction(Intent.ACTION_USER_PRESENT)
-                addAction(LocalLyricsFinder.ACTION_LYRICS_UPDATED)
-            }
-            ContextCompat.registerReceiver(this, unlockReceiver, f, ContextCompat.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(
+                this,
+                unlockReceiver,
+                IntentFilter(Intent.ACTION_USER_PRESENT),
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            isUnlockReceiverRegistered = true
+        } catch (_: Exception) {
+        }
+        try {
+            ContextCompat.registerReceiver(
+                this,
+                lyricsReceiver,
+                IntentFilter(LocalLyricsFinder.ACTION_LYRICS_UPDATED),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            isLyricsReceiverRegistered = true
         } catch (_: Exception) {
         }
 
@@ -491,6 +572,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (!isPhoneLocked()) {
+            closeImmediately()
+            return false
+        }
         if (isAlwaysOn && (ev.actionMasked == MotionEvent.ACTION_DOWN || ev.actionMasked == MotionEvent.ACTION_UP)) {
             wakeAlwaysOnFromTap()
         }
@@ -527,6 +612,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (WidgetState.isEndedUntilMusicPlays(this) || !isPhoneLocked()) {
+            closeImmediately()
+            return
+        }
         setShowWhenLocked(true)
         applyImmersiveSystemBars()
         handler.postDelayed({ applyImmersiveSystemBars() }, 180L)
@@ -537,6 +626,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (!isPhoneLocked()) {
+            closeImmediately()
+            return
+        }
         if (hasFocus) {
             applyImmersiveSystemBars()
             handler.postDelayed({ applyImmersiveSystemBars() }, 200L)
@@ -1850,14 +1943,12 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     private fun triggerDirectUnlock() {
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if (km == null || !km.isKeyguardLocked) {
-            restoreOriginalScreenTimeout()
-            finish()
+            closeImmediately()
             return
         }
         km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
             override fun onDismissSucceeded() {
-                restoreOriginalScreenTimeout()
-                finish()
+                closeImmediately()
             }
         })
     }
@@ -2380,6 +2471,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (WidgetState.isEndedUntilMusicPlays(this) || !isPhoneLocked() || !MediaListenerService.hasPlayableMedia(this)) {
+            closeImmediately()
+            return
+        }
         applyImmersiveSystemBars()
         handler.postDelayed({ applyImmersiveSystemBars() }, 220L)
         isAlwaysOn = getSharedPreferences("lock_stay_on_prefs", Context.MODE_PRIVATE)
@@ -2389,12 +2484,6 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             orientationListener?.enable()
         } else {
             orientationListener?.disable()
-        }
-        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        if (WidgetState.isEndedUntilMusicPlays(this) || (km != null && !km.isKeyguardLocked) || !MediaListenerService.hasPlayableMedia(this)) {
-            restoreOriginalScreenTimeout()
-            finish()
-            return
         }
         setupTorchController()
         resetMediaUiCache()
@@ -2435,6 +2524,9 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
         super.onPause()
+        if (!isPhoneLocked()) {
+            closeImmediately()
+        }
     }
 
     override fun onStop() {
@@ -2447,8 +2539,11 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             runCatching { cameraManager?.unregisterTorchCallback(torchCallback) }
             isTorchCallbackRegistered = false
         }
-        // Do NOT call finish() here: finishing while Power is turning off the screen
+        // Only close when actually unlocked: finishing while Power is turning off the screen
         // un-occludes the keyguard mid-sleep and causes Nothing OS to show the PIN screen.
+        if (!isPhoneLocked()) {
+            closeImmediately()
+        }
     }
 
     override fun onDestroy() {
@@ -2465,21 +2560,15 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             isTorchCallbackRegistered = false
         }
         orientationListener?.disable()
+        compassWidgetBox?.deactivateToStandby()
         unbindDirectMediaCallbacks()
         unlockGlowAnimator?.cancel()
-        handler.removeCallbacks(clockThemeAutoHideRunnable)
-        handler.removeCallbacks(mediaActionSyncRunnable)
-        handler.removeCallbacks(amoledShiftRunnable)
-        handler.removeCallbacks(alwaysOnSleepRunnable)
-        handler.removeCallbacks(tiltLyricsHideRunnable)
+        handler.removeCallbacksAndMessages(null)
         stopAutoBrightnessSensor()
         isAlwaysOnAwake = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         restoreOriginalScreenTimeout()
-        try {
-            unregisterReceiver(unlockReceiver)
-        } catch (_: Exception) {
-        }
+        unregisterUnlockReceivers()
         super.onDestroy()
     }
 
@@ -2493,18 +2582,22 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         fun notifyMediaChanged() {
             activeInstance?.get()?.let { act ->
                 act.runOnUiThread {
-                    act.renderUi()
+                    if (act.isFinishing || act.isDestroyed || !act.isPhoneLocked()) {
+                        act.closeImmediately()
+                    } else {
+                        act.renderUi()
+                    }
                 }
             }
         }
 
         fun closeIfRunning() {
-            activeInstance?.get()?.let { act ->
+            isRunning = false
+            val act = activeInstance?.get()
+            activeInstance = null
+            if (act != null) {
                 act.runOnUiThread {
-                    act.isLyricMode = false
-                    act.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    act.restoreOriginalScreenTimeout()
-                    act.finish()
+                    act.closeImmediately()
                 }
             }
         }
@@ -2811,6 +2904,10 @@ class LockScreenPlayerActivity : AppCompatActivity() {
     }
 
     private fun renderUi() {
+        if (isFinishing || isDestroyed || !isPhoneLocked()) {
+            closeImmediately()
+            return
+        }
         SleepTimerController.checkAndExpireIfDue(this)
         val controller = MediaListenerService.refreshFromActiveSession(this)
         val now = Date()

@@ -20,8 +20,8 @@ android {
         applicationId = "com.schusan.nothingmusicplayer"
         minSdk = 31
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.2.4"
+        versionCode = 8
+        versionName = "1.2.5"
     }
 
     signingConfigs {

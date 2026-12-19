@@ -140,6 +140,7 @@ class MediaListenerService : NotificationListenerService() {
             val action = intent?.action ?: return
             if (action == Intent.ACTION_USER_PRESENT) {
                 unregisterOneShotProximity()
+                handler.removeCallbacks(screenSleepCleanupRunnable)
                 handler.removeCallbacks(screenWakeRunnable)
                 LockScreenPlayerActivity.closeIfRunning()
                 if (!isActivelyPlayingMedia(this@MediaListenerService)) {
@@ -234,6 +235,9 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     private fun launchLockScreenPlayer() {
+        if (WidgetState.isEndedUntilMusicPlays(this)) return
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        if (km?.isKeyguardLocked != true) return
         val i = Intent(this, LockScreenPlayerActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -283,7 +287,7 @@ class MediaListenerService : NotificationListenerService() {
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_USER_PRESENT)
             }
-            registerReceiver(screenReceiver, filter)
+            ContextCompat.registerReceiver(this, screenReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
             val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             am?.registerAudioDeviceCallback(audioDeviceCallback, handler)
             @Suppress("DEPRECATION")
@@ -442,7 +446,14 @@ class MediaListenerService : NotificationListenerService() {
                 LockScreenPlayerActivity.closeIfRunning()
             }
             MusicWidgetProvider.updateAllWidgets(this)
-            LockScreenPlayerActivity.notifyMediaChanged()
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+            if (km?.isKeyguardLocked != true) {
+                if (LockScreenPlayerActivity.isRunning) {
+                    LockScreenPlayerActivity.closeIfRunning()
+                }
+            } else {
+                LockScreenPlayerActivity.notifyMediaChanged()
+            }
             return
         }
 
@@ -457,7 +468,14 @@ class MediaListenerService : NotificationListenerService() {
             lastSyncedWidgetKey = widgetKey
             MusicWidgetProvider.updateAllWidgets(this, syncSession = false)
         }
-        LockScreenPlayerActivity.notifyMediaChanged()
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        if (km?.isKeyguardLocked != true) {
+            if (LockScreenPlayerActivity.isRunning) {
+                LockScreenPlayerActivity.closeIfRunning()
+            }
+        } else {
+            LockScreenPlayerActivity.notifyMediaChanged()
+        }
     }
 
     private fun startVisualizerLoop() {
@@ -615,7 +633,12 @@ class MediaListenerService : NotificationListenerService() {
                                 WidgetState.albumArt = bmp
                                 Handler(Looper.getMainLooper()).post {
                                     MusicWidgetProvider.updateAllWidgets(appCtx)
-                                    LockScreenPlayerActivity.notifyMediaChanged()
+                                    val km = appCtx.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+                                    if (km?.isKeyguardLocked == true) {
+                                        LockScreenPlayerActivity.notifyMediaChanged()
+                                    } else if (LockScreenPlayerActivity.isRunning) {
+                                        LockScreenPlayerActivity.closeIfRunning()
+                                    }
                                 }
                             }
                         }
