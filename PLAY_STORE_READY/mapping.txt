@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: d5e7de1
-# pg_map_hash: SHA-256 d5e7de1f5eb1033caba65333e39c329d9b5474762af4da5c0b20ebb8add04e7d
+# pg_map_id: 2a82280
+# pg_map_hash: SHA-256 2a822804b92a40e550ce9c1890a3fe8a031e597dfa34fd3ac81dd9ec0f4df1a3
 android.support.v4.app.RemoteActionCompatParcelizer -> android.support.v4.app.RemoteActionCompatParcelizer:
 # {"id":"sourceFile","fileName":"RemoteActionCompatParcelizer.java"}
     0:3:void <init>():8:8 -> <init>
@@ -94280,24 +94280,22 @@ com.personal.nothingmusicwidget.LocalLyricsFinder -> com.personal.nothingmusicwi
     377:389:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):651:651 -> extractFromSession
     390:410:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):652:652 -> extractFromSession
     411:417:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653:653 -> extractFromSession
-    418:424:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):638:638 -> extractFromSession
-    418:424:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):638 -> extractFromSession
+    418:424:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):647:647 -> extractFromSession
     418:424:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
-    425:439:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):639:639 -> extractFromSession
-    425:439:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):639 -> extractFromSession
+    425:439:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):648:648 -> extractFromSession
     425:439:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
-    440:445:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):641:641 -> extractFromSession
-    440:445:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):641 -> extractFromSession
+    440:445:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):650:650 -> extractFromSession
     440:445:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
-    446:450:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):731:731 -> extractFromSession
+    446:450:com.personal.nothingmusicwidget.LocalLyricsFinder$Result findViaMediaStore(android.content.Context,java.lang.String,java.lang.String):758:758 -> extractFromSession
+    446:450:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):758 -> extractFromSession
     446:450:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
-    451:467:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):642:642 -> extractFromSession
-    451:467:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):642 -> extractFromSession
+    451:467:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):651:651 -> extractFromSession
+    451:467:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):651 -> extractFromSession
     451:467:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
-    468:473:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):643:643 -> extractFromSession
+    468:473:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):652:652 -> extractFromSession
+    468:473:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):652 -> extractFromSession
     468:473:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
-    474:477:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):641:641 -> extractFromSession
-    474:477:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):641 -> extractFromSession
+    474:477:android.os.Bundle com.personal.nothingmusicwidget.MediaListenerService$Companion.getActiveNotificationExtras(java.lang.String):650:650 -> extractFromSession
     474:477:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653 -> extractFromSession
     478:487:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromSession(android.media.session.MediaController):653:653 -> extractFromSession
     1:10:com.personal.nothingmusicwidget.LocalLyricsFinder$Result extractFromUri(android.content.Context,android.net.Uri):835:835 -> extractFromUri
@@ -97939,11 +97937,11 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity -> com.personal.nothing
     131:135:void rebuildLyricLineViews(java.util.List):3249:3249 -> rebuildLyricLineViews
     2:4:void renderUi():2814:2814 -> renderUi
     5:9:void renderUi():2815:2815 -> renderUi
-    10:15:void buildLandscapeLayout():630:630 -> renderUi
-    10:15:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):630 -> renderUi
+    10:15:void buildLandscapeLayout():639:639 -> renderUi
+    10:15:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):639 -> renderUi
     10:15:void renderUi():2815 -> renderUi
-    16:18:void buildLandscapeLayout():632:632 -> renderUi
-    16:18:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):632 -> renderUi
+    16:18:void buildLandscapeLayout():641:641 -> renderUi
+    16:18:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):641 -> renderUi
     16:18:void renderUi():2815 -> renderUi
     19:23:void renderUi():2816:2816 -> renderUi
     24:26:void renderUi():2817:2817 -> renderUi
@@ -99389,18 +99387,18 @@ com.personal.nothingmusicwidget.LockScreenPlayerActivity$$ExternalSyntheticLambd
     123:126:void com.personal.nothingmusicwidget.NothingGameHubView.autoSelectRunnable$lambda$3(com.personal.nothingmusicwidget.NothingGameHubView,android.content.Context):146:146 -> run
     123:126:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
     127:138:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0:0 -> run
-    139:161:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):670:670 -> run
+    139:161:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):679:679 -> run
     139:161:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
-    162:165:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):674:674 -> run
+    162:165:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):683:683 -> run
     162:165:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
-    166:170:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):671:671 -> run
+    166:170:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):680:680 -> run
     166:170:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
-    171:186:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):672:672 -> run
+    171:186:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):681:681 -> run
     171:186:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
-    187:188:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):676:676 -> run
+    187:188:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):685:685 -> run
     187:188:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
     189:196:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):371:371 -> run
-    189:196:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):676 -> run
+    189:196:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState$lambda$9(android.content.Context,com.personal.nothingmusicwidget.MediaListenerService):685 -> run
     189:196:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0 -> run
     197:216:void F0.LockScreenPlayerActivity$$ExternalSyntheticLambda5.run():0:0 -> run
     217:219:void com.personal.nothingmusicwidget.LockWidgetHost.loadAvailableWidgetsAsync$lambda$13(android.content.Context,kotlin.jvm.functions.Function1):212:212 -> run
@@ -104661,33 +104659,33 @@ com.personal.nothingmusicwidget.LockScreenPreviewActivity$$ExternalSyntheticLamb
       # {"id":"com.android.tools.r8.synthesized"}
     0:11:void F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.<init>(java.lang.Object,java.lang.Object,java.lang.Object,int):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
-    19:21:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):599:599 -> a
+    19:21:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):608:608 -> a
     19:21:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
       # {"id":"com.android.tools.r8.synthesized"}
-    22:25:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):600:600 -> a
+    22:25:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):609:609 -> a
     22:25:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    26:35:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):601:601 -> a
+    26:35:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):610:610 -> a
     26:35:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    36:39:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):602:602 -> a
+    36:39:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):611:611 -> a
     36:39:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
     40:45:void kotlin.io.CloseableKt.closeFinally(java.io.Closeable,java.lang.Throwable):56:56 -> a
-    40:45:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):601 -> a
+    40:45:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):610 -> a
     40:45:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    46:56:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):601:601 -> a
+    46:56:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):610:610 -> a
     46:56:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
     57:62:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> a
-    57:62:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):599 -> a
+    57:62:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):608 -> a
     57:62:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
     63:68:boolean kotlin.Result.isFailure-impl(java.lang.Object):38:38 -> a
-    63:68:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):604 -> a
+    63:68:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):613 -> a
     63:68:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    69:72:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):604:604 -> a
+    69:72:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):613:613 -> a
     69:72:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    73:84:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):605:605 -> a
+    73:84:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):614:614 -> a
     73:84:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    85:89:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):606:606 -> a
+    85:89:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):615:615 -> a
     85:89:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
-    90:108:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):607:607 -> a
+    90:108:kotlin.Unit com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5(java.lang.String,java.lang.String,android.content.Context):616:616 -> a
     90:108:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0 -> a
     109:110:java.lang.Object F0.LockScreenPreviewActivity$$ExternalSyntheticLambda50.invoke():0:0 -> a
     111:128:kotlin.Unit com.personal.nothingmusicwidget.LockScreenPreviewActivity.openMatchSizeDialog$lambda$197(java.util.List,com.personal.nothingmusicwidget.LockScreenPreviewActivity,com.personal.nothingmusicwidget.LockLayoutConfig$ElementLayout):3233:3233 -> a
@@ -105937,37 +105935,11 @@ com.personal.nothingmusicwidget.MainActivity -> com.personal.nothingmusicwidget.
     46:52:androidx.core.view.WindowInsetsCompat onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View,androidx.core.view.WindowInsetsCompat):150:150 -> onCreate$lambda$10
     53:56:androidx.core.view.WindowInsetsCompat onCreate$lambda$10(com.personal.nothingmusicwidget.MainActivity,android.view.View,androidx.core.view.WindowInsetsCompat):146:146 -> onCreate$lambda$10
     0:4:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):173:173 -> onCreate$lambda$15$lambda$14
-    5:9:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174:174 -> onCreate$lambda$15$lambda$14
-    10:14:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):0:0 -> onCreate$lambda$15$lambda$14
-    10:14:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    15:18:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):651:651 -> onCreate$lambda$15$lambda$14
-    15:18:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):651 -> onCreate$lambda$15$lambda$14
-    15:18:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    19:27:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):652:652 -> onCreate$lambda$15$lambda$14
-    19:27:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):652 -> onCreate$lambda$15$lambda$14
-    19:27:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    28:41:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):653:653 -> onCreate$lambda$15$lambda$14
-    28:41:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):653 -> onCreate$lambda$15$lambda$14
-    28:41:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    42:52:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):654:654 -> onCreate$lambda$15$lambda$14
-    42:52:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):654 -> onCreate$lambda$15$lambda$14
-    42:52:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    53:63:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):655:655 -> onCreate$lambda$15$lambda$14
-    53:63:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):655 -> onCreate$lambda$15$lambda$14
-    53:63:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    64:66:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):656:656 -> onCreate$lambda$15$lambda$14
-    64:66:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):656 -> onCreate$lambda$15$lambda$14
-    64:66:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    67:69:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):657:657 -> onCreate$lambda$15$lambda$14
-    67:69:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):657 -> onCreate$lambda$15$lambda$14
-    67:69:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    70:77:void showMonochromeMessageDialog(java.lang.String,java.lang.String,java.lang.String):659:659 -> onCreate$lambda$15$lambda$14
-    70:77:void com.personal.nothingmusicwidget.MediaListenerService$Companion.enterEndedStandby(android.content.Context):659 -> onCreate$lambda$15$lambda$14
-    70:77:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174 -> onCreate$lambda$15$lambda$14
-    78:80:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):175:175 -> onCreate$lambda$15$lambda$14
-    81:83:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):176:176 -> onCreate$lambda$15$lambda$14
-    84:86:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):177:177 -> onCreate$lambda$15$lambda$14
-    87:106:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):178:178 -> onCreate$lambda$15$lambda$14
+    5:12:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):174:174 -> onCreate$lambda$15$lambda$14
+    13:15:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):175:175 -> onCreate$lambda$15$lambda$14
+    16:19:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):176:176 -> onCreate$lambda$15$lambda$14
+    20:22:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):177:177 -> onCreate$lambda$15$lambda$14
+    23:43:void onCreate$lambda$15$lambda$14(com.personal.nothingmusicwidget.MainActivity,android.view.View):178:178 -> onCreate$lambda$15$lambda$14
     0:7:void onCreate$lambda$15$lambda$14$lambda$13():179:179 -> onCreate$lambda$15$lambda$14$lambda$13
     8:18:void onCreate$lambda$15$lambda$14$lambda$13():180:180 -> onCreate$lambda$15$lambda$14$lambda$13
     5:9:kotlin.Unit onCreate$lambda$16(com.personal.nothingmusicwidget.MainActivity,android.view.View):186:186 -> onCreate$lambda$16
@@ -106768,8 +106740,14 @@ com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda0 -> F0.K0:
 com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda15 -> F0.L0:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
-    0:3:void F0.MainActivity$$ExternalSyntheticLambda15.run():0:0 -> run
+    int F0.MainActivity$$ExternalSyntheticLambda15.$r8$classId -> a
       # {"id":"com.android.tools.r8.synthesized"}
+    0:5:void F0.MainActivity$$ExternalSyntheticLambda15.<init>(int):0:0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+    5:12:void com.personal.nothingmusicwidget.MediaListenerService$screenReceiver$1.onReceive$lambda$0():149:149 -> run
+    5:12:void F0.MainActivity$$ExternalSyntheticLambda15.run():0 -> run
+      # {"id":"com.android.tools.r8.synthesized"}
+    13:17:void F0.MainActivity$$ExternalSyntheticLambda15.run():0:0 -> run
 com.personal.nothingmusicwidget.MainActivity$$ExternalSyntheticLambda16 -> F0.M0:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
@@ -106933,7 +106911,7 @@ com.personal.nothingmusicwidget.MediaListenerService -> com.personal.nothingmusi
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/h1;"}
     com.personal.nothingmusicwidget.MediaListenerService$tickRunnable$1 tickRunnable -> tickRunnable
       # {"id":"com.android.tools.r8.residualsignature","signature":"LF0/i1;"}
-    2:4:void com.personal.nothingmusicwidget.MediaListenerService$Companion.<init>():546:546 -> <clinit>
+    2:4:void com.personal.nothingmusicwidget.MediaListenerService$Companion.<init>():555:555 -> <clinit>
     2:4:void com.personal.nothingmusicwidget.MediaListenerService$Companion.<init>(kotlin.jvm.internal.DefaultConstructorMarker):0 -> <clinit>
     2:4:void <clinit>():0 -> <clinit>
     5:7:void <clinit>():0:0 -> <clinit>
@@ -106947,17 +106925,17 @@ com.personal.nothingmusicwidget.MediaListenerService -> com.personal.nothingmusi
     38:45:void <init>():106:106 -> <init>
     46:53:void <init>():112:112 -> <init>
     54:60:void <init>():138:138 -> <init>
-    61:68:void <init>():180:180 -> <init>
-    69:76:void <init>():187:187 -> <init>
-    77:83:void <init>():239:239 -> <init>
-    84:85:void <init>():249:249 -> <init>
-    86:88:void <init>():249:249 -> <init>
-    86:88:void com.personal.nothingmusicwidget.MediaListenerService$mr2RouteCallback$1.<init>():249 -> <init>
-    86:88:void <init>():249 -> <init>
-    89:90:void <init>():249:249 -> <init>
-    91:97:void <init>():251:251 -> <init>
-    98:104:void <init>():257:257 -> <init>
-    105:112:void <init>():381:381 -> <init>
+    61:68:void <init>():189:189 -> <init>
+    69:76:void <init>():196:196 -> <init>
+    77:83:void <init>():248:248 -> <init>
+    84:85:void <init>():258:258 -> <init>
+    86:88:void <init>():258:258 -> <init>
+    86:88:void com.personal.nothingmusicwidget.MediaListenerService$mr2RouteCallback$1.<init>():258 -> <init>
+    86:88:void <init>():258 -> <init>
+    89:90:void <init>():258:258 -> <init>
+    91:97:void <init>():260:260 -> <init>
+    98:104:void <init>():266:266 -> <init>
+    105:112:void <init>():390:390 -> <init>
     0:3:void $r8$lambda$33E4H6GB-tO0eZWF7pXIxmEyMEw(java.lang.Runnable):0:0 -> a
       # {"id":"com.android.tools.r8.synthesized"}
     0:2:android.media.session.MediaSessionManager access$getSessionManager$p(com.personal.nothingmusicwidget.MediaListenerService):42:42 -> access$getActiveController$p
@@ -107000,16 +106978,16 @@ com.personal.nothingmusicwidget.MediaListenerService -> com.personal.nothingmusi
     0:3:android.media.session.MediaSessionManager access$getSessionManager$p(com.personal.nothingmusicwidget.MediaListenerService):42:42 -> access$unregisterOneShotProximity
     0:3:void access$unregisterOneShotProximity(com.personal.nothingmusicwidget.MediaListenerService):42 -> access$unregisterOneShotProximity
     0:3:void activeSessionsListener$lambda$0(com.personal.nothingmusicwidget.MediaListenerService,java.util.List):107:107 -> activeSessionsListener$lambda$0
-    0:1:void attachVisualizer():483:483 -> attachVisualizer
-    2:8:void attachVisualizer():481:481 -> attachVisualizer
-    9:13:void attachVisualizer():488:488 -> attachVisualizer
-    14:28:void attachVisualizer():489:489 -> attachVisualizer
-    29:33:void attachVisualizer():490:490 -> attachVisualizer
-    34:44:void attachVisualizer():515:515 -> attachVisualizer
-    45:47:void attachVisualizer():490:490 -> attachVisualizer
-    48:50:void attachVisualizer():516:516 -> attachVisualizer
-    51:53:void attachVisualizer():518:518 -> attachVisualizer
-    54:56:void attachVisualizer():520:520 -> attachVisualizer
+    0:1:void attachVisualizer():492:492 -> attachVisualizer
+    2:8:void attachVisualizer():490:490 -> attachVisualizer
+    9:13:void attachVisualizer():497:497 -> attachVisualizer
+    14:28:void attachVisualizer():498:498 -> attachVisualizer
+    29:33:void attachVisualizer():499:499 -> attachVisualizer
+    34:44:void attachVisualizer():524:524 -> attachVisualizer
+    45:47:void attachVisualizer():499:499 -> attachVisualizer
+    48:50:void attachVisualizer():525:525 -> attachVisualizer
+    51:53:void attachVisualizer():527:527 -> attachVisualizer
+    54:56:void attachVisualizer():529:529 -> attachVisualizer
     0:3:void $r8$lambda$Nlon6xfNnAj9yczCzkboMtcJmJ4(com.personal.nothingmusicwidget.MediaListenerService):0:0 -> b
       # {"id":"com.android.tools.r8.synthesized"}
     0:3:void $r8$lambda$WdFxFopN-krwZrUtX3z_jecDeDw(com.personal.nothingmusicwidget.MediaListenerService):0:0 -> c
@@ -107028,186 +107006,186 @@ com.personal.nothingmusicwidget.MediaListenerService -> com.personal.nothingmusi
     54:59:void launchLockScreenIfReady():131:131 -> launchLockScreenIfReady
     60:70:void launchLockScreenIfReady():132:132 -> launchLockScreenIfReady
     71:74:void launchLockScreenIfReady():134:134 -> launchLockScreenIfReady
-    0:8:void launchLockScreenPlayer():228:228 -> launchLockScreenPlayer
-    9:11:void launchLockScreenPlayer():229:229 -> launchLockScreenPlayer
-    12:15:void launchLockScreenPlayer():235:235 -> launchLockScreenPlayer
-    0:2:void onDestroy():535:535 -> onDestroy
-    3:9:void onDestroy():536:536 -> onDestroy
-    10:16:void onDestroy():537:537 -> onDestroy
-    17:23:void onDestroy():538:538 -> onDestroy
-    24:28:void onDestroy():540:540 -> onDestroy
-    29:32:void onDestroy():543:543 -> onDestroy
-    0:2:void onListenerConnected():268:268 -> onListenerConnected
-    3:9:void onListenerConnected():269:269 -> onListenerConnected
-    10:13:void onListenerConnected():270:270 -> onListenerConnected
-    14:18:void onListenerConnected():272:272 -> onListenerConnected
-    19:23:void onListenerConnected():273:273 -> onListenerConnected
-    24:28:void onListenerConnected():274:274 -> onListenerConnected
-    29:33:void onListenerConnected():275:275 -> onListenerConnected
-    34:38:void onListenerConnected():277:277 -> onListenerConnected
-    39:54:void onListenerConnected():278:278 -> onListenerConnected
-    55:61:void onListenerConnected():279:279 -> onListenerConnected
-    62:77:void onListenerConnected():281:281 -> onListenerConnected
-    78:83:void onListenerConnected():283:283 -> onListenerConnected
-    84:92:void onListenerConnected():284:284 -> onListenerConnected
-    93:98:void onListenerConnected$lambda$8(java.lang.Runnable):286:286 -> onListenerConnected
-    93:98:void onListenerConnected():286 -> onListenerConnected
-    99:100:void onListenerConnected():287:287 -> onListenerConnected
-    101:112:void onListenerConnected():288:288 -> onListenerConnected
-    113:115:void onListenerConnected():285:285 -> onListenerConnected
-    116:126:void onListenerConnected$lambda$9(java.lang.Runnable):290:290 -> onListenerConnected
-    116:126:void onListenerConnected():290 -> onListenerConnected
-    127:142:void onListenerConnected():293:293 -> onListenerConnected
-    143:144:void onListenerConnected():294:294 -> onListenerConnected
-    145:151:void onListenerConnected():295:295 -> onListenerConnected
-    152:156:void onListenerConnected():297:297 -> onListenerConnected
-    157:164:void onListenerConnected():298:298 -> onListenerConnected
-    0:3:void onListenerConnected$lambda$8(java.lang.Runnable):286:286 -> onListenerConnected$lambda$8
-    0:3:void onListenerConnected$lambda$9(java.lang.Runnable):290:290 -> onListenerConnected$lambda$9
-    1:5:void onListenerDisconnected():305:305 -> onListenerDisconnected
-    6:21:void onListenerDisconnected():306:306 -> onListenerDisconnected
-    22:26:void onListenerDisconnected():307:307 -> onListenerDisconnected
-    27:42:void onListenerDisconnected():309:309 -> onListenerDisconnected
-    43:47:void onListenerDisconnected():311:311 -> onListenerDisconnected
-    48:56:void onListenerDisconnected():312:312 -> onListenerDisconnected
-    57:61:void onListenerDisconnected():313:313 -> onListenerDisconnected
-    62:66:void onListenerDisconnected():314:314 -> onListenerDisconnected
-    67:69:void onListenerDisconnected():317:317 -> onListenerDisconnected
-    70:83:void onListenerDisconnected():318:318 -> onListenerDisconnected
-    84:85:void onListenerDisconnected():319:319 -> onListenerDisconnected
-    86:94:void onListenerDisconnected():321:321 -> onListenerDisconnected
-    95:96:void onListenerDisconnected():322:322 -> onListenerDisconnected
-    97:105:void onListenerDisconnected():324:324 -> onListenerDisconnected
-    106:109:void onListenerDisconnected():327:327 -> onListenerDisconnected
-    3:15:void onNotificationPosted(android.service.notification.StatusBarNotification):331:331 -> onNotificationPosted
-    16:25:void onNotificationPosted(android.service.notification.StatusBarNotification):332:332 -> onNotificationPosted
-    26:35:void onNotificationPosted(android.service.notification.StatusBarNotification):333:333 -> onNotificationPosted
-    36:56:void onNotificationPosted(android.service.notification.StatusBarNotification):334:334 -> onNotificationPosted
-    57:60:void onNotificationPosted(android.service.notification.StatusBarNotification):337:337 -> onNotificationPosted
-    61:73:void onNotificationPosted(android.service.notification.StatusBarNotification):338:338 -> onNotificationPosted
-    74:75:void onNotificationPosted(android.service.notification.StatusBarNotification):339:339 -> onNotificationPosted
-    76:82:void onNotificationPosted(android.service.notification.StatusBarNotification):341:341 -> onNotificationPosted
-    83:92:void onNotificationPosted(android.service.notification.StatusBarNotification):343:343 -> onNotificationPosted
-    93:96:void onNotificationPosted(android.service.notification.StatusBarNotification):345:345 -> onNotificationPosted
+    0:8:void launchLockScreenPlayer():237:237 -> launchLockScreenPlayer
+    9:11:void launchLockScreenPlayer():238:238 -> launchLockScreenPlayer
+    12:15:void launchLockScreenPlayer():244:244 -> launchLockScreenPlayer
+    0:2:void onDestroy():544:544 -> onDestroy
+    3:9:void onDestroy():545:545 -> onDestroy
+    10:16:void onDestroy():546:546 -> onDestroy
+    17:23:void onDestroy():547:547 -> onDestroy
+    24:28:void onDestroy():549:549 -> onDestroy
+    29:32:void onDestroy():552:552 -> onDestroy
+    0:2:void onListenerConnected():277:277 -> onListenerConnected
+    3:9:void onListenerConnected():278:278 -> onListenerConnected
+    10:13:void onListenerConnected():279:279 -> onListenerConnected
+    14:18:void onListenerConnected():281:281 -> onListenerConnected
+    19:23:void onListenerConnected():282:282 -> onListenerConnected
+    24:28:void onListenerConnected():283:283 -> onListenerConnected
+    29:33:void onListenerConnected():284:284 -> onListenerConnected
+    34:38:void onListenerConnected():286:286 -> onListenerConnected
+    39:54:void onListenerConnected():287:287 -> onListenerConnected
+    55:61:void onListenerConnected():288:288 -> onListenerConnected
+    62:77:void onListenerConnected():290:290 -> onListenerConnected
+    78:83:void onListenerConnected():292:292 -> onListenerConnected
+    84:92:void onListenerConnected():293:293 -> onListenerConnected
+    93:98:void onListenerConnected$lambda$8(java.lang.Runnable):295:295 -> onListenerConnected
+    93:98:void onListenerConnected():295 -> onListenerConnected
+    99:100:void onListenerConnected():296:296 -> onListenerConnected
+    101:112:void onListenerConnected():297:297 -> onListenerConnected
+    113:115:void onListenerConnected():294:294 -> onListenerConnected
+    116:126:void onListenerConnected$lambda$9(java.lang.Runnable):299:299 -> onListenerConnected
+    116:126:void onListenerConnected():299 -> onListenerConnected
+    127:142:void onListenerConnected():302:302 -> onListenerConnected
+    143:144:void onListenerConnected():303:303 -> onListenerConnected
+    145:151:void onListenerConnected():304:304 -> onListenerConnected
+    152:156:void onListenerConnected():306:306 -> onListenerConnected
+    157:164:void onListenerConnected():307:307 -> onListenerConnected
+    0:3:void onListenerConnected$lambda$8(java.lang.Runnable):295:295 -> onListenerConnected$lambda$8
+    0:3:void onListenerConnected$lambda$9(java.lang.Runnable):299:299 -> onListenerConnected$lambda$9
+    1:5:void onListenerDisconnected():314:314 -> onListenerDisconnected
+    6:21:void onListenerDisconnected():315:315 -> onListenerDisconnected
+    22:26:void onListenerDisconnected():316:316 -> onListenerDisconnected
+    27:42:void onListenerDisconnected():318:318 -> onListenerDisconnected
+    43:47:void onListenerDisconnected():320:320 -> onListenerDisconnected
+    48:56:void onListenerDisconnected():321:321 -> onListenerDisconnected
+    57:61:void onListenerDisconnected():322:322 -> onListenerDisconnected
+    62:66:void onListenerDisconnected():323:323 -> onListenerDisconnected
+    67:69:void onListenerDisconnected():326:326 -> onListenerDisconnected
+    70:83:void onListenerDisconnected():327:327 -> onListenerDisconnected
+    84:85:void onListenerDisconnected():328:328 -> onListenerDisconnected
+    86:94:void onListenerDisconnected():330:330 -> onListenerDisconnected
+    95:96:void onListenerDisconnected():331:331 -> onListenerDisconnected
+    97:105:void onListenerDisconnected():333:333 -> onListenerDisconnected
+    106:109:void onListenerDisconnected():336:336 -> onListenerDisconnected
+    3:15:void onNotificationPosted(android.service.notification.StatusBarNotification):340:340 -> onNotificationPosted
+    16:25:void onNotificationPosted(android.service.notification.StatusBarNotification):341:341 -> onNotificationPosted
+    26:35:void onNotificationPosted(android.service.notification.StatusBarNotification):342:342 -> onNotificationPosted
+    36:56:void onNotificationPosted(android.service.notification.StatusBarNotification):343:343 -> onNotificationPosted
+    57:60:void onNotificationPosted(android.service.notification.StatusBarNotification):346:346 -> onNotificationPosted
+    61:73:void onNotificationPosted(android.service.notification.StatusBarNotification):347:347 -> onNotificationPosted
+    74:75:void onNotificationPosted(android.service.notification.StatusBarNotification):348:348 -> onNotificationPosted
+    76:82:void onNotificationPosted(android.service.notification.StatusBarNotification):350:350 -> onNotificationPosted
+    83:92:void onNotificationPosted(android.service.notification.StatusBarNotification):352:352 -> onNotificationPosted
+    93:96:void onNotificationPosted(android.service.notification.StatusBarNotification):354:354 -> onNotificationPosted
     3:7:java.util.List kotlin.collections.CollectionsKt___CollectionsKt.filter(java.lang.Iterable,kotlin.jvm.functions.Function1):774:774 -> pickAndBindController
-    3:7:void pickAndBindController(java.util.List):352 -> pickAndBindController
+    3:7:void pickAndBindController(java.util.List):361 -> pickAndBindController
     8:24:java.util.Collection kotlin.collections.CollectionsKt___CollectionsKt.filterTo(java.lang.Iterable,java.util.Collection,kotlin.jvm.functions.Function1):865:865 -> pickAndBindController
-    8:24:void pickAndBindController(java.util.List):352 -> pickAndBindController
-    25:35:void pickAndBindController(java.util.List):352:352 -> pickAndBindController
+    8:24:void pickAndBindController(java.util.List):361 -> pickAndBindController
+    25:35:void pickAndBindController(java.util.List):361:361 -> pickAndBindController
     36:42:java.util.Collection kotlin.collections.CollectionsKt___CollectionsKt.filterTo(java.lang.Iterable,java.util.Collection,kotlin.jvm.functions.Function1):865:865 -> pickAndBindController
-    36:42:void pickAndBindController(java.util.List):352 -> pickAndBindController
-    43:44:void pickAndBindController(java.util.List):352:352 -> pickAndBindController
-    45:51:void pickAndBindController(java.util.List):353:353 -> pickAndBindController
-    52:60:void pickAndBindController(java.util.List):354:354 -> pickAndBindController
-    61:62:void pickAndBindController(java.util.List):355:355 -> pickAndBindController
-    63:67:void pickAndBindController(java.util.List):356:356 -> pickAndBindController
-    68:70:void pickAndBindController(java.util.List):357:357 -> pickAndBindController
-    71:78:void pickAndBindController(java.util.List):358:358 -> pickAndBindController
-    79:80:void pickAndBindController(java.util.List):359:359 -> pickAndBindController
+    36:42:void pickAndBindController(java.util.List):361 -> pickAndBindController
+    43:44:void pickAndBindController(java.util.List):361:361 -> pickAndBindController
+    45:51:void pickAndBindController(java.util.List):362:362 -> pickAndBindController
+    52:60:void pickAndBindController(java.util.List):363:363 -> pickAndBindController
+    61:62:void pickAndBindController(java.util.List):364:364 -> pickAndBindController
+    63:67:void pickAndBindController(java.util.List):365:365 -> pickAndBindController
+    68:70:void pickAndBindController(java.util.List):366:366 -> pickAndBindController
+    71:78:void pickAndBindController(java.util.List):367:367 -> pickAndBindController
+    79:80:void pickAndBindController(java.util.List):368:368 -> pickAndBindController
     81:88:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):371:371 -> pickAndBindController
-    81:88:void pickAndBindController(java.util.List):359 -> pickAndBindController
-    89:98:void pickAndBindController(java.util.List):363:363 -> pickAndBindController
+    81:88:void pickAndBindController(java.util.List):368 -> pickAndBindController
+    89:98:void pickAndBindController(java.util.List):372:372 -> pickAndBindController
     99:115:java.lang.Object kotlin.collections.CollectionsKt___CollectionsKt.firstOrNull(java.lang.Iterable,kotlin.jvm.functions.Function1):295:295 -> pickAndBindController
-    99:115:void pickAndBindController(java.util.List):364 -> pickAndBindController
-    116:130:void pickAndBindController(java.util.List):365:365 -> pickAndBindController
-    131:134:void pickAndBindController(java.util.List):364:364 -> pickAndBindController
+    99:115:void pickAndBindController(java.util.List):373 -> pickAndBindController
+    116:130:void pickAndBindController(java.util.List):374:374 -> pickAndBindController
+    131:134:void pickAndBindController(java.util.List):373:373 -> pickAndBindController
     135:151:java.lang.Object kotlin.collections.CollectionsKt___CollectionsKt.firstOrNull(java.lang.Iterable,kotlin.jvm.functions.Function1):295:295 -> pickAndBindController
-    135:151:void pickAndBindController(java.util.List):366 -> pickAndBindController
-    152:166:void pickAndBindController(java.util.List):367:367 -> pickAndBindController
-    167:170:void pickAndBindController(java.util.List):366:366 -> pickAndBindController
+    135:151:void pickAndBindController(java.util.List):375 -> pickAndBindController
+    152:166:void pickAndBindController(java.util.List):376:376 -> pickAndBindController
+    167:170:void pickAndBindController(java.util.List):375:375 -> pickAndBindController
     171:189:java.lang.Object kotlin.collections.CollectionsKt___CollectionsKt.firstOrNull(java.lang.Iterable,kotlin.jvm.functions.Function1):295:295 -> pickAndBindController
-    171:189:void pickAndBindController(java.util.List):368 -> pickAndBindController
-    190:201:void pickAndBindController(java.util.List):369:369 -> pickAndBindController
-    202:205:void pickAndBindController(java.util.List):368:368 -> pickAndBindController
-    206:212:void pickAndBindController(java.util.List):370:370 -> pickAndBindController
-    213:232:void pickAndBindController(java.util.List):372:372 -> pickAndBindController
-    233:241:void pickAndBindController(java.util.List):373:373 -> pickAndBindController
-    242:243:void pickAndBindController(java.util.List):374:374 -> pickAndBindController
-    244:250:void pickAndBindController(java.util.List):375:375 -> pickAndBindController
-    251:255:void pickAndBindController(java.util.List):376:376 -> pickAndBindController
-    256:259:void pickAndBindController(java.util.List):378:378 -> pickAndBindController
+    171:189:void pickAndBindController(java.util.List):377 -> pickAndBindController
+    190:201:void pickAndBindController(java.util.List):378:378 -> pickAndBindController
+    202:205:void pickAndBindController(java.util.List):377:377 -> pickAndBindController
+    206:212:void pickAndBindController(java.util.List):379:379 -> pickAndBindController
+    213:232:void pickAndBindController(java.util.List):381:381 -> pickAndBindController
+    233:241:void pickAndBindController(java.util.List):382:382 -> pickAndBindController
+    242:243:void pickAndBindController(java.util.List):383:383 -> pickAndBindController
+    244:250:void pickAndBindController(java.util.List):384:384 -> pickAndBindController
+    251:255:void pickAndBindController(java.util.List):385:385 -> pickAndBindController
+    256:259:void pickAndBindController(java.util.List):387:387 -> pickAndBindController
     0:2:void proximityTimeoutRunnable$lambda$1(com.personal.nothingmusicwidget.MediaListenerService):113:113 -> proximityTimeoutRunnable$lambda$1
     3:6:void proximityTimeoutRunnable$lambda$1(com.personal.nothingmusicwidget.MediaListenerService):114:114 -> proximityTimeoutRunnable$lambda$1
-    1:7:void releaseVisualizer():526:526 -> releaseVisualizer
-    8:15:void releaseVisualizer():527:527 -> releaseVisualizer
-    16:17:void releaseVisualizer():530:530 -> releaseVisualizer
-    18:20:void releaseVisualizer():531:531 -> releaseVisualizer
-    0:6:void scheduleSleepWatchdogInternal():393:393 -> scheduleSleepWatchdogInternal
-    7:15:void scheduleSleepWatchdogInternal():394:394 -> scheduleSleepWatchdogInternal
-    16:21:void scheduleSleepWatchdogInternal():395:395 -> scheduleSleepWatchdogInternal
-    22:35:void scheduleSleepWatchdogInternal():396:396 -> scheduleSleepWatchdogInternal
-    36:39:void scheduleSleepWatchdogInternal():397:397 -> scheduleSleepWatchdogInternal
-    40:47:void scheduleSleepWatchdogInternal():398:398 -> scheduleSleepWatchdogInternal
-    0:15:void screenSleepCleanupRunnable$lambda$4(com.personal.nothingmusicwidget.MediaListenerService):181:181 -> screenSleepCleanupRunnable$lambda$4
-    16:21:void screenSleepCleanupRunnable$lambda$4(com.personal.nothingmusicwidget.MediaListenerService):182:182 -> screenSleepCleanupRunnable$lambda$4
-    22:30:void screenSleepCleanupRunnable$lambda$4(com.personal.nothingmusicwidget.MediaListenerService):183:183 -> screenSleepCleanupRunnable$lambda$4
-    0:8:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):188:188 -> screenWakeRunnable$lambda$5
-    9:23:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):189:189 -> screenWakeRunnable$lambda$5
-    24:39:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):190:190 -> screenWakeRunnable$lambda$5
-    40:48:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):191:191 -> screenWakeRunnable$lambda$5
-    49:54:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):192:192 -> screenWakeRunnable$lambda$5
-    55:60:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):193:193 -> screenWakeRunnable$lambda$5
-    61:72:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):194:194 -> screenWakeRunnable$lambda$5
-    73:90:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):198:198 -> screenWakeRunnable$lambda$5
-    91:96:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):199:199 -> screenWakeRunnable$lambda$5
-    97:104:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):200:200 -> screenWakeRunnable$lambda$5
-    105:108:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):202:202 -> screenWakeRunnable$lambda$5
-    109:111:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):205:205 -> screenWakeRunnable$lambda$5
-    112:121:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):206:206 -> screenWakeRunnable$lambda$5
-    122:126:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):207:207 -> screenWakeRunnable$lambda$5
-    127:129:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):218:218 -> screenWakeRunnable$lambda$5
-    130:137:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):219:219 -> screenWakeRunnable$lambda$5
-    138:147:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):220:220 -> screenWakeRunnable$lambda$5
-    148:149:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):222:222 -> screenWakeRunnable$lambda$5
-    150:153:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):223:223 -> screenWakeRunnable$lambda$5
-    0:14:void startVisualizerLoop():455:455 -> startVisualizerLoop
-    15:27:void startVisualizerLoop():456:456 -> startVisualizerLoop
-    28:35:void startVisualizerLoop():457:457 -> startVisualizerLoop
-    36:48:void startVisualizerLoop():458:458 -> startVisualizerLoop
-    49:58:void startVisualizerLoop():459:459 -> startVisualizerLoop
-    59:65:void startVisualizerLoop():460:460 -> startVisualizerLoop
-    66:70:void startVisualizerLoop():468:468 -> startVisualizerLoop
-    71:72:void startVisualizerLoop():469:469 -> startVisualizerLoop
-    73:75:void startVisualizerLoop():470:470 -> startVisualizerLoop
-    76:83:void startVisualizerLoop():471:471 -> startVisualizerLoop
-    84:86:void startVisualizerLoop():462:462 -> startVisualizerLoop
-    87:94:void startVisualizerLoop():463:463 -> startVisualizerLoop
-    95:111:void startVisualizerLoop():464:464 -> startVisualizerLoop
-    1:2:void stopVisualizerLoop():475:475 -> stopVisualizerLoop
-    3:9:void stopVisualizerLoop():476:476 -> stopVisualizerLoop
-    10:13:void stopVisualizerLoop():477:477 -> stopVisualizerLoop
-    3:15:void syncFromController(android.media.session.MediaController,boolean):404:404 -> syncFromController
-    16:28:void syncFromController(android.media.session.MediaController,boolean):405:405 -> syncFromController
-    29:32:void syncFromController(android.media.session.MediaController,boolean):407:407 -> syncFromController
-    33:36:void syncFromController(android.media.session.MediaController,boolean):409:409 -> syncFromController
-    37:43:void syncFromController(android.media.session.MediaController,boolean):413:413 -> syncFromController
+    1:7:void releaseVisualizer():535:535 -> releaseVisualizer
+    8:15:void releaseVisualizer():536:536 -> releaseVisualizer
+    16:17:void releaseVisualizer():539:539 -> releaseVisualizer
+    18:20:void releaseVisualizer():540:540 -> releaseVisualizer
+    0:6:void scheduleSleepWatchdogInternal():402:402 -> scheduleSleepWatchdogInternal
+    7:15:void scheduleSleepWatchdogInternal():403:403 -> scheduleSleepWatchdogInternal
+    16:21:void scheduleSleepWatchdogInternal():404:404 -> scheduleSleepWatchdogInternal
+    22:35:void scheduleSleepWatchdogInternal():405:405 -> scheduleSleepWatchdogInternal
+    36:39:void scheduleSleepWatchdogInternal():406:406 -> scheduleSleepWatchdogInternal
+    40:47:void scheduleSleepWatchdogInternal():407:407 -> scheduleSleepWatchdogInternal
+    0:15:void screenSleepCleanupRunnable$lambda$4(com.personal.nothingmusicwidget.MediaListenerService):190:190 -> screenSleepCleanupRunnable$lambda$4
+    16:21:void screenSleepCleanupRunnable$lambda$4(com.personal.nothingmusicwidget.MediaListenerService):191:191 -> screenSleepCleanupRunnable$lambda$4
+    22:30:void screenSleepCleanupRunnable$lambda$4(com.personal.nothingmusicwidget.MediaListenerService):192:192 -> screenSleepCleanupRunnable$lambda$4
+    0:8:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):197:197 -> screenWakeRunnable$lambda$5
+    9:23:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):198:198 -> screenWakeRunnable$lambda$5
+    24:39:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):199:199 -> screenWakeRunnable$lambda$5
+    40:48:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):200:200 -> screenWakeRunnable$lambda$5
+    49:54:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):201:201 -> screenWakeRunnable$lambda$5
+    55:60:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):202:202 -> screenWakeRunnable$lambda$5
+    61:72:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):203:203 -> screenWakeRunnable$lambda$5
+    73:90:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):207:207 -> screenWakeRunnable$lambda$5
+    91:96:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):208:208 -> screenWakeRunnable$lambda$5
+    97:104:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):209:209 -> screenWakeRunnable$lambda$5
+    105:108:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):211:211 -> screenWakeRunnable$lambda$5
+    109:111:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):214:214 -> screenWakeRunnable$lambda$5
+    112:121:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):215:215 -> screenWakeRunnable$lambda$5
+    122:126:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):216:216 -> screenWakeRunnable$lambda$5
+    127:129:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):227:227 -> screenWakeRunnable$lambda$5
+    130:137:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):228:228 -> screenWakeRunnable$lambda$5
+    138:147:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):229:229 -> screenWakeRunnable$lambda$5
+    148:149:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):231:231 -> screenWakeRunnable$lambda$5
+    150:153:void screenWakeRunnable$lambda$5(com.personal.nothingmusicwidget.MediaListenerService):232:232 -> screenWakeRunnable$lambda$5
+    0:14:void startVisualizerLoop():464:464 -> startVisualizerLoop
+    15:27:void startVisualizerLoop():465:465 -> startVisualizerLoop
+    28:35:void startVisualizerLoop():466:466 -> startVisualizerLoop
+    36:48:void startVisualizerLoop():467:467 -> startVisualizerLoop
+    49:58:void startVisualizerLoop():468:468 -> startVisualizerLoop
+    59:65:void startVisualizerLoop():469:469 -> startVisualizerLoop
+    66:70:void startVisualizerLoop():477:477 -> startVisualizerLoop
+    71:72:void startVisualizerLoop():478:478 -> startVisualizerLoop
+    73:75:void startVisualizerLoop():479:479 -> startVisualizerLoop
+    76:83:void startVisualizerLoop():480:480 -> startVisualizerLoop
+    84:86:void startVisualizerLoop():471:471 -> startVisualizerLoop
+    87:94:void startVisualizerLoop():472:472 -> startVisualizerLoop
+    95:111:void startVisualizerLoop():473:473 -> startVisualizerLoop
+    1:2:void stopVisualizerLoop():484:484 -> stopVisualizerLoop
+    3:9:void stopVisualizerLoop():485:485 -> stopVisualizerLoop
+    10:13:void stopVisualizerLoop():486:486 -> stopVisualizerLoop
+    3:15:void syncFromController(android.media.session.MediaController,boolean):413:413 -> syncFromController
+    16:28:void syncFromController(android.media.session.MediaController,boolean):414:414 -> syncFromController
+    29:32:void syncFromController(android.media.session.MediaController,boolean):416:416 -> syncFromController
+    33:36:void syncFromController(android.media.session.MediaController,boolean):418:418 -> syncFromController
+    37:43:void syncFromController(android.media.session.MediaController,boolean):422:422 -> syncFromController
     44:50:boolean com.personal.nothingmusicwidget.SleepTimerController.wasRecentlyExpired():63:63 -> syncFromController
-    44:50:void syncFromController(android.media.session.MediaController,boolean):414 -> syncFromController
+    44:50:void syncFromController(android.media.session.MediaController,boolean):423 -> syncFromController
     51:73:boolean com.personal.nothingmusicwidget.SleepTimerController.wasRecentlyExpired():64:64 -> syncFromController
-    51:73:void syncFromController(android.media.session.MediaController,boolean):414 -> syncFromController
-    74:81:void syncFromController(android.media.session.MediaController,boolean):417:417 -> syncFromController
-    82:89:void syncFromController(android.media.session.MediaController,boolean):420:420 -> syncFromController
-    90:91:void syncFromController(android.media.session.MediaController,boolean):422:422 -> syncFromController
-    92:95:void syncFromController(android.media.session.MediaController,boolean):425:425 -> syncFromController
-    96:106:void syncFromController(android.media.session.MediaController,boolean):426:426 -> syncFromController
-    107:114:void syncFromController(android.media.session.MediaController,boolean):422:422 -> syncFromController
-    115:120:void syncFromController(android.media.session.MediaController,boolean):440:440 -> syncFromController
-    121:124:void syncFromController(android.media.session.MediaController,boolean):442:442 -> syncFromController
-    125:127:void syncFromController(android.media.session.MediaController,boolean):444:444 -> syncFromController
-    128:181:void syncFromController(android.media.session.MediaController,boolean):446:446 -> syncFromController
-    182:189:void syncFromController(android.media.session.MediaController,boolean):447:447 -> syncFromController
-    190:191:void syncFromController(android.media.session.MediaController,boolean):448:448 -> syncFromController
-    192:199:void syncFromController(android.media.session.MediaController,boolean):449:449 -> syncFromController
-    200:208:void syncFromController(android.media.session.MediaController,boolean):451:451 -> syncFromController
-    209:211:void syncFromController(android.media.session.MediaController,boolean):430:430 -> syncFromController
-    212:214:void syncFromController(android.media.session.MediaController,boolean):431:431 -> syncFromController
-    215:220:void syncFromController(android.media.session.MediaController,boolean):432:432 -> syncFromController
-    221:228:void syncFromController(android.media.session.MediaController,boolean):433:433 -> syncFromController
-    229:230:void syncFromController(android.media.session.MediaController,boolean):435:435 -> syncFromController
+    51:73:void syncFromController(android.media.session.MediaController,boolean):423 -> syncFromController
+    74:81:void syncFromController(android.media.session.MediaController,boolean):426:426 -> syncFromController
+    82:89:void syncFromController(android.media.session.MediaController,boolean):429:429 -> syncFromController
+    90:91:void syncFromController(android.media.session.MediaController,boolean):431:431 -> syncFromController
+    92:95:void syncFromController(android.media.session.MediaController,boolean):434:434 -> syncFromController
+    96:106:void syncFromController(android.media.session.MediaController,boolean):435:435 -> syncFromController
+    107:114:void syncFromController(android.media.session.MediaController,boolean):431:431 -> syncFromController
+    115:120:void syncFromController(android.media.session.MediaController,boolean):449:449 -> syncFromController
+    121:124:void syncFromController(android.media.session.MediaController,boolean):451:451 -> syncFromController
+    125:127:void syncFromController(android.media.session.MediaController,boolean):453:453 -> syncFromController
+    128:181:void syncFromController(android.media.session.MediaController,boolean):455:455 -> syncFromController
+    182:189:void syncFromController(android.media.session.MediaController,boolean):456:456 -> syncFromController
+    190:191:void syncFromController(android.media.session.MediaController,boolean):457:457 -> syncFromController
+    192:199:void syncFromController(android.media.session.MediaController,boolean):458:458 -> syncFromController
+    200:208:void syncFromController(android.media.session.MediaController,boolean):460:460 -> syncFromController
+    209:211:void syncFromController(android.media.session.MediaController,boolean):439:439 -> syncFromController
+    212:214:void syncFromController(android.media.session.MediaController,boolean):440:440 -> syncFromController
+    215:220:void syncFromController(android.media.session.MediaController,boolean):441:441 -> syncFromController
+    221:228:void syncFromController(android.media.session.MediaController,boolean):442:442 -> syncFromController
+    229:230:void syncFromController(android.media.session.MediaController,boolean):444:444 -> syncFromController
     231:236:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):371:371 -> syncFromController
-    231:236:void syncFromController(android.media.session.MediaController,boolean):435 -> syncFromController
-    237:245:void syncFromController(android.media.session.MediaController,boolean):436:436 -> syncFromController
-    5:8:void syncFromController$default(com.personal.nothingmusicwidget.MediaListenerService,android.media.session.MediaController,boolean,int,java.lang.Object):402:402 -> syncFromController$default
+    231:236:void syncFromController(android.media.session.MediaController,boolean):444 -> syncFromController
+    237:245:void syncFromController(android.media.session.MediaController,boolean):445:445 -> syncFromController
+    5:8:void syncFromController$default(com.personal.nothingmusicwidget.MediaListenerService,android.media.session.MediaController,boolean,int,java.lang.Object):411:411 -> syncFromController$default
     0:6:void unregisterOneShotProximity():118:118 -> unregisterOneShotProximity
     7:10:void unregisterOneShotProximity():119:119 -> unregisterOneShotProximity
     11:18:void unregisterOneShotProximity():120:120 -> unregisterOneShotProximity
@@ -107221,7 +107199,7 @@ com.personal.nothingmusicwidget.MediaListenerService$$ExternalSyntheticLambda1 -
       # {"id":"com.android.tools.r8.synthesized"}
     0:7:void F0.MediaListenerService$$ExternalSyntheticLambda1.<init>(com.personal.nothingmusicwidget.MediaListenerService,int):0:0 -> <init>
       # {"id":"com.android.tools.r8.synthesized"}
-    5:10:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncSleepTimerWatchdog$lambda$8(com.personal.nothingmusicwidget.MediaListenerService):664:664 -> run
+    5:10:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncSleepTimerWatchdog$lambda$8(com.personal.nothingmusicwidget.MediaListenerService):673:673 -> run
     5:10:void F0.MediaListenerService$$ExternalSyntheticLambda1.run():0 -> run
       # {"id":"com.android.tools.r8.synthesized"}
     11:29:void F0.MediaListenerService$$ExternalSyntheticLambda1.run():0:0 -> run
@@ -107236,82 +107214,90 @@ com.personal.nothingmusicwidget.MediaListenerService$$ExternalSyntheticLambda4 -
       # {"id":"com.android.tools.r8.synthesized"}
 com.personal.nothingmusicwidget.MediaListenerService$Companion -> F0.Y0:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
-    5:12:android.media.session.MediaController getActiveController(android.content.Context):712:712 -> a
-    13:29:android.media.session.MediaController getActiveController(android.content.Context):713:713 -> a
-    30:36:android.media.session.MediaController getActiveController(android.content.Context):715:715 -> a
-    37:45:android.media.session.MediaController getActiveController(android.content.Context):717:717 -> a
-    46:50:android.media.session.MediaController getActiveController(android.content.Context):736:736 -> a
-    51:67:android.media.session.MediaController getActiveController(android.content.Context):737:737 -> a
-    68:81:android.media.session.MediaController getActiveController(android.content.Context):717:717 -> a
-    82:85:android.media.session.MediaController getActiveController(android.content.Context):737:737 -> a
-    86:102:android.media.session.MediaController getActiveController(android.content.Context):739:739 -> a
-    103:117:android.media.session.MediaController getActiveController(android.content.Context):719:719 -> a
-    118:121:android.media.session.MediaController getActiveController(android.content.Context):718:718 -> a
-    122:138:android.media.session.MediaController getActiveController(android.content.Context):741:741 -> a
-    139:153:android.media.session.MediaController getActiveController(android.content.Context):721:721 -> a
-    154:157:android.media.session.MediaController getActiveController(android.content.Context):720:720 -> a
-    158:167:android.media.session.MediaController getActiveController(android.content.Context):722:722 -> a
-    5:12:boolean hasPlayableMedia(android.content.Context):700:700 -> b
-    13:29:boolean hasPlayableMedia(android.content.Context):701:701 -> b
-    30:36:boolean hasPlayableMedia(android.content.Context):703:703 -> b
-    37:45:boolean hasPlayableMedia(android.content.Context):705:705 -> b
-    46:52:boolean hasPlayableMedia(android.content.Context):733:733 -> b
-    53:68:boolean hasPlayableMedia(android.content.Context):734:734 -> b
-    69:84:boolean hasPlayableMedia(android.content.Context):705:705 -> b
-    5:8:boolean isEnabled(android.content.Context):682:682 -> c
-    9:10:boolean isEnabled(android.content.Context):683:683 -> c
-    11:18:boolean isEnabled(android.content.Context):681:681 -> c
-    19:34:boolean isEnabled(android.content.Context):685:685 -> c
-    35:39:boolean kotlin.text.StringsKt__StringsKt.contains$default(java.lang.CharSequence,java.lang.CharSequence,boolean,int,java.lang.Object):1156:1156 -> c
-    35:39:boolean isEnabled(android.content.Context):686 -> c
-    5:26:boolean isPlayableController(android.media.session.MediaController):690:690 -> d
-    27:43:boolean isPlayableController(android.media.session.MediaController):695:695 -> d
-    44:54:boolean isPlayableController(android.media.session.MediaController):696:696 -> d
-    8:11:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):555:555 -> e
+    5:8:void enterEndedStandby(android.content.Context):660:660 -> a
+    9:17:void enterEndedStandby(android.content.Context):661:661 -> a
+    18:31:void enterEndedStandby(android.content.Context):662:662 -> a
+    32:42:void enterEndedStandby(android.content.Context):663:663 -> a
+    43:53:void enterEndedStandby(android.content.Context):664:664 -> a
+    54:56:void enterEndedStandby(android.content.Context):665:665 -> a
+    57:59:void enterEndedStandby(android.content.Context):666:666 -> a
+    60:68:void enterEndedStandby(android.content.Context):668:668 -> a
+    5:12:android.media.session.MediaController getActiveController(android.content.Context):739:739 -> b
+    13:29:android.media.session.MediaController getActiveController(android.content.Context):740:740 -> b
+    30:36:android.media.session.MediaController getActiveController(android.content.Context):742:742 -> b
+    37:45:android.media.session.MediaController getActiveController(android.content.Context):744:744 -> b
+    46:50:android.media.session.MediaController getActiveController(android.content.Context):766:766 -> b
+    51:67:android.media.session.MediaController getActiveController(android.content.Context):767:767 -> b
+    68:81:android.media.session.MediaController getActiveController(android.content.Context):744:744 -> b
+    82:85:android.media.session.MediaController getActiveController(android.content.Context):767:767 -> b
+    86:102:android.media.session.MediaController getActiveController(android.content.Context):769:769 -> b
+    103:117:android.media.session.MediaController getActiveController(android.content.Context):746:746 -> b
+    118:121:android.media.session.MediaController getActiveController(android.content.Context):745:745 -> b
+    122:138:android.media.session.MediaController getActiveController(android.content.Context):771:771 -> b
+    139:153:android.media.session.MediaController getActiveController(android.content.Context):748:748 -> b
+    154:157:android.media.session.MediaController getActiveController(android.content.Context):747:747 -> b
+    158:167:android.media.session.MediaController getActiveController(android.content.Context):749:749 -> b
+    5:12:boolean hasPlayableMedia(android.content.Context):709:709 -> c
+    13:29:boolean hasPlayableMedia(android.content.Context):710:710 -> c
+    30:36:boolean hasPlayableMedia(android.content.Context):712:712 -> c
+    37:45:boolean hasPlayableMedia(android.content.Context):714:714 -> c
+    46:52:boolean hasPlayableMedia(android.content.Context):760:760 -> c
+    53:68:boolean hasPlayableMedia(android.content.Context):761:761 -> c
+    69:84:boolean hasPlayableMedia(android.content.Context):714:714 -> c
+    5:8:boolean isEnabled(android.content.Context):691:691 -> d
+    9:10:boolean isEnabled(android.content.Context):692:692 -> d
+    11:18:boolean isEnabled(android.content.Context):690:690 -> d
+    19:34:boolean isEnabled(android.content.Context):694:694 -> d
+    35:39:boolean kotlin.text.StringsKt__StringsKt.contains$default(java.lang.CharSequence,java.lang.CharSequence,boolean,int,java.lang.Object):1156:1156 -> d
+    35:39:boolean isEnabled(android.content.Context):695 -> d
+    5:26:boolean isPlayableController(android.media.session.MediaController):699:699 -> e
+    27:43:boolean isPlayableController(android.media.session.MediaController):704:704 -> e
+    44:54:boolean isPlayableController(android.media.session.MediaController):705:705 -> e
+    8:11:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):564:564 -> f
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Landroid/media/session/MediaController;)V"}
-    12:15:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):556:556 -> e
-    16:21:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):558:558 -> e
-    22:25:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):559:559 -> e
-    26:29:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):560:560 -> e
-    30:32:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):561:561 -> e
-    33:42:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):563:563 -> e
-    43:52:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):566:566 -> e
-    53:62:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):567:567 -> e
-    63:77:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):568:568 -> e
-    78:87:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):571:571 -> e
-    88:99:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):572:572 -> e
-    100:109:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):573:573 -> e
-    110:122:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):574:574 -> e
-    123:140:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> e
-    123:140:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):576 -> e
-    141:143:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):577:577 -> e
-    144:148:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):578:578 -> e
-    149:158:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):580:580 -> e
-    159:170:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):581:581 -> e
-    171:178:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):582:582 -> e
-    179:182:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):583:583 -> e
-    183:185:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):584:584 -> e
-    186:192:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):585:585 -> e
-    193:202:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):587:587 -> e
-    203:214:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):588:588 -> e
-    215:224:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):589:589 -> e
-    225:231:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):590:590 -> e
-    232:257:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):591:591 -> e
-    258:267:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):592:592 -> e
-    268:272:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):593:593 -> e
-    273:275:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):595:595 -> e
-    276:279:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):597:597 -> e
-    280:295:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):598:598 -> e
-    296:298:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):615:615 -> e
-    299:303:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):616:616 -> e
-    304:313:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):620:620 -> e
-    314:316:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):621:621 -> e
-    317:326:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):623:623 -> e
-    327:336:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):624:624 -> e
-    337:342:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):625:625 -> e
-    343:346:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):626:626 -> e
-    0:14:void syncSleepTimerWatchdog(android.content.Context):663:663 -> f
-    15:28:void syncSleepTimerWatchdog(android.content.Context):664:664 -> f
+    12:15:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):565:565 -> f
+    16:21:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):567:567 -> f
+    22:25:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):568:568 -> f
+    26:29:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):569:569 -> f
+    30:32:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):570:570 -> f
+    33:42:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):572:572 -> f
+    43:52:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):575:575 -> f
+    53:62:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):576:576 -> f
+    63:77:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):577:577 -> f
+    78:87:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):580:580 -> f
+    88:99:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):581:581 -> f
+    100:109:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):582:582 -> f
+    110:122:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):583:583 -> f
+    123:140:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> f
+    123:140:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):585 -> f
+    141:143:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):586:586 -> f
+    144:148:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):587:587 -> f
+    149:158:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):589:589 -> f
+    159:170:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):590:590 -> f
+    171:178:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):591:591 -> f
+    179:182:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):592:592 -> f
+    183:185:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):593:593 -> f
+    186:192:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):594:594 -> f
+    193:202:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):596:596 -> f
+    203:214:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):597:597 -> f
+    215:224:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):598:598 -> f
+    225:231:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):599:599 -> f
+    232:257:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):600:600 -> f
+    258:267:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):601:601 -> f
+    268:272:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):602:602 -> f
+    273:275:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):604:604 -> f
+    276:279:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):606:606 -> f
+    280:295:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):607:607 -> f
+    296:298:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):624:624 -> f
+    299:303:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):625:625 -> f
+    304:313:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):629:629 -> f
+    314:316:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):630:630 -> f
+    317:326:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):632:632 -> f
+    327:336:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):633:633 -> f
+    337:342:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):634:634 -> f
+    343:346:boolean syncFromControllerSnapshot(android.content.Context,android.media.session.MediaController):635:635 -> f
+    0:14:void syncSleepTimerWatchdog(android.content.Context):672:672 -> g
+    15:28:void syncSleepTimerWatchdog(android.content.Context):673:673 -> g
 com.personal.nothingmusicwidget.MediaListenerService$Companion$$ExternalSyntheticLambda3 -> F0.X0:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
@@ -107425,10 +107411,10 @@ com.personal.nothingmusicwidget.MediaListenerService$Companion$$ExternalSyntheti
     169:180:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
     181:190:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.scheduleDelayedSync$lambda$0(android.content.Context):389:389 -> run
     181:190:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
-    191:196:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):630:630 -> run
+    191:196:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):639:639 -> run
     191:196:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.scheduleDelayedSync$lambda$0(android.content.Context):389 -> run
     191:196:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
-    197:199:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):632:632 -> run
+    197:199:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):641:641 -> run
     197:199:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.scheduleDelayedSync$lambda$0(android.content.Context):389 -> run
     197:199:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
     200:208:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.scheduleDelayedSync$lambda$0(android.content.Context):390:390 -> run
@@ -107436,52 +107422,52 @@ com.personal.nothingmusicwidget.MediaListenerService$Companion$$ExternalSyntheti
     209:217:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.scheduleDelayedSync$lambda$0(android.content.Context):391:391 -> run
     209:217:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
     218:223:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0:0 -> run
-    224:230:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5$lambda$4(android.content.Context):608:608 -> run
+    224:230:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5$lambda$4(android.content.Context):617:617 -> run
     224:230:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
     231:237:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):371:371 -> run
-    231:237:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5$lambda$4(android.content.Context):608 -> run
+    231:237:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5$lambda$4(android.content.Context):617 -> run
     231:237:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
-    238:247:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5$lambda$4(android.content.Context):609:609 -> run
+    238:247:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncFromControllerSnapshot$lambda$5$lambda$4(android.content.Context):618:618 -> run
     238:247:void F0.MediaListenerService$Companion$$ExternalSyntheticLambda3.run():0 -> run
 com.personal.nothingmusicwidget.MediaListenerService$attachVisualizer$vis$1$1 -> F0.Z0:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
-    0:2:void <init>(com.personal.nothingmusicwidget.MediaListenerService):490:490 -> <init>
+    0:2:void <init>(com.personal.nothingmusicwidget.MediaListenerService):499:499 -> <init>
     3:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):0:0 -> <init>
-    4:12:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):493:493 -> onFftDataCapture
-    13:18:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):494:494 -> onFftDataCapture
-    19:22:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):495:495 -> onFftDataCapture
-    23:25:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):496:496 -> onFftDataCapture
-    26:35:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):497:497 -> onFftDataCapture
-    36:51:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):498:498 -> onFftDataCapture
-    52:56:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):499:499 -> onFftDataCapture
-    57:66:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):500:500 -> onFftDataCapture
-    67:70:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):504:504 -> onFftDataCapture
-    71:77:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):505:505 -> onFftDataCapture
-    78:106:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):506:506 -> onFftDataCapture
-    107:122:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):510:510 -> onFftDataCapture
-    123:144:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):511:511 -> onFftDataCapture
-    145:150:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):513:513 -> onFftDataCapture
-    0:0:void onWaveFormDataCapture(android.media.audiofx.Visualizer,byte[],int):491:491 -> onWaveFormDataCapture
+    4:12:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):502:502 -> onFftDataCapture
+    13:18:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):503:503 -> onFftDataCapture
+    19:22:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):504:504 -> onFftDataCapture
+    23:25:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):505:505 -> onFftDataCapture
+    26:35:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):506:506 -> onFftDataCapture
+    36:51:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):507:507 -> onFftDataCapture
+    52:56:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):508:508 -> onFftDataCapture
+    57:66:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):509:509 -> onFftDataCapture
+    67:70:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):513:513 -> onFftDataCapture
+    71:77:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):514:514 -> onFftDataCapture
+    78:106:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):515:515 -> onFftDataCapture
+    107:122:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):519:519 -> onFftDataCapture
+    123:144:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):520:520 -> onFftDataCapture
+    145:150:void onFftDataCapture(android.media.audiofx.Visualizer,byte[],int):522:522 -> onFftDataCapture
+    0:0:void onWaveFormDataCapture(android.media.audiofx.Visualizer,byte[],int):500:500 -> onWaveFormDataCapture
 com.personal.nothingmusicwidget.MediaListenerService$audioDeviceCallback$1 -> F0.a1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
-    2:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):257:257 -> <init>
-    0:7:void onAudioDevicesAdded(android.media.AudioDeviceInfo[]):259:259 -> onAudioDevicesAdded
-    0:7:void onAudioDevicesRemoved(android.media.AudioDeviceInfo[]):263:263 -> onAudioDevicesRemoved
+    2:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):266:266 -> <init>
+    0:7:void onAudioDevicesAdded(android.media.AudioDeviceInfo[]):268:268 -> onAudioDevicesAdded
+    0:7:void onAudioDevicesRemoved(android.media.AudioDeviceInfo[]):272:272 -> onAudioDevicesRemoved
 com.personal.nothingmusicwidget.MediaListenerService$mr2ControllerCallback$1 -> F0.b1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
-    2:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):251:251 -> <init>
-    5:12:void onControllerUpdated(android.media.MediaRouter2$RoutingController):253:253 -> onControllerUpdated
+    2:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):260:260 -> <init>
+    5:12:void onControllerUpdated(android.media.MediaRouter2$RoutingController):262:262 -> onControllerUpdated
 com.personal.nothingmusicwidget.MediaListenerService$mr2RouteCallback$1 -> F0.c1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
 com.personal.nothingmusicwidget.MediaListenerService$routeCallback$1 -> F0.d1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
-    2:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):239:239 -> <init>
-    0:7:void onRouteChanged(android.media.MediaRouter,android.media.MediaRouter$RouteInfo):245:245 -> onRouteChanged
-    0:7:void onRouteSelected(android.media.MediaRouter,int,android.media.MediaRouter$RouteInfo):241:241 -> onRouteSelected
+    2:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):248:248 -> <init>
+    0:7:void onRouteChanged(android.media.MediaRouter,android.media.MediaRouter$RouteInfo):254:254 -> onRouteChanged
+    0:7:void onRouteSelected(android.media.MediaRouter,int,android.media.MediaRouter$RouteInfo):250:250 -> onRouteSelected
 com.personal.nothingmusicwidget.MediaListenerService$screenReceiver$1 -> F0.e1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
@@ -107493,45 +107479,71 @@ com.personal.nothingmusicwidget.MediaListenerService$screenReceiver$1 -> F0.e1:
     20:22:void onReceive(android.content.Context,android.content.Intent):142:142 -> onReceive
     23:33:void onReceive(android.content.Context,android.content.Intent):143:143 -> onReceive
     34:41:void onReceive(android.content.Context,android.content.Intent):144:144 -> onReceive
-    42:60:void onReceive(android.content.Context,android.content.Intent):145:145 -> onReceive
-    61:64:void onReceive(android.content.Context,android.content.Intent):146:146 -> onReceive
-    65:74:void onReceive(android.content.Context,android.content.Intent):150:150 -> onReceive
-    75:80:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    75:80:void onReceive(android.content.Context,android.content.Intent):151 -> onReceive
-    81:83:void onReceive(android.content.Context,android.content.Intent):152:152 -> onReceive
-    84:94:void onReceive(android.content.Context,android.content.Intent):153:153 -> onReceive
-    95:98:void onReceive(android.content.Context,android.content.Intent):154:154 -> onReceive
-    99:109:void onReceive(android.content.Context,android.content.Intent):158:158 -> onReceive
-    110:112:void onReceive(android.content.Context,android.content.Intent):159:159 -> onReceive
-    113:123:void onReceive(android.content.Context,android.content.Intent):160:160 -> onReceive
-    124:131:void onReceive(android.content.Context,android.content.Intent):161:161 -> onReceive
-    132:137:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    132:137:void onReceive(android.content.Context,android.content.Intent):162 -> onReceive
-    138:141:void onReceive(android.content.Context,android.content.Intent):162:162 -> onReceive
-    142:147:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    142:147:void onReceive(android.content.Context,android.content.Intent):166 -> onReceive
-    148:150:void onReceive(android.content.Context,android.content.Intent):167:167 -> onReceive
-    151:153:void onReceive(android.content.Context,android.content.Intent):168:168 -> onReceive
-    154:164:void onReceive(android.content.Context,android.content.Intent):169:169 -> onReceive
-    165:178:void onReceive(android.content.Context,android.content.Intent):171:171 -> onReceive
-    179:186:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
-    179:186:void onReceive(android.content.Context,android.content.Intent):172 -> onReceive
-    187:197:void onReceive(android.content.Context,android.content.Intent):173:173 -> onReceive
-    198:208:void onReceive(android.content.Context,android.content.Intent):174:174 -> onReceive
-    209:222:void onReceive(android.content.Context,android.content.Intent):175:175 -> onReceive
+    42:46:void onReceive(android.content.Context,android.content.Intent):145:145 -> onReceive
+    47:51:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):0:0 -> onReceive
+    47:51:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    52:58:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):721:721 -> onReceive
+    52:58:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    59:72:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):722:722 -> onReceive
+    59:72:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    73:81:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):723:723 -> onReceive
+    73:81:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    82:87:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):725:725 -> onReceive
+    82:87:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    88:94:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):763:763 -> onReceive
+    88:94:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    95:110:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):764:764 -> onReceive
+    95:110:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    111:129:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):726:726 -> onReceive
+    111:129:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    130:147:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):727:727 -> onReceive
+    130:147:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    148:162:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):734:734 -> onReceive
+    148:162:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    163:169:boolean com.personal.nothingmusicwidget.MediaListenerService$Companion.isActivelyPlayingMedia(android.content.Context):735:735 -> onReceive
+    163:169:void onReceive(android.content.Context,android.content.Intent):145 -> onReceive
+    170:188:void onReceive(android.content.Context,android.content.Intent):154:154 -> onReceive
+    189:192:void onReceive(android.content.Context,android.content.Intent):155:155 -> onReceive
+    193:200:void onReceive(android.content.Context,android.content.Intent):146:146 -> onReceive
+    201:208:void onReceive(android.content.Context,android.content.Intent):147:147 -> onReceive
+    209:224:void onReceive(android.content.Context,android.content.Intent):148:148 -> onReceive
+    225:234:void onReceive(android.content.Context,android.content.Intent):159:159 -> onReceive
+    235:240:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    235:240:void onReceive(android.content.Context,android.content.Intent):160 -> onReceive
+    241:243:void onReceive(android.content.Context,android.content.Intent):161:161 -> onReceive
+    244:254:void onReceive(android.content.Context,android.content.Intent):162:162 -> onReceive
+    255:258:void onReceive(android.content.Context,android.content.Intent):163:163 -> onReceive
+    259:269:void onReceive(android.content.Context,android.content.Intent):167:167 -> onReceive
+    270:272:void onReceive(android.content.Context,android.content.Intent):168:168 -> onReceive
+    273:283:void onReceive(android.content.Context,android.content.Intent):169:169 -> onReceive
+    284:291:void onReceive(android.content.Context,android.content.Intent):170:170 -> onReceive
+    292:297:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    292:297:void onReceive(android.content.Context,android.content.Intent):171 -> onReceive
+    298:301:void onReceive(android.content.Context,android.content.Intent):171:171 -> onReceive
+    302:307:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    302:307:void onReceive(android.content.Context,android.content.Intent):175 -> onReceive
+    308:310:void onReceive(android.content.Context,android.content.Intent):176:176 -> onReceive
+    311:313:void onReceive(android.content.Context,android.content.Intent):177:177 -> onReceive
+    314:324:void onReceive(android.content.Context,android.content.Intent):178:178 -> onReceive
+    325:338:void onReceive(android.content.Context,android.content.Intent):180:180 -> onReceive
+    339:346:boolean kotlin.jvm.internal.Intrinsics.areEqual(java.lang.Object,java.lang.Object):169:169 -> onReceive
+    339:346:void onReceive(android.content.Context,android.content.Intent):181 -> onReceive
+    347:357:void onReceive(android.content.Context,android.content.Intent):182:182 -> onReceive
+    358:368:void onReceive(android.content.Context,android.content.Intent):183:183 -> onReceive
+    369:382:void onReceive(android.content.Context,android.content.Intent):184:184 -> onReceive
 com.personal.nothingmusicwidget.MediaListenerService$screenWakeRunnable$1$listener$1 -> F0.f1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> f
     float $threshold -> g
-    0:2:void <init>(com.personal.nothingmusicwidget.MediaListenerService,float):207:207 -> <init>
+    0:2:void <init>(com.personal.nothingmusicwidget.MediaListenerService,float):216:216 -> <init>
     3:7:void <init>(com.personal.nothingmusicwidget.MediaListenerService,float):0:0 -> <init>
-    0:0:void onAccuracyChanged(android.hardware.Sensor,int):216:216 -> onAccuracyChanged
-    5:9:void onSensorChanged(android.hardware.SensorEvent):209:209 -> onSensorChanged
-    10:16:void onSensorChanged(android.hardware.SensorEvent):210:210 -> onSensorChanged
+    0:0:void onAccuracyChanged(android.hardware.Sensor,int):225:225 -> onAccuracyChanged
+    5:9:void onSensorChanged(android.hardware.SensorEvent):218:218 -> onSensorChanged
+    10:16:void onSensorChanged(android.hardware.SensorEvent):219:219 -> onSensorChanged
     17:28:java.lang.Float kotlin.collections.ArraysKt___ArraysKt.firstOrNull(float[]):1282:1282 -> onSensorChanged
-    17:28:void onSensorChanged(android.hardware.SensorEvent):210 -> onSensorChanged
-    29:42:void onSensorChanged(android.hardware.SensorEvent):210:210 -> onSensorChanged
-    43:46:void onSensorChanged(android.hardware.SensorEvent):212:212 -> onSensorChanged
+    17:28:void onSensorChanged(android.hardware.SensorEvent):219 -> onSensorChanged
+    29:42:void onSensorChanged(android.hardware.SensorEvent):219:219 -> onSensorChanged
+    43:46:void onSensorChanged(android.hardware.SensorEvent):221:221 -> onSensorChanged
 com.personal.nothingmusicwidget.MediaListenerService$sessionCallback$1 -> F0.g1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
@@ -107544,13 +107556,13 @@ com.personal.nothingmusicwidget.MediaListenerService$sessionCallback$1 -> F0.g1:
 com.personal.nothingmusicwidget.MediaListenerService$sleepWatchdogRunnable$1 -> F0.h1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
-    0:2:void <init>(com.personal.nothingmusicwidget.MediaListenerService):381:381 -> <init>
+    0:2:void <init>(com.personal.nothingmusicwidget.MediaListenerService):390:390 -> <init>
     3:5:void <init>(com.personal.nothingmusicwidget.MediaListenerService):0:0 -> <init>
-    0:10:void run():383:383 -> run
-    11:16:void run():384:384 -> run
-    17:30:void run():385:385 -> run
-    31:34:void run():386:386 -> run
-    35:42:void run():387:387 -> run
+    0:10:void run():392:392 -> run
+    11:16:void run():393:393 -> run
+    17:30:void run():394:394 -> run
+    31:34:void run():395:395 -> run
+    35:42:void run():396:396 -> run
 com.personal.nothingmusicwidget.MediaListenerService$tickRunnable$1 -> F0.i1:
 # {"id":"sourceFile","fileName":"MediaListenerService.kt"}
     com.personal.nothingmusicwidget.MediaListenerService this$0 -> a
@@ -107924,9 +107936,9 @@ com.personal.nothingmusicwidget.MusicWidgetProvider$Companion -> F0.j1:
     9:15:boolean hasAnyWidgets(android.content.Context):349:349 -> c
     16:33:boolean hasAnyWidgets(android.content.Context):350:350 -> c
     7:11:void updateAllWidgets(android.content.Context,boolean):373:373 -> d
-    12:17:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):630:630 -> d
+    12:17:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):639:639 -> d
     12:17:void updateAllWidgets(android.content.Context,boolean):373 -> d
-    18:20:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):632:632 -> d
+    18:20:android.media.session.MediaController com.personal.nothingmusicwidget.MediaListenerService$Companion.refreshFromActiveSession(android.content.Context):641:641 -> d
     18:20:void updateAllWidgets(android.content.Context,boolean):373 -> d
     21:24:void updateAllWidgets(android.content.Context,boolean):375:375 -> d
     25:31:void updateAllWidgets(android.content.Context,boolean):376:376 -> d
@@ -110651,9 +110663,9 @@ com.personal.nothingmusicwidget.UltraEcoController -> com.personal.nothingmusicw
     430:433:void setEnabled(android.content.Context,boolean):124:124 -> setEnabled
     434:436:void setEnabled(android.content.Context,boolean):125:125 -> setEnabled
     437:441:void setEnabled(android.content.Context,boolean):128:128 -> setEnabled
-    442:458:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):668:668 -> setEnabled
+    442:458:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):677:677 -> setEnabled
     442:458:void setEnabled(android.content.Context,boolean):128 -> setEnabled
-    459:473:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):669:669 -> setEnabled
+    459:473:void com.personal.nothingmusicwidget.MediaListenerService$Companion.syncEcoState(android.content.Context):678:678 -> setEnabled
     459:473:void setEnabled(android.content.Context,boolean):128 -> setEnabled
     474:475:void setEnabled(android.content.Context,boolean):129:129 -> setEnabled
     476:483:void com.personal.nothingmusicwidget.MusicWidgetProvider$Companion.updateAllWidgets$default(com.personal.nothingmusicwidget.MusicWidgetProvider$Companion,android.content.Context,boolean,int,java.lang.Object):371:371 -> setEnabled

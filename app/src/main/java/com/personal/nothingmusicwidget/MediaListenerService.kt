@@ -142,6 +142,15 @@ class MediaListenerService : NotificationListenerService() {
                 unregisterOneShotProximity()
                 handler.removeCallbacks(screenWakeRunnable)
                 LockScreenPlayerActivity.closeIfRunning()
+                if (!isActivelyPlayingMedia(this@MediaListenerService)) {
+                    if (!WidgetState.isEndedUntilMusicPlays(this@MediaListenerService)) {
+                        enterEndedStandby(this@MediaListenerService)
+                        handler.postDelayed({
+                            android.os.Process.killProcess(android.os.Process.myPid())
+                        }, 200L)
+                    }
+                    return
+                }
                 if (WidgetState.isPlaying && MusicWidgetProvider.hasAnyWidgets(this@MediaListenerService)) {
                     startVisualizerLoop()
                 }
@@ -706,6 +715,24 @@ class MediaListenerService : NotificationListenerService() {
             } catch (_: SecurityException) {
                 false
             }
+        }
+
+        fun isActivelyPlayingMedia(context: Context): Boolean {
+            if (isEnabled(context)) {
+                val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
+                val component = ComponentName(context, MediaListenerService::class.java)
+                val sessionPlaying = try {
+                    manager?.getActiveSessions(component)?.any { c ->
+                        val st = c.playbackState?.state
+                        st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING
+                    } == true
+                } catch (_: SecurityException) {
+                    false
+                }
+                if (sessionPlaying) return true
+            }
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            return am?.isMusicActive == true
         }
 
         fun getActiveController(context: Context): MediaController? {

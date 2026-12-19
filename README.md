@@ -4,7 +4,7 @@
   <img src="play-store-listing/assets/ic_playstore_512.png" alt="Nothing Music Player Logo" width="128" />
 </p>
 
-### [⬇ Tap Here to Download APK (`NothingMusicPlayer-v1.2.3-release.apk`)](https://github.com/SchusanP1/nothing-music-player-widget/raw/main/release/NothingMusicPlayer-v1.2.3-release.apk)
+### [⬇ Tap Here to Download APK (`NothingMusicPlayer-v1.2.4-release.apk`)](https://github.com/SchusanP1/nothing-music-player-widget/raw/main/release/NothingMusicPlayer-v1.2.4-release.apk)
 
 A **100% Free, Offline-First, Ad-Free** Nothing OS–inspired **4×2 dot-matrix music widget**, **lock-screen music player overlay**, **smart offline/online lyrics manager (`NothingMusicLyrics/`)**, and **Samsung Ultra Power Saving–inspired Battery Saver** that works seamlessly with every Android music player.
 
@@ -36,7 +36,7 @@ A **100% Free, Offline-First, Ad-Free** Nothing OS–inspired **4×2 dot-matrix 
 ## Project Structure
 
 - `app/` — Kotlin Android project (`com.schusan.nothingmusicplayer`, `minSdk 31`, `targetSdk 35`)
-- `release/` — Signed standalone `NothingMusicPlayer-v1.2.3-release.apk`, Play Store `.aab`, and `mapping.txt`
+- `release/` — Signed standalone `NothingMusicPlayer-v1.2.4-release.apk`, Play Store `.aab`, and `mapping.txt`
 - `PLAY_STORE_READY/` — All-in-one Play Store submission folder (`.aab`, `.apk`, icon, feature graphic, screenshots, SEO copy, declarations)
 - `play-store-listing/` — SEO Store Listing copy & Play Store 512×512 icon / 1024×500 feature graphic / screenshots
 - `legal/` & `docs/` — MIT `LICENSE`, `PRIVACY_POLICY.md`, hosted `docs/privacy-policy.html`, `TERMS_OF_USE.md`, `NOTICE.md`, `DATA_SAFETY_DECLARATION.md`
