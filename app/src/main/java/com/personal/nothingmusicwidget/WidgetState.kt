@@ -17,6 +17,7 @@ object WidgetState {
     private const val KEY_CLOCK_THEME = "clock_theme_index"
     private const val KEY_PRE_MUTE_VOL = "pre_mute_volume"
     private const val KEY_STAY_ON_BRIGHTNESS_MODE = "stay_on_brightness_mode"
+    private const val KEY_ENDED_UNTIL_MUSIC_PLAYS = "ended_until_music_plays"
 
     const val STAY_ON_BRIGHTNESS_DIMMER = 0
     const val STAY_ON_BRIGHTNESS_AUTO_SENSOR = 1
@@ -191,5 +192,17 @@ object WidgetState {
             .edit()
             .putInt(KEY_STAY_ON_BRIGHTNESS_MODE, mode.coerceIn(0, 2))
             .apply()
+    }
+
+    fun isEndedUntilMusicPlays(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_ENDED_UNTIL_MUSIC_PLAYS, false)
+    }
+
+    fun setEndedUntilMusicPlays(context: Context, ended: Boolean) {
+        val editor = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_ENDED_UNTIL_MUSIC_PLAYS, ended)
+        if (ended) editor.commit() else editor.apply()
     }
 }

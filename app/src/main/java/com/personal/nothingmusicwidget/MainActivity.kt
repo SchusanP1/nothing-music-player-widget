@@ -147,6 +147,23 @@ class MainActivity : AppCompatActivity() {
             setStroke(dp(1), 0xFF28282F.toInt())
         }
 
+        findViewById<TextView>(R.id.btn_end_app).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 999f
+                setColor(0xFF141418.toInt())
+                setStroke(dp(1), 0x88FF4B4B.toInt())
+            }
+            setOnClickListener {
+                HapticHelper.heavy(this@MainActivity, it)
+                MediaListenerService.enterEndedStandby(this@MainActivity)
+                finishAndRemoveTask()
+                window.decorView.postDelayed({
+                    android.os.Process.killProcess(android.os.Process.myPid())
+                }, 120L)
+            }
+        }
+
         tileNotif = initTile(R.id.tile_notification, R.drawable.ic_grid_notif, "Notification Access") {
             HapticHelper.click(this, it)
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -550,6 +567,9 @@ class MainActivity : AppCompatActivity() {
             appendLine("Now Playing: ${WidgetState.songTitle} — ${WidgetState.artistName}")
             appendLine("Lyrics Folder: $savedCount saved • External SAF: $safCount")
             append("Ultra ECO: ${if (ecoOn) "ON" else "OFF"} • Online Auto-Lyrics: ON when network available")
+            if (WidgetState.isEndedUntilMusicPlays(this@MainActivity)) {
+                append(" • Standby until music plays")
+            }
         }
     }
 

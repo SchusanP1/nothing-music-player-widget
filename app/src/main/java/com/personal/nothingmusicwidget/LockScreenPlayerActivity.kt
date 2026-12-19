@@ -400,7 +400,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
         setTurnScreenOn(false)
 
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        if (km != null && !km.isKeyguardLocked) {
+        if (WidgetState.isEndedUntilMusicPlays(this) || (km != null && !km.isKeyguardLocked)) {
             restoreOriginalScreenTimeout()
             finish()
             return
@@ -2391,7 +2391,7 @@ class LockScreenPlayerActivity : AppCompatActivity() {
             orientationListener?.disable()
         }
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        if ((km != null && !km.isKeyguardLocked) || !MediaListenerService.hasPlayableMedia(this)) {
+        if (WidgetState.isEndedUntilMusicPlays(this) || (km != null && !km.isKeyguardLocked) || !MediaListenerService.hasPlayableMedia(this)) {
             restoreOriginalScreenTimeout()
             finish()
             return

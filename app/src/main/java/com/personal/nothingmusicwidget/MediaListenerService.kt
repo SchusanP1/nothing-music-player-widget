@@ -85,11 +85,11 @@ class MediaListenerService : NotificationListenerService() {
 
     private val sessionCallback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) {
-            syncFromController(activeController)
+            syncFromController(activeController, fromLiveCallback = true)
         }
 
         override fun onPlaybackStateChanged(state: PlaybackState?) {
-            syncFromController(activeController)
+            syncFromController(activeController, fromLiveCallback = true)
         }
 
         override fun onSessionDestroyed() {
@@ -123,6 +123,7 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     private fun launchLockScreenIfReady() {
+        if (WidgetState.isEndedUntilMusicPlays(this@MediaListenerService)) return
         val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if (pm?.isInteractive == true &&
@@ -184,6 +185,7 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     private val screenWakeRunnable = Runnable {
+        if (WidgetState.isEndedUntilMusicPlays(this@MediaListenerService)) return@Runnable
         val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
         val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         if (pm?.isInteractive != true ||
@@ -397,9 +399,17 @@ class MediaListenerService : NotificationListenerService() {
         }
     }
 
-    private fun syncFromController(controller: MediaController?) {
+    private fun syncFromController(controller: MediaController?, fromLiveCallback: Boolean = false) {
         if (controller == null) return
         val stateVal = controller.playbackState?.state ?: PlaybackState.STATE_NONE
+        if (WidgetState.isEndedUntilMusicPlays(this)) {
+            if (fromLiveCallback && stateVal == PlaybackState.STATE_PLAYING) {
+                WidgetState.setEndedUntilMusicPlays(this, false)
+            } else {
+                stopVisualizerLoop()
+                return
+            }
+        }
         if (SleepTimerController.checkAndExpireIfDue(this)) return
         if (SleepTimerController.wasRecentlyExpired() &&
             (stateVal == PlaybackState.STATE_PLAYING || stateVal == PlaybackState.STATE_BUFFERING)
@@ -635,6 +645,18 @@ class MediaListenerService : NotificationListenerService() {
             } catch (_: Exception) {
                 null
             }
+        }
+
+        fun enterEndedStandby(context: Context) {
+            val appCtx = context.applicationContext
+            WidgetState.setEndedUntilMusicPlays(appCtx, true)
+            instanceRef?.get()?.let { svc ->
+                svc.handler.removeCallbacks(svc.screenWakeRunnable)
+                svc.handler.removeCallbacks(svc.screenSleepCleanupRunnable)
+                svc.unregisterOneShotProximity()
+                svc.stopVisualizerLoop()
+            }
+            LockScreenPlayerActivity.closeIfRunning()
         }
 
         fun syncSleepTimerWatchdog(context: Context) {

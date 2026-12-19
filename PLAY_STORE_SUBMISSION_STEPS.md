@@ -8,8 +8,8 @@ Everything required to publish **Nothing Music Player** (`com.schusan.nothingmus
 
 | Item | Purpose |
 | :--- | :--- |
-| `release/NothingMusicPlayer-v1.2.1-release.aab` | **Upload this signed Android App Bundle (`.aab`)** to Google Play Console |
-| `release/NothingMusicPlayer-v1.2.1-release.apk` | Signed standalone Release APK for direct sideloading/testing |
+| `release/NothingMusicPlayer-v1.2.2-release.aab` | **Upload this signed Android App Bundle (`.aab`)** to Google Play Console |
+| `release/NothingMusicPlayer-v1.2.2-release.apk` | Signed standalone Release APK for direct sideloading/testing |
 | `release/mapping.txt` | R8/ProGuard deobfuscation mapping file (upload to Play Console for crash stack traces) |
 | `keystore/nothing-music-upload.jks` | **PRIVATE** Play Store upload signing key (DO NOT share or upload to GitHub!) |
 | `keystore/KEYSTORE_CREDENTIALS_BACKUP.txt` | **PRIVATE** backup of keystore alias & passwords — keep offline/safe |
@@ -62,6 +62,6 @@ Everything required to publish **Nothing Music Player** (`com.schusan.nothingmus
 6. **Upload the Release Bundle (`.aab`) & Submit**
    - Go to **Testing -> Closed testing** (required for new personal Play Console accounts, or **Production** for established accounts) -> **Create new release**.
    - Enroll in **Play App Signing** (recommended default).
-   - Upload `release/NothingMusicPlayer-v1.2.1-release.aab`.
+   - Upload `release/NothingMusicPlayer-v1.2.2-release.aab`.
    - Optionally upload `release/mapping.txt` under ReTrace/deobfuscation files.
    - Save, review release, and submit for Google Play review!
