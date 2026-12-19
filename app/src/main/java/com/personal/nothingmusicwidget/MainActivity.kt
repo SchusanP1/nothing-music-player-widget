@@ -137,6 +137,21 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = false
         }
         setContentView(R.layout.activity_main)
+        val scrollRoot = findViewById<View>(R.id.main_scroll_root)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(scrollRoot) { v, insets ->
+            val bars = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or
+                    androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(
+                dp(16) + bars.left,
+                dp(16) + bars.top,
+                dp(16) + bars.right,
+                dp(16) + bars.bottom
+            )
+            insets
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(scrollRoot)
         lockWidgetHost = LockWidgetHost.createHost(this)
 
         txtStatus = findViewById(R.id.txt_status)
@@ -157,10 +172,13 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 HapticHelper.heavy(this@MainActivity, it)
                 MediaListenerService.enterEndedStandby(this@MainActivity)
+                finishAffinity()
                 finishAndRemoveTask()
-                window.decorView.postDelayed({
+                moveTaskToBack(true)
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                     android.os.Process.killProcess(android.os.Process.myPid())
-                }, 120L)
+                    kotlin.system.exitProcess(0)
+                }, 150L)
             }
         }
 
